@@ -135,6 +135,9 @@ function tsvg(type,shots,id,pred){
   const vv=Math.max(PR*1.8,v*.03),pr=r=>`<path d="M${r.x-vv} ${r.y}H${r.x+vv}M${r.x} ${r.y-vv}V${r.y+vv}" stroke="#2f7df6" stroke-width="${sw*1.5}"/><circle cx="${r.x}" cy="${r.y}" r="${vv*.7}" fill="none" stroke="#2f7df6" stroke-width="${sw*1.5}"/>`;
   (shots||[]).forEach(h=>{if(typeof h.px==='number')s+=`<line x1="${h.px}" y1="${h.py}" x2="${h.x}" y2="${h.y}" stroke="#2f7df6" stroke-width="${sw}" stroke-dasharray="${sw*3}"/>`+pr({x:h.px,y:h.py})});
   if(pred)s+=pr(pred);
+  if(id!=null){const pn=(r,n)=>`<text x="${r.x+vv*.8}" y="${r.y-vv*.8}" font-size="${v*.065}" fill="#7db3ff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${n}</text>`;
+    (shots||[]).forEach((h,k)=>{if(typeof h.px==='number')s+=pn({x:h.px,y:h.py},k+1)});
+    if(pred)s+=pn(pred,(shots||[]).length+1)}
   if(id!=null)(shots||[]).forEach((h,k)=>{const o=shots.slice(0,k).filter(b=>Math.hypot(b.x-h.x,b.y-h.y)<PR*1.5).length;s+=`<text x="${h.x+PR*1.2}" y="${h.y-PR*1.2+o*v*.07}" font-size="${v*.065}" fill="#fff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${k+1}</text>`});
   return s+'</svg>';
 }
