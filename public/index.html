@@ -90,7 +90,13 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="row"><div><label>훈련시간</label><input id="ft" placeholder="14:00~16:00"></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
 <label>타이틀 (오늘의 훈련 방향은?)</label><input id="ftitle">
 </div>
-<div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정일</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
+<div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
+<div class="card hide" id="rt"><h2>⏱ 기록 측정 타이머</h2><div class="mu">ISSF 10m 예선 진행 순서예요. 안내 음성은 영어로 나와요. 60발 75분이 ISSF 기준이고, 40발 50분은 대회 요강을 확인해서 쓰세요.</div>
+<div id="rtph" style="text-align:center;font-size:20px;font-weight:700;margin-top:10px">준비</div>
+<div id="rtt" style="text-align:center;font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">00:00</div>
+<div id="rts" class="mu" style="text-align:center;min-height:18px"></div>
+<div class="row" style="margin-top:8px"><button type="button" class="sub md" id="rtskip">다음 단계 ▶</button><button type="button" class="sub md" id="rtstop">타이머 정지</button></div>
+<div class="row" style="margin-top:8px;align-items:end"><div><label>경기 시간</label><select id="rtd"><option value="75">60발 · 75분</option><option value="50">40발 · 50분</option></select></div><label class="mu" style="display:flex;gap:6px;align-items:center;margin:0 0 10px"><input type="checkbox" id="rtv" checked style="width:auto"> 영어 음성</label></div></div>
 <div id="draft"></div>
 <div class="card">
 <h2>훈련 세부 내용</h2><div class="mu">훈련 내용, 코칭 내용, 자체 평가 등</div><textarea id="fdet"></textarea>
@@ -175,6 +181,49 @@ function renderDraft(){
   +`<button class="alt" id="addT">＋ 새 표적지 등록</button><div class="hd card" style="margin-top:12px"><b>오늘의 총점</b><div class="tot">${fm(tt,tot)}</div></div>`;
   updModes();liveSync();
 }
+// ---- 기록 측정 타이머 (ISSF 10m 예선: 입장 → 준비·시기 15분 → 본 경기 75분) ----
+const RT_PH=['입장 · 장비 세팅 (10분)','준비 · 시기 (15분)','타깃 교체','본 경기','종료'];
+const rtEv=M=>{const m=M*60,s0=600,s1=s0+900,s2=s1+30,e=s2+m;
+  const a=[{t:0,say:'Athletes to the line.'},{t:s0,say:'Preparation and sighting time... Start.'},{t:s1-30,say:'Thirty seconds.'},{t:s1,say:'End of preparation and sighting... Stop. Change targets.'},{t:s2,say:'Match firing... Start.'}];
+  if(m>600)a.push({t:e-600,say:'Ten minutes.'});if(m>300)a.push({t:e-300,say:'Five minutes.'});a.push({t:e,say:'Stop.'});
+  return {a,b:[0,s0,s1,s2,e],e}};
+let rt=null;
+const mmss=x=>{x=Math.max(0,Math.ceil(x));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+function sayEn(t){
+  if(!$('rtv').checked)return;
+  if(!('speechSynthesis' in window)){beep();return}
+  try{const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices(),v=vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));
+    u.lang=(v&&v.lang)||'en-US';if(v)u.voice=v;u.rate=.85;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){beep()}
+}
+function rtShow(el){
+  const E=rt.E,b=E.b;let p=0;for(let i=0;i<4;i++)if(el>=b[i])p=i;if(el>=E.e)p=4;
+  $('rtph').textContent=RT_PH[p]+(p===3?' ('+Math.round((E.e-b[3])/60)+'분)':'');
+  $('rtt').textContent=p===4?'00:00':mmss(b[p+1]-el);
+  $('rts').textContent=p===4?'✅ Stop · 경기 종료':(p===3?'':'전체 종료까지 '+mmss(E.e-el));
+}
+function rtTick(){
+  if(!rt)return;
+  const el=(Date.now()-rt.st)/1000,E=rt.E;
+  while(rt.idx<E.a.length&&el>=E.a[rt.idx].t){sayEn(E.a[rt.idx].say);rt.idx++}
+  if(el>=E.e){rtShow(E.e);rtEnd();return}
+  rtShow(el);
+}
+function rtEnd(){if(rt){clearInterval(rt.iv);try{if(rt.wl)rt.wl.release()}catch(e){}rt=null}}
+async function rtStart(){
+  rtEnd();$('rt').classList.remove('hide');
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  rt={st:Date.now(),idx:0,E:rtEv(+$('rtd').value),iv:null,wl:null};
+  try{rt.wl=await navigator.wakeLock.request('screen')}catch(e){}
+  if(!rt)return;
+  rt.iv=setInterval(rtTick,250);rtTick();
+}
+function rtStop(hide){rtEnd();if(hide)$('rt').classList.add('hide');try{speechSynthesis.cancel()}catch(e){}$('rtph').textContent='정지됨';$('rtt').textContent='--:--';$('rts').textContent=''}
+function rtSkip(){
+  if(!rt)return;
+  const el=(Date.now()-rt.st)/1000,x=rt.E.b.find(v=>v>el+0.5);
+  if(x==null){rtStop();return}
+  rt.st=Date.now()-x*1000;rt.idx=rt.E.a.findIndex(e=>e.t>=x);if(rt.idx<0)rt.idx=rt.E.a.length;rtTick();
+}
 let recDay=false,liveOn=false,liveT=null,liveHb=null;
 const liveRef=()=>db.doc('users/'+me.id+'/live/current');
 function liveSend(){
@@ -194,7 +243,7 @@ function updModes(){
   $('mpred').classList.toggle('on',!!(g&&g.pm));
   $('mlive').classList.toggle('on',liveOn);
   $('mpred').textContent='🔵 예언 모드'+(draft.length>1?' (표적지 '+draft.length+')':'');
-  $('mhint').textContent=(recDay?'📊 기록 측정일: 오늘 기록이 총점 추이 그래프에 들어가요. ':'일반 훈련: 총점 추이에는 넣지 않아요. ')+(g&&g.pm?'예언 모드는 맨 아래 표적지에만 적용돼요. ':'')+(liveOn?'📡 지금 같은 팀 코치에게 입력 내용이 실시간으로 보여요.':'');
+  $('mhint').textContent=(recDay?'📊 기록 측정: 타이머와 영어 음성 안내가 나오고, 오늘 기록이 총점 추이 그래프에 들어가요. ':'일반 훈련: 총점 추이에는 넣지 않아요. ')+(g&&g.pm?'예언 모드는 맨 아래 표적지에만 적용돼요. ':'')+(liveOn?'📡 지금 같은 팀 코치에게 입력 내용이 실시간으로 보여요.':'');
 }
 function stats(list){
   const t=list.map(e=>e.total).filter(x=>typeof x==='number');
@@ -216,7 +265,7 @@ function entryHtml(e,mode){
 }
 function chartSvg(list,all){
   const pts=list.slice().reverse().filter(e=>typeof e.total==='number'&&(all||isRec(e)));
-  if(pts.length<2)return '<span class="mu">📊 기록 측정일로 저장한 기록이 2회 이상 쌓이면 그래프가 나와요.</span>';
+  if(pts.length<2)return '<span class="mu">📊 기록 측정으로 저장한 기록이 2회 이상 쌓이면 그래프가 나와요.</span>';
   const W=320,H=130,p=24,v=pts.map(e=>e.total),mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1;
   const xy=pts.map((e,i)=>[p+i*(W-2*p)/(pts.length-1),H-p-(e.total-mn)/r*(H-2*p)]);
   return `<svg viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${xy.map(a=>a.join(',')).join(' ')}"/>${xy.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="var(--ac)"/>`).join('')}<text x="2" y="${p}" font-size="11" fill="var(--mu)">${mx}</text><text x="2" y="${H-p+10}" font-size="11" fill="var(--mu)">${mn}</text></svg>`;
@@ -320,7 +369,7 @@ function renderLive(){
   const d=sel&&isLive(sel)?liveMap[sel]:null;
   if(!d){b.innerHTML='';return}
   const a=athletes.find(x=>x.id===sel),T=d.targets||[],tt=T.some(g=>g.type==='AR')?'AR':'AP',tot=Math.round(T.reduce((t,g)=>t+sum(g.shots||[]),0)*10)/10;
-  b.innerHTML=`<div class="card" style="border-color:var(--ac)"><div class="hd"><div><b>🔴 지금 입력 중 · ${esc(a?a.name:'')}</b><div class="mu">${[d.rec?'📊 기록 측정일':'',d.event,d.title].filter(Boolean).map(esc).join(' · ')}</div></div><div class="tot">${fm(tt,tot)}</div></div>
+  b.innerHTML=`<div class="card" style="border-color:var(--ac)"><div class="hd"><div><b>🔴 지금 입력 중 · ${esc(a?a.name:'')}</b><div class="mu">${[d.rec?'📊 기록 측정':'',d.event,d.title].filter(Boolean).map(esc).join(' · ')}</div></div><div class="tot">${fm(tt,tot)}</div></div>
   <div class="tgs">`+T.map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots||[],null,g.pm?g.pred:null)}<div class="mu">표적지 ${i+1}${g.pm?' · 🔵 예언':''} · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>${chips(g.shots||[],g.type)}${predStat(g.shots||[],g.type)}</div>`).join('')+'</div></div>';
 }
 setInterval(()=>{if(me&&me.role!=='athlete'){renderAth();renderLive()}},30000);
@@ -342,6 +391,7 @@ function enter(a){
   }
 }
 function leave(){
+  rtStop(true);
   ovCache=null;$('ovbox').innerHTML='';$('ovb').textContent='현황 불러오기';
   liveStop();Object.values(liveUnsubs).forEach(u=>u());liveUnsubs={};liveMap={};$('livebox').innerHTML='';
   unsubs.forEach(u=>u());unsubs=[];if(unsubSel){unsubSel();unsubSel=null}
@@ -470,7 +520,9 @@ $('draft').addEventListener('pointerup',e=>{
 });
 $('draft').addEventListener('pointercancel',()=>{if(drag){const o=drag.svg.querySelector('#pv');if(o)o.remove();drag=null}});
 // ---- 예언 모드 / 정지훈련 타이머 ----
-$('mrec').onclick=()=>{recDay=!recDay;updModes();liveSync()};
+$('mrec').onclick=()=>{recDay=!recDay;if(recDay)rtStart();else rtStop(true);updModes();liveSync()};
+$('rtskip').onclick=rtSkip;$('rtstop').onclick=()=>rtStop();
+$('rtd').onchange=()=>{if(!rt)return;const el=(Date.now()-rt.st)/1000;rt.E=rtEv(+$('rtd').value);rt.idx=rt.E.a.findIndex(e=>e.t>el);if(rt.idx<0)rt.idx=rt.E.a.length};
 $('mlive').onclick=()=>{
   if(liveOn){liveStop();return}
   liveOn=true;updModes();liveSend();clearInterval(liveHb);liveHb=setInterval(liveSend,60000);
@@ -524,7 +576,7 @@ $('add').onclick=async()=>{
   const total=Math.round(targets.reduce((t,g)=>t+sum(g.shots),0)*10)/10;
   try{
     await db.collection('users/'+me.id+'/entries').add({date:d,wd,weather:$('fw').value.trim(),event:$('fe').value,place:$('fp').value.trim(),time:$('ft').value.trim(),cond:$('fc').value.trim(),title:$('ftitle').value.trim(),targets,total,detail:$('fdet').value.trim(),next:$('fnext').value.trim(),ts:Date.now()});
-    liveStop();draft=[{type:EV[$('fe').value],shots:[]}];recDay=false;renderDraft();
+    liveStop();rtStop(true);draft=[{type:EV[$('fe').value],shots:[]}];recDay=false;renderDraft();
     ['fw','fp','ft','fc','ftitle','fdet','fnext'].forEach(i=>$(i).value='');
     window.scrollTo({top:0,behavior:'smooth'});
   }catch(e){alert('저장하지 못했어요. 잠시 후 다시 시도해주세요.')}
