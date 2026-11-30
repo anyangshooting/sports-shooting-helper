@@ -45,7 +45,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 .chip.x{color:var(--ac);font-weight:700}
 .tgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tc{width:calc(50% - 5px)}.tc svg{border:1px solid var(--bd);border-radius:6px}
 .sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
-.ovk{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.ovg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}.ovg div{height:26px;line-height:26px;text-align:center;font-size:11px;border-radius:4px;color:#fff}.ovg .h{color:var(--mu);height:16px;line-height:16px}.ovg .f{background:var(--bd);color:var(--mu)}
+.ovc{margin:0;padding:6px 10px;font-size:13px;border-radius:16px;background:var(--bd);color:var(--tx);border:0}.ovc.on{background:var(--ac);color:#fff}.ovk{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.ovg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}.ovg div{height:26px;line-height:26px;text-align:center;font-size:11px;border-radius:4px;color:#fff}.ovg .h{color:var(--mu);height:16px;line-height:16px}.ovg .f{background:var(--bd);color:var(--mu)}
 </style>
 </head>
 <body>
@@ -115,7 +115,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="card"><h2>📅 선수별 출석 달력</h2>
 <div class="row" style="align-items:center"><button id="ovp" class="sub" style="margin:0">◀</button><div id="ovm" style="text-align:center;font-weight:700"></div><button id="ovn" class="sub" style="margin:0">▶</button></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px"><span><i class="ovk" style="background:#2e9e5b"></i>2시간</span><span><i class="ovk" style="background:#d64545"></i>2시간 미만</span><span><i class="ovk" style="background:#2f6fdb"></i>2시간 초과</span><span><i class="ovk" style="background:#222"></i>미출석</span><span><i class="ovk" style="background:#9aa0a6"></i>시간 미입력</span></div>
-<button id="ovb" style="margin:0 0 8px">출석 달력 불러오기</button><div id="ovbox"></div></div>
+<div class="mu">볼 선수를 골라주세요 (선택은 저장돼요)</div><div id="ovchips" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div><button id="ovb" style="margin:0 0 8px">출석 달력 불러오기</button><div id="ovbox"></div></div>
 <div class="card"><h2>선수 목록</h2><div id="ath" class="ath mu">아직 가입한 선수가 없어요.</div></div>
 <div id="livebox"></div>
 <div id="detail"></div>
@@ -291,7 +291,7 @@ function renderCoaches(c){
   c.sort((a,b)=>(a.teamName||'').localeCompare(b.teamName||''));
   $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esc(x.name)+'</b> · '+esc(x.teamName||'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString('ko-KR'):'-')+'</div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
 }
-function renderAth(){
+function renderAth(){try{renderOvChips()}catch(e){}
   $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${isLive(a.id)?'🔴 ':''}${me&&me.role==='admin'&&a.teamName?esc(a.teamName)+' · ':''}${esc(a.name||'이름 없음')}</button>`).join(''):'아직 가입한 선수가 없어요.';
 }
 function renderDetail(){
@@ -357,11 +357,19 @@ function weekChart(list){
 let ovCache=null,ovMon=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const ovR=()=>[dstr(ovMon),dstr(new Date(ovMon.getFullYear(),ovMon.getMonth()+1,0))];
 function ovColor(m){return m==null?'#9aa0a6':m===120?'#2e9e5b':m<120?'#d64545':'#2f6fdb'}
+let ovSel=null;try{ovSel=JSON.parse(localStorage.getItem('ovsel')||'null')}catch(e){}
+const ovOn=id=>!ovSel||ovSel.includes(id);
+function ovSave(){try{localStorage.setItem('ovsel',JSON.stringify(ovSel))}catch(e){}}
+function renderOvChips(){
+  const c=$('ovchips');if(!c)return;
+  c.innerHTML=(athletes.length?`<button class="ovc" data-oa="all">전체 선택</button><button class="ovc" data-oa="none">전체 해제</button>`:'')+athletes.map(a=>`<button class="ovc${ovOn(a.id)?' on':''}" data-oid="${esc(a.id)}">${esc(a.name||'')}</button>`).join('');
+}
 function renderOv(){
+  renderOvChips();
   const b=$('ovbox');$('ovm').textContent=ovMon.getFullYear()+'년 '+(ovMon.getMonth()+1)+'월';
   if(!ovCache){b.innerHTML='';return}
   const [from,to]=ovR(),today=dstr(new Date()),n=+to.slice(8),lead=ovMon.getDay();
-  b.innerHTML=ovCache.length?ovCache.map(r=>{
+  b.innerHTML=ovCache.filter(r=>ovOn(r.a.id)).length?ovCache.filter(r=>ovOn(r.a.id)).map(r=>{
     const by={};r.entries.forEach(e=>{if(!e.date)return;const m=tmins(e.time);(by[e.date]=by[e.date]||{m:0,k:false});if(m==null)by[e.date].k=true;else by[e.date].m+=m});
     let days=0,mins=0;let cells=['일','월','화','수','목','금','토'].map(w=>`<div class="h">${w}</div>`).join('')+'<div></div>'.repeat(lead);
     for(let d=1;d<=n;d++){const ds=from.slice(0,8)+String(d).padStart(2,'0'),x=by[ds];
@@ -374,7 +382,7 @@ async function loadOv(){
   const btn=$('ovb');btn.disabled=true;btn.textContent='불러오는 중…';
   const [from,to]=ovR();
   try{
-    ovCache=await Promise.all(athletes.map(async a=>{const sn=await db.collection('users/'+a.id+'/entries').where('date','>=',from).where('date','<=',to).get();return {a,entries:sn.docs.map(d=>d.data())}}));
+    ovCache=await Promise.all(athletes.filter(a=>ovOn(a.id)).map(async a=>{const sn=await db.collection('users/'+a.id+'/entries').where('date','>=',from).where('date','<=',to).get();return {a,entries:sn.docs.map(d=>d.data())}}));
     renderOv();
   }catch(e){$('ovbox').innerHTML='<div class="mu">불러오지 못했어요. 잠시 후 다시 시도해주세요.</div>'}
   btn.disabled=false;btn.textContent='새로 고침';
@@ -603,7 +611,12 @@ $('add').onclick=async()=>{
   }catch(e){alert('저장하지 못했어요. 잠시 후 다시 시도해주세요.')}
 };
 $('mine').onclick=async e=>{const id=e.target.dataset&&e.target.dataset.del;if(id&&confirm('이 기록을 삭제할까요?')){try{await db.doc('users/'+me.id+'/entries/'+id).delete()}catch(x){alert('삭제하지 못했어요.')}}};
-$('ovb').onclick=loadOv;const ovGo=k=>{ovMon=new Date(ovMon.getFullYear(),ovMon.getMonth()+k,1);ovCache=null;renderOv();if($('ovb').textContent==='새로 고침')loadOv()};$('ovp').onclick=()=>ovGo(-1);$('ovn').onclick=()=>ovGo(1);renderOv();
+$('ovb').onclick=loadOv;const ovGo=k=>{ovMon=new Date(ovMon.getFullYear(),ovMon.getMonth()+k,1);ovCache=null;renderOv();if($('ovb').textContent==='새로 고침')loadOv()};$('ovchips').onclick=e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+  if(t.dataset.oa)ovSel=t.dataset.oa==='all'?null:[];
+  else if(t.dataset.oid){const id=t.dataset.oid,cur=ovSel||athletes.map(a=>a.id);ovSel=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id]}
+  else return;
+  ovSave();if(ovCache&&athletes.some(a=>ovOn(a.id)&&!ovCache.some(r=>r.a.id===a.id)))loadOv();else renderOv()};
+$('ovp').onclick=()=>ovGo(-1);$('ovn').onclick=()=>ovGo(1);renderOv();
 $('ovbox').onclick=e=>{const r=e.target.closest&&e.target.closest('[data-ov]');if(r)pickAthlete(r.dataset.ov)};
 $('ath').onclick=e=>{const id=e.target.dataset&&e.target.dataset.ath;if(id)pickAthlete(id)};
 $('detail').onclick=async e=>{
