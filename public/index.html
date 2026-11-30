@@ -159,7 +159,9 @@ function predChart(list){
 }
 const sum=a=>Math.round(a.reduce((t,h)=>t+h.s,0)*10)/10;
 const fm=(type,v)=>type==='AR'?Number(v).toFixed(1):String(v);
-function chips(shots,type){return '<div class="chips">'+shots.map((h,i)=>`<span class="chip${h.s===0?' x':''}">${i+1}: ${fm(type,h.s)}</span>`).join('')+'</div>'}
+const ARW=['→','↗','↑','↖','←','↙','↓','↘'];
+const arrow=(x,y,type)=>Math.hypot(x,y)<(type==='AR'?0.3:1)?'●':ARW[(Math.round(Math.atan2(-y,x)/(Math.PI/4))+8)%8];
+function chips(shots,type){return '<div class="chips">'+shots.map((h,i)=>`<span class="chip${h.s===0?' x':''}">${i+1}: ${arrow(h.x,h.y,type)} ${fm(type,h.s)}</span>`).join('')+'</div>'}
 function renderDraft(){
   const tot=Math.round(draft.reduce((t,g)=>t+sum(g.shots),0)*10)/10,tt=draft.some(g=>g.type==='AR')?'AR':'AP';
   $('draft').innerHTML=draft.map((g,i)=>`<div class="card"><div class="hd"><h2 style="margin:0">표적지 ${i+1} <span class="mu">${g.type==='AP'?'공기권총':'공기소총'}</span></h2><div class="tot">${fm(g.type,sum(g.shots))}</div></div>
