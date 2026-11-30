@@ -137,13 +137,13 @@ function tsvg(type,shots,id,pred,zm){
   });
   if(type==='AP'){const r5=T.R[9]-4;s+=`<circle r="${r5}" fill="none" stroke="#fff" stroke-width="${sw*1.2}"/>`}
   (shots||[]).forEach((h,k)=>{s+=`<circle cx="${h.x}" cy="${h.y}" r="${Math.max(PR,v*0.016)}" fill="rgba(255,90,60,.8)" stroke="${k===shots.length-1?'#ffd400':'#fff'}" stroke-width="${sw*1.5}"/>`});
-  const vv=Math.max(PR*1.8,v*.03),pr=r=>`<path d="M${r.x-vv} ${r.y}H${r.x+vv}M${r.x} ${r.y-vv}V${r.y+vv}" stroke="#2f7df6" stroke-width="${sw*1.5}"/><circle cx="${r.x}" cy="${r.y}" r="${vv*.7}" fill="none" stroke="#2f7df6" stroke-width="${sw*1.5}"/>`;
+  const vv=Math.max(PR,v*0.016),pr=r=>`<circle cx="${r.x}" cy="${r.y}" r="${vv}" fill="rgba(47,125,246,.8)" stroke="#fff" stroke-width="${sw*1.5}"/>`;
   (shots||[]).forEach(h=>{if(typeof h.px==='number')s+=`<line x1="${h.px}" y1="${h.py}" x2="${h.x}" y2="${h.y}" stroke="#2f7df6" stroke-width="${sw}" stroke-dasharray="${sw*3}"/>`+pr({x:h.px,y:h.py})});
   if(pred)s+=pr(pred);
-  if(id!=null){const pn=(r,n)=>`<text x="${r.x+vv*.8}" y="${r.y-vv*.8}" font-size="${v*.065}" fill="#7db3ff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${n}</text>`;
+  {const pn=(r,n)=>`<text x="${r.x+vv*1.2}" y="${r.y-vv*1.2}" font-size="${v*.065}" fill="#7db3ff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${n}</text>`;
     (shots||[]).forEach((h,k)=>{if(typeof h.px==='number')s+=pn({x:h.px,y:h.py},k+1)});
     if(pred)s+=pn(pred,(shots||[]).length+1)}
-  if(id!=null)(shots||[]).forEach((h,k)=>{const o=shots.slice(0,k).filter(b=>Math.hypot(b.x-h.x,b.y-h.y)<PR*1.5).length;s+=`<text x="${h.x+PR*1.2}" y="${h.y-PR*1.2+o*v*.07}" font-size="${v*.065}" fill="#fff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${k+1}</text>`});
+  (shots||[]).forEach((h,k)=>{const o=shots.slice(0,k).filter(b=>Math.hypot(b.x-h.x,b.y-h.y)<PR*1.5).length;s+=`<text x="${h.x+PR*1.2}" y="${h.y-PR*1.2+o*v*.07}" font-size="${v*.065}" fill="#fff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${k+1}</text>`});
   return s+'</svg>';
 }
 function predStat(shots,type){
@@ -200,7 +200,7 @@ function stats(list){
 function entryHtml(e,mode){
   const cm=e.coach?`<div class="cm"><b>코치 코멘트${e.coachName?' · '+esc(e.coachName):''}</b><br>${esc(e.coach)}</div>`:'';
   const head=[isRec(e)?'📊 기록 측정':'',e.weather,e.event,e.place,e.time].filter(Boolean).map(esc).join(' · ');
-  const tg=(e.targets||[]).map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots)}<div class="mu">표적지 ${i+1} · ${fm(g.type,sum(g.shots))}점 (${g.shots.length}발)</div>${predStat(g.shots,g.type)}</div>`).join('');
+  const tg=(e.targets||[]).map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots)}<div class="mu">표적지 ${i+1} · ${fm(g.type,sum(g.shots))}점 (${g.shots.length}발)</div>${chips(g.shots,g.type)}${predStat(g.shots,g.type)}</div>`).join('');
   let extra='';
   if(mode==='me')extra=`<div style="margin-top:8px"><button class="sub" data-del="${esc(e.id)}">삭제</button></div>`;
   if(mode==='coach')extra=`<label>코치 코멘트 (작성: ${esc(me.name)})</label><textarea data-cm="${esc(e.id)}">${esc(e.coach||'')}</textarea><button data-save="${esc(e.id)}">코멘트 저장</button>`;
@@ -270,7 +270,7 @@ function renderLive(){
   if(!d){b.innerHTML='';return}
   const a=athletes.find(x=>x.id===sel),T=d.targets||[],tt=T.some(g=>g.type==='AR')?'AR':'AP',tot=Math.round(T.reduce((t,g)=>t+sum(g.shots||[]),0)*10)/10;
   b.innerHTML=`<div class="card" style="border-color:var(--ac)"><div class="hd"><div><b>🔴 지금 입력 중 · ${esc(a?a.name:'')}</b><div class="mu">${[d.rec?'📊 기록 측정일':'',d.event,d.title].filter(Boolean).map(esc).join(' · ')}</div></div><div class="tot">${fm(tt,tot)}</div></div>
-  <div class="tgs">`+T.map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots||[],null,g.pm?g.pred:null)}<div class="mu">표적지 ${i+1}${g.pm?' · 🔵 예언':''} · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>${predStat(g.shots||[],g.type)}</div>`).join('')+'</div></div>';
+  <div class="tgs">`+T.map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots||[],null,g.pm?g.pred:null)}<div class="mu">표적지 ${i+1}${g.pm?' · 🔵 예언':''} · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>${chips(g.shots||[],g.type)}${predStat(g.shots||[],g.type)}</div>`).join('')+'</div></div>';
 }
 setInterval(()=>{if(me&&me.role!=='athlete'){renderAth();renderLive()}},30000);
 function setAth(L){L.sort((x,y)=>(x.teamName||'').localeCompare(y.teamName||'')||String(x.name).localeCompare(String(y.name)));athletes=L;if(me&&me.role==='coach')L.forEach(a=>watchLive(a.id))}
