@@ -24,6 +24,8 @@ h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:0 0 10px}
 label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
 input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;width:100%}
 textarea{min-height:70px;resize:vertical}
+input[type=date],input[type=time]{display:block;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:40px;text-align:left}
+input,select{min-width:0;box-sizing:border-box}
 button{background:var(--ac);color:#fff;border:0;font-weight:600;cursor:pointer;margin-top:12px}
 button.sub{background:transparent;color:var(--mu);border:1px solid var(--bd);width:auto;margin:0;padding:5px 10px;font-weight:400;font-size:13px}
 button.alt{background:var(--card);color:var(--tx);border:1px dashed var(--mu)}
@@ -85,7 +87,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <h2>오늘의 일지</h2>
 <div class="row"><div><label>날짜</label><input id="fd" type="date"></div><div><label>날씨</label><input id="fw" placeholder="맑음"></div></div>
 <div class="row"><div><label>종목</label><select id="fe"><option>공기권총 10m</option><option>공기소총 10m</option></select></div><div><label>장소</label><input id="fp"></div></div>
-<div class="row"><div><label>시간</label><input id="ft" placeholder="14:00~16:00"></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
+<div class="row"><div><label>훈련시간</label><input id="ft" placeholder="14:00~16:00"></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
 <label>타이틀 (오늘의 훈련 방향은?)</label><input id="ftitle">
 </div>
 <div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정일</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
@@ -101,6 +103,8 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 </section>
 
 <section id="coach" class="hide"><div id="tinfo"></div><div id="clist"></div>
+<div class="card"><h2>📊 선수별 훈련시간 · 출석률</h2><div class="mu">최근 4주 기준이에요. 일지를 쓴 날을 출석으로 계산해요.</div>
+<div class="row" style="margin-top:8px;align-items:end"><div><label>주 훈련 목표 일수</label><select id="ovg"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></div><div><button id="ovb" style="margin:0">현황 불러오기</button></div></div><div id="ovbox" style="margin-top:10px"></div></div>
 <div class="card"><h2>선수 목록</h2><div id="ath" class="ath mu">아직 가입한 선수가 없어요.</div></div>
 <div id="livebox"></div>
 <div id="detail"></div>
@@ -233,7 +237,7 @@ function renderDetail(){
   if(!me||(document.activeElement&&document.activeElement.tagName==='TEXTAREA'))return;
   if(!sel){$('detail').innerHTML='';return}
   const a=athletes.find(x=>x.id===sel);
-  $('detail').innerHTML=`<div class="hd" style="margin:0 4px 8px"><div class="mu"><b>${esc(a?a.name:'')}</b> · ${stats(selEntries)||'기록 없음'}</div></div><div class="card">${chartSvg(selEntries)}</div>`+selEntries.map(e=>entryHtml(e,'coach')).join('');
+  $('detail').innerHTML=`<div class="hd" style="margin:0 4px 8px"><div class="mu"><b>${esc(a?a.name:'')}</b> · ${stats(selEntries)||'기록 없음'}</div></div><div class="card"><h2>주별 훈련시간 · 출석</h2>${weekChart(selEntries)}</div><div class="card"><h2>총점 추이</h2>${chartSvg(selEntries)}</div>`+selEntries.map(e=>entryHtml(e,'coach')).join('');
 }
 function pickAthlete(id){
   sel=id;if(unsubSel)unsubSel();selEntries=[];watchLive(id);renderAth();renderDetail();renderLive();
@@ -257,6 +261,53 @@ function setMode(m){
   $('acl').textContent=r==='coach'?'코치 인증번호 (새 팀 만들기) 또는 팀 코치 초대코드 (기존 팀 합류)':'코치 인증번호';
   $('ago').textContent=m==='in'?'로그인':{athlete:'선수로 가입하기',coach:'지도자로 가입하기',admin:'관리자로 가입하기'}[r];
   $('aerr').textContent='';
+}
+// ---- 훈련시간 · 출석률 ----
+const tmins=t=>{
+  t=String(t||'');let m=t.match(/(\d{1,2})\s*(?::|시)?\s*(\d{2})?\s*분?\s*[~\-–〜]\s*(\d{1,2})\s*(?::|시)?\s*(\d{2})?/);
+  if(m){const a=+m[1]*60+(+m[2]||0);let b=+m[3]*60+(+m[4]||0);if(b<=a)b+=1440;const d=b-a;return d>0&&d<=720?d:null}
+  m=t.match(/(\d+(?:\.\d+)?)\s*시간(?:\s*(\d+)\s*분)?/);if(m)return Math.round(+m[1]*60+(+m[2]||0));
+  m=t.match(/(\d+)\s*분/);if(m)return +m[1];
+  return null;
+};
+const fmtH=m=>m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분';
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+function periodStat(list,from,to){
+  const days=new Set();let mins=0,unk=0;
+  list.forEach(e=>{if(!e.date||e.date<from||e.date>to)return;days.add(e.date);const m=tmins(e.time);if(m==null)unk++;else mins+=m});
+  return {days:days.size,mins,unk};
+}
+function weekData(list,n){
+  const m0=monday(new Date()),out=[];
+  for(let i=n-1;i>=0;i--){const a=new Date(m0);a.setDate(a.getDate()-i*7);const b=new Date(a);b.setDate(b.getDate()+6);
+    out.push({label:(a.getMonth()+1)+'/'+a.getDate(),...periodStat(list,dstr(a),dstr(b))})}
+  return out;
+}
+function weekChart(list){
+  const w=weekData(list,8),mx=Math.max(60,...w.map(x=>x.mins)),W=320,H=150,p=26,bw=(W-2*p)/w.length;
+  const bars=w.map((x,i)=>{const h=x.mins/mx*(H-2*p-14),cx=p+i*bw+bw/2;
+    return `<rect x="${cx-bw*.3}" y="${H-p-h}" width="${bw*.6}" height="${Math.max(h,x.mins?1:0)}" rx="3" fill="var(--ac)"/>`
+    +`<text x="${cx}" y="${H-p-h-4}" font-size="9" text-anchor="middle" fill="var(--tx)">${x.mins?Math.round(x.mins/6)/10+'h':''}</text>`
+    +`<text x="${cx}" y="${H-p+11}" font-size="9" text-anchor="middle" fill="var(--mu)">${x.label}</text>`
+    +`<text x="${cx}" y="${H-p+22}" font-size="9" text-anchor="middle" fill="var(--ok)">${x.days}일</text>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}">${bars}</svg><div class="mu">주별 훈련시간(막대, 시간)과 출석 일수(아래 초록 글자) · 최근 8주</div>`;
+}
+let ovCache=null;
+function renderOv(){
+  const b=$('ovbox');if(!ovCache){return}
+  const g=+$('ovg').value,from=dstr(new Date(Date.now()-27*86400000)),to=dstr(new Date()),goal=g*4;
+  const rows=ovCache.map(r=>{const st=periodStat(r.entries,from,to),pc=Math.min(100,Math.round(st.days/goal*100));return {a:r.a,st,pc}}).sort((x,y)=>y.pc-x.pc);
+  b.innerHTML=rows.length?rows.map(r=>`<div data-ov="${esc(r.a.id)}" style="cursor:pointer;margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px"><div style="width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(r.a.name||'')}</b></div><div style="flex:1;background:var(--bd);height:12px;border-radius:6px"><div style="width:${r.pc}%;background:${r.pc>=80?'var(--ok)':r.pc>=50?'#e0a800':'var(--ac)'};height:12px;border-radius:6px"></div></div><div style="width:44px;text-align:right"><b>${r.pc}%</b></div></div><div class="mu" style="margin-left:92px">출석 ${r.st.days}/${goal}일 · 훈련 ${r.st.mins?fmtH(r.st.mins):'0분'}${r.st.unk?' · 시간 미입력 '+r.st.unk+'회':''}</div></div>`).join(''):'<div class="mu">선수가 없어요.</div>';
+}
+async function loadOv(){
+  const btn=$('ovb');btn.disabled=true;btn.textContent='불러오는 중…';
+  const since=dstr(new Date(Date.now()-27*86400000));
+  try{
+    ovCache=await Promise.all(athletes.map(async a=>{const sn=await db.collection('users/'+a.id+'/entries').where('date','>=',since).get();return {a,entries:sn.docs.map(d=>d.data())}}));
+    renderOv();
+  }catch(e){$('ovbox').innerHTML='<div class="mu">불러오지 못했어요. 잠시 후 다시 시도해주세요.</div>'}
+  btn.disabled=false;btn.textContent='새로 고침';
 }
 let liveMap={},liveUnsubs={};
 const isLive=id=>{const d=liveMap[id];return !!d&&Date.now()-d.ts<180000};
@@ -291,6 +342,7 @@ function enter(a){
   }
 }
 function leave(){
+  ovCache=null;$('ovbox').innerHTML='';$('ovb').textContent='현황 불러오기';
   liveStop();Object.values(liveUnsubs).forEach(u=>u());liveUnsubs={};liveMap={};$('livebox').innerHTML='';
   unsubs.forEach(u=>u());unsubs=[];if(unsubSel){unsubSel();unsubSel=null}
   me=null;myEntries=[];athletes=[];sel=null;selEntries=[];
@@ -478,6 +530,8 @@ $('add').onclick=async()=>{
   }catch(e){alert('저장하지 못했어요. 잠시 후 다시 시도해주세요.')}
 };
 $('mine').onclick=async e=>{const id=e.target.dataset&&e.target.dataset.del;if(id&&confirm('이 기록을 삭제할까요?')){try{await db.doc('users/'+me.id+'/entries/'+id).delete()}catch(x){alert('삭제하지 못했어요.')}}};
+$('ovb').onclick=loadOv;$('ovg').onchange=renderOv;
+$('ovbox').onclick=e=>{const r=e.target.closest&&e.target.closest('[data-ov]');if(r)pickAthlete(r.dataset.ov)};
 $('ath').onclick=e=>{const id=e.target.dataset&&e.target.dataset.ath;if(id)pickAthlete(id)};
 $('detail').onclick=async e=>{
   const d=e.target.dataset||{};
