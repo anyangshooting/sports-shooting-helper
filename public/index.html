@@ -98,7 +98,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div id="rtcap" style="text-align:center;font-weight:600;min-height:22px;margin-top:4px"></div>
 <div class="row" style="margin-top:8px"><button type="button" class="sub md" id="rtskip">다음 단계 ▶</button><button type="button" class="sub md" id="rtstop">타이머 정지</button></div>
 <div class="row" style="margin-top:8px;align-items:end"><div><label>경기 시간</label><select id="rtd"><option value="75">60발 · 75분</option><option value="50">40발 · 50분</option></select></div><label class="mu" style="display:flex;gap:6px;align-items:center;margin:0 0 10px"><input type="checkbox" id="rtv" checked style="width:auto"> 음성 켜기</label></div>
-<label>목소리</label><select id="rtvs"><option value="ko">유나 · 한글 발음 (자연스러움)</option><option value="en">영어 목소리 (원어 발음)</option></select></div>
+<label>목소리</label><select id="rtvs"><option value="ko">유나 · 한글 발음 (자연스러움)</option><option value="yen">유나 · 영어 그대로 (정지훈련과 같은 방식)</option><option value="en">영어 목소리 (원어 발음)</option></select></div>
 <div id="draft"></div>
 <div class="card">
 <h2>훈련 세부 내용</h2><div class="mu">훈련 내용, 코칭 내용, 자체 평가 등</div><textarea id="fdet"></textarea>
@@ -186,8 +186,8 @@ function renderDraft(){
 // ---- 기록 측정 타이머 (ISSF 10m 예선: 입장 → 준비·시기 15분 → 본 경기 75분) ----
 const RT_PH=['입장 · 장비 세팅 (10분)','준비 · 시기 (15분)','타깃 교체','본 경기','종료'];
 const rtEv=M=>{const m=M*60,s0=600,s1=s0+900,s2=s1+30,e=s2+m;
-  const a=[{t:0,say:'Athletes to the line.',ko:'애슬릿츠 투 더 라인.'},{t:s0,say:'Preparation and sighting time... Start.',ko:'프리퍼레이션 앤 사이팅 타임... 스타트.'},{t:s1-30,say:'Thirty seconds.',ko:'써티 세컨즈.'},{t:s1,say:'End of preparation and sighting... Stop. Change targets.',ko:'엔드 오브 프리퍼레이션 앤 사이팅... 스탑. 체인지 타깃츠.'},{t:s2,say:'Match firing... Start.',ko:'매치 파이어링... 스타트.'}];
-  if(m>600)a.push({t:e-600,say:'Ten minutes.',ko:'텐 미니츠.'});if(m>300)a.push({t:e-300,say:'Five minutes.',ko:'파이브 미니츠.'});a.push({t:e,say:'Stop.',ko:'스탑.'});
+  const a=[{t:0,say:'Athletes to the line.',ko:'애슬릿츠투더라인.'},{t:s0,say:'Preparation and sighting time... Start.',ko:'프리퍼레이션앤사이팅타임, 스타트.'},{t:s1-30,say:'Thirty seconds.',ko:'써티세컨즈.'},{t:s1,say:'End of preparation and sighting... Stop. Change targets.',ko:'엔드오브프리퍼레이션앤사이팅, 스탑. 체인지타깃츠.'},{t:s2,say:'Match firing... Start.',ko:'매치파이어링, 스타트.'}];
+  if(m>600)a.push({t:e-600,say:'Ten minutes.',ko:'텐미니츠.'});if(m>300)a.push({t:e-300,say:'Five minutes.',ko:'파이브미니츠.'});a.push({t:e,say:'Stop.',ko:'스탑.'});
   return {a,b:[0,s0,s1,s2,e],e}};
 let rt=null;
 const mmss=x=>{x=Math.max(0,Math.ceil(x));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
@@ -197,9 +197,9 @@ function sayEn(ev){
   if(!$('rtv').checked)return;
   if(!('speechSynthesis' in window)){beep();return}
   try{
-    const ko=$('rtvs').value==='ko',vs=speechSynthesis.getVoices(),u=new SpeechSynthesisUtterance(ko?ev.ko:ev.say);
-    if(ko){const v=yuna();u.lang='ko-KR';try{if(v)u.voice=v}catch(e){}u.rate=.9}
-    else{const v=vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));u.lang=(v&&v.lang)||'en-US';try{if(v)u.voice=v}catch(e){}u.rate=.9}
+    const mode=$('rtvs').value,vs=speechSynthesis.getVoices(),u=new SpeechSynthesisUtterance(mode==='ko'?ev.ko:ev.say);
+    if(mode==='ko'||mode==='yen'){const v=yuna();u.lang='ko-KR';try{if(v)u.voice=v}catch(e){}u.rate=mode==='ko'?.95:.9}
+    else{const en=vs.filter(x=>/^en/i.test(x.lang)),sc=x=>(/premium|enhanced|natural|neural/i.test(x.name)?8:0)+(/samantha|google us|aaron|nicky|ava|allison|zoe/i.test(x.name)?4:0)+(/^en[-_]US/i.test(x.lang)?2:0),v=en.sort((x,y)=>sc(y)-sc(x))[0];u.lang=(v&&v.lang)||'en-US';try{if(v)u.voice=v}catch(e){}u.rate=.92}
     u.volume=1;
     if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
     speechSynthesis.speak(u);
