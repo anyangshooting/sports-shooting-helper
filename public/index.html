@@ -320,7 +320,7 @@ function renderDetail(){
   $('printbox').classList.toggle('hide',!sel);if(sel)pbUpd();
   if(!sel){$('detail').innerHTML='';return}
   const a=athletes.find(x=>x.id===sel);
-  $('detail').innerHTML=`<div class="hd" style="margin:0 4px 8px"><div class="mu"><b>${esc(a?a.name:'')}</b> · ${stats(selEntries)||'기록 없음'}</div></div><div class="card"><h2>주별 훈련시간 · 출석</h2>${weekChart(selEntries)}</div><div class="card"><h2>총점 추이</h2>${chartSvg(selEntries)}</div>`+selEntries.map(e=>entryHtml(e,'coach')).join('');
+  $('detail').innerHTML=`<div class="hd" style="margin:0 4px 8px"><div class="mu"><b>${esc(a?a.name:'')}</b> · ${stats(selEntries)||'기록 없음'}</div></div><div class="card"><h2>총점 추이</h2>${chartSvg(selEntries)}</div>`+selEntries.map(e=>entryHtml(e,'coach')).join('');
 }
 // ---- 일지 인쇄 · 백업(지도자) ----
 const pbSel=()=>{const f=$('pbf').value||'0000-00-00',t=$('pbt').value||'9999-99-99';return selEntries.filter(e=>e.date>=f&&e.date<=t).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)};
