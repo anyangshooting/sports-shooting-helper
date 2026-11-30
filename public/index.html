@@ -45,6 +45,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 .chip.x{color:var(--ac);font-weight:700}
 .tgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tc{width:calc(50% - 5px)}.tc svg{border:1px solid var(--bd);border-radius:6px}
 .sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
+.ovk{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.ovg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}.ovg div{height:26px;line-height:26px;text-align:center;font-size:11px;border-radius:4px;color:#fff}.ovg .h{color:var(--mu);height:16px;line-height:16px}.ovg .f{background:var(--bd);color:var(--mu)}
 </style>
 </head>
 <body>
@@ -87,7 +88,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <h2>오늘의 일지</h2>
 <div class="row"><div><label>날짜</label><input id="fd" type="date"></div><div><label>날씨</label><input id="fw" placeholder="맑음"></div></div>
 <div class="row"><div><label>종목</label><select id="fe"><option>공기권총 10m</option><option>공기소총 10m</option></select></div><div><label>장소</label><input id="fp"></div></div>
-<div class="row"><div><label>훈련시간</label><input id="ft" placeholder="14:00~16:00"></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
+<div class="row"><div><label>훈련시간</label><select id="ft"><option value="">선택</option><option>30분</option><option>1시간</option><option>1시간 30분</option><option>2시간</option><option>2시간 30분</option><option>3시간</option><option>3시간 30분</option><option>4시간</option><option>4시간 30분</option><option>5시간</option></select></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
 <label>타이틀 (오늘의 훈련 방향은?)</label><input id="ftitle">
 </div>
 <div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
@@ -111,8 +112,10 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 </section>
 
 <section id="coach" class="hide"><div id="tinfo"></div><div id="clist"></div>
-<div class="card"><h2>📊 선수별 훈련시간 · 출석률</h2><div class="mu">최근 4주 기준이에요. 일지를 쓴 날을 출석으로 계산해요.</div>
-<div class="row" style="margin-top:8px;align-items:end"><div><label>주 훈련 목표 일수</label><select id="ovg"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></div><div><button id="ovb" style="margin:0">현황 불러오기</button></div></div><div id="ovbox" style="margin-top:10px"></div></div>
+<div class="card"><h2>📅 선수별 출석 달력</h2>
+<div class="row" style="align-items:center"><button id="ovp" class="sub" style="margin:0">◀</button><div id="ovm" style="text-align:center;font-weight:700"></div><button id="ovn" class="sub" style="margin:0">▶</button></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px"><span><i class="ovk" style="background:#2e9e5b"></i>2시간</span><span><i class="ovk" style="background:#d64545"></i>2시간 미만</span><span><i class="ovk" style="background:#2f6fdb"></i>2시간 초과</span><span><i class="ovk" style="background:#222"></i>미출석</span><span><i class="ovk" style="background:#9aa0a6"></i>시간 미입력</span></div>
+<button id="ovb" style="margin:0 0 8px">출석 달력 불러오기</button><div id="ovbox"></div></div>
 <div class="card"><h2>선수 목록</h2><div id="ath" class="ath mu">아직 가입한 선수가 없어요.</div></div>
 <div id="livebox"></div>
 <div id="detail"></div>
@@ -351,18 +354,27 @@ function weekChart(list){
     +`<text x="${cx}" y="${H-p+22}" font-size="9" text-anchor="middle" fill="var(--ok)">${x.days}일</text>`}).join('');
   return `<svg viewBox="0 0 ${W} ${H}">${bars}</svg><div class="mu">주별 훈련시간(막대, 시간)과 출석 일수(아래 초록 글자) · 최근 8주</div>`;
 }
-let ovCache=null;
+let ovCache=null,ovMon=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const ovR=()=>[dstr(ovMon),dstr(new Date(ovMon.getFullYear(),ovMon.getMonth()+1,0))];
+function ovColor(m){return m==null?'#9aa0a6':m===120?'#2e9e5b':m<120?'#d64545':'#2f6fdb'}
 function renderOv(){
-  const b=$('ovbox');if(!ovCache){return}
-  const g=+$('ovg').value,from=dstr(new Date(Date.now()-27*86400000)),to=dstr(new Date()),goal=g*4;
-  const rows=ovCache.map(r=>{const st=periodStat(r.entries,from,to),pc=Math.min(100,Math.round(st.days/goal*100));return {a:r.a,st,pc}}).sort((x,y)=>y.pc-x.pc);
-  b.innerHTML=rows.length?rows.map(r=>`<div data-ov="${esc(r.a.id)}" style="cursor:pointer;margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px"><div style="width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(r.a.name||'')}</b></div><div style="flex:1;background:var(--bd);height:12px;border-radius:6px"><div style="width:${r.pc}%;background:${r.pc>=80?'var(--ok)':r.pc>=50?'#e0a800':'var(--ac)'};height:12px;border-radius:6px"></div></div><div style="width:44px;text-align:right"><b>${r.pc}%</b></div></div><div class="mu" style="margin-left:92px">출석 ${r.st.days}/${goal}일 · 훈련 ${r.st.mins?fmtH(r.st.mins):'0분'}${r.st.unk?' · 시간 미입력 '+r.st.unk+'회':''}</div></div>`).join(''):'<div class="mu">선수가 없어요.</div>';
+  const b=$('ovbox');$('ovm').textContent=ovMon.getFullYear()+'년 '+(ovMon.getMonth()+1)+'월';
+  if(!ovCache){b.innerHTML='';return}
+  const [from,to]=ovR(),today=dstr(new Date()),n=+to.slice(8),lead=ovMon.getDay();
+  b.innerHTML=ovCache.length?ovCache.map(r=>{
+    const by={};r.entries.forEach(e=>{if(!e.date)return;const m=tmins(e.time);(by[e.date]=by[e.date]||{m:0,k:false});if(m==null)by[e.date].k=true;else by[e.date].m+=m});
+    let days=0,mins=0;let cells=['일','월','화','수','목','금','토'].map(w=>`<div class="h">${w}</div>`).join('')+'<div></div>'.repeat(lead);
+    for(let d=1;d<=n;d++){const ds=from.slice(0,8)+String(d).padStart(2,'0'),x=by[ds];
+      if(x){days++;mins+=x.m;cells+=`<div style="background:${ovColor(x.m===0&&x.k?null:x.m)}">${d}</div>`}
+      else if(ds<today)cells+=`<div style="background:#222">${d}</div>`;
+      else cells+=`<div class="f">${d}</div>`}
+    return `<div data-ov="${esc(r.a.id)}" style="cursor:pointer;margin-bottom:14px"><div style="display:flex;justify-content:space-between"><b>${esc(r.a.name||'')}</b><span class="mu">출석 ${days}일${mins?' · 훈련 '+fmtH(mins):''}</span></div><div class="ovg">${cells}</div></div>`}).join(''):'<div class="mu">선수가 없어요.</div>';
 }
 async function loadOv(){
   const btn=$('ovb');btn.disabled=true;btn.textContent='불러오는 중…';
-  const since=dstr(new Date(Date.now()-27*86400000));
+  const [from,to]=ovR();
   try{
-    ovCache=await Promise.all(athletes.map(async a=>{const sn=await db.collection('users/'+a.id+'/entries').where('date','>=',since).get();return {a,entries:sn.docs.map(d=>d.data())}}));
+    ovCache=await Promise.all(athletes.map(async a=>{const sn=await db.collection('users/'+a.id+'/entries').where('date','>=',from).where('date','<=',to).get();return {a,entries:sn.docs.map(d=>d.data())}}));
     renderOv();
   }catch(e){$('ovbox').innerHTML='<div class="mu">불러오지 못했어요. 잠시 후 다시 시도해주세요.</div>'}
   btn.disabled=false;btn.textContent='새로 고침';
@@ -591,7 +603,7 @@ $('add').onclick=async()=>{
   }catch(e){alert('저장하지 못했어요. 잠시 후 다시 시도해주세요.')}
 };
 $('mine').onclick=async e=>{const id=e.target.dataset&&e.target.dataset.del;if(id&&confirm('이 기록을 삭제할까요?')){try{await db.doc('users/'+me.id+'/entries/'+id).delete()}catch(x){alert('삭제하지 못했어요.')}}};
-$('ovb').onclick=loadOv;$('ovg').onchange=renderOv;
+$('ovb').onclick=loadOv;const ovGo=k=>{ovMon=new Date(ovMon.getFullYear(),ovMon.getMonth()+k,1);ovCache=null;renderOv();if($('ovb').textContent==='새로 고침')loadOv()};$('ovp').onclick=()=>ovGo(-1);$('ovn').onclick=()=>ovGo(1);renderOv();
 $('ovbox').onclick=e=>{const r=e.target.closest&&e.target.closest('[data-ov]');if(r)pickAthlete(r.dataset.ov)};
 $('ath').onclick=e=>{const id=e.target.dataset&&e.target.dataset.ath;if(id)pickAthlete(id)};
 $('detail').onclick=async e=>{
