@@ -39,6 +39,7 @@ svg{width:100%;height:auto;display:block}
 svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;border:1px solid var(--bd);border-radius:6px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
 .chip{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:1px 7px;font-size:13px}
+.md{flex:1;padding:10px 6px!important;font-size:14px!important}.md.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .chip.x{color:var(--ac);font-weight:700}
 .tgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tc{width:calc(50% - 5px)}.tc svg{border:1px solid var(--bd);border-radius:6px}
 .sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
@@ -87,6 +88,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="row"><div><label>시간</label><input id="ft" placeholder="14:00~16:00"></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
 <label>타이틀 (오늘의 훈련 방향은?)</label><input id="ftitle">
 </div>
+<div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정일</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
 <div id="draft"></div>
 <div class="card">
 <h2>훈련 세부 내용</h2><div class="mu">훈련 내용, 코칭 내용, 자체 평가 등</div><textarea id="fdet"></textarea>
@@ -145,7 +147,7 @@ function predChart(list){
   const pts=list.slice().reverse().map(e=>{const a=(e.targets||[]).flatMap(g=>g.shots).filter(h=>typeof h.px==='number');return a.length?Math.round(a.reduce((t,h)=>t+Math.hypot(h.x-h.px,h.y-h.py),0)/a.length*10)/10:null}).filter(x=>x!=null);
   if(!pts.length)return '예언 모드로 기록하면 여기에 나와요.';
   if(pts.length<2)return '평균 오차 '+pts[0]+'mm · 예언 기록이 2회 이상 쌓이면 그래프가 나와요.';
-  return chartSvg(pts.map(v=>({total:v})).reverse());
+  return chartSvg(pts.map(v=>({total:v})).reverse(),true);
 }
 const sum=a=>Math.round(a.reduce((t,h)=>t+h.s,0)*10)/10;
 const fm=(type,v)=>type==='AR'?Number(v).toFixed(1):String(v);
@@ -153,10 +155,20 @@ function chips(shots,type){return '<div class="chips">'+shots.map((h,i)=>`<span 
 function renderDraft(){
   const tot=Math.round(draft.reduce((t,g)=>t+sum(g.shots),0)*10)/10,tt=draft.some(g=>g.type==='AR')?'AR':'AP';
   $('draft').innerHTML=draft.map((g,i)=>`<div class="card"><div class="hd"><h2 style="margin:0">표적지 ${i+1} <span class="mu">${g.type==='AP'?'공기권총':'공기소총'}</span></h2><div class="tot">${fm(g.type,sum(g.shots))}</div></div>
-  <div class="mu">${g.shots.length>=MAXS?'10발 완료. 필요하면 새 표적지를 등록하세요.':(g.pm?(g.pred?'🔵 예언 완료! 쏜 뒤 실제 탄착을 찍어주세요. ':'🔵 먼저 이번 발의 예상 위치(예언)를 찍어주세요. '):'표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요. ')+'('+g.shots.length+'/'+MAXS+'발)'}</div><label class="mu" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" data-pred="${i}" ${g.pm?'checked':''} style="width:auto"> 🔵 이 표적지는 예언 모드 (쏘기 전에 예상 위치 먼저 찍기)</label><div class="live mu" style="min-height:20px"></div>
+  <div class="mu">${g.shots.length>=MAXS?'10발 완료. 필요하면 새 표적지를 등록하세요.':(g.pm?(g.pred?'🔵 예언 완료! 쏜 뒤 실제 탄착을 찍어주세요. ':'🔵 먼저 이번 발의 예상 위치(예언)를 찍어주세요. '):'표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요. ')+'('+g.shots.length+'/'+MAXS+'발)'}</div><div class="live mu" style="min-height:20px"></div>
   ${tsvg(g.type,g.shots,i,g.pred)}${chips(g.shots,g.type)}${predStat(g.shots,g.type)}
   <div class="row"><button class="sub" data-undo="${i}">마지막 탄 취소</button><button class="sub" data-dup="${i}">↺ 같은 구멍 +1</button><button class="sub" data-rm="${i}">표적지 삭제</button></div></div>`).join('')
   +`<button class="alt" id="addT">＋ 새 표적지 등록</button><div class="hd card" style="margin-top:12px"><b>오늘의 총점</b><div class="tot">${fm(tt,tot)}</div></div>`;
+  updModes();
+}
+let recDay=false;
+const isRec=e=>(e.targets||[]).some(g=>g.rec);
+function updModes(){
+  const g=draft[draft.length-1];
+  $('mrec').classList.toggle('on',recDay);
+  $('mpred').classList.toggle('on',!!(g&&g.pm));
+  $('mpred').textContent='🔵 예언 모드'+(draft.length>1?' (표적지 '+draft.length+')':'');
+  $('mhint').textContent=(recDay?'📊 기록 측정일: 오늘 기록이 총점 추이 그래프에 들어가요. ':'일반 훈련: 총점 추이에는 넣지 않아요. ')+(g&&g.pm?'예언 모드는 맨 아래 표적지에만 적용돼요.':'');
 }
 function stats(list){
   const t=list.map(e=>e.total).filter(x=>typeof x==='number');
@@ -165,7 +177,7 @@ function stats(list){
 }
 function entryHtml(e,mode){
   const cm=e.coach?`<div class="cm"><b>코치 코멘트${e.coachName?' · '+esc(e.coachName):''}</b><br>${esc(e.coach)}</div>`:'';
-  const head=[e.weather,e.event,e.place,e.time].filter(Boolean).map(esc).join(' · ');
+  const head=[isRec(e)?'📊 기록 측정':'',e.weather,e.event,e.place,e.time].filter(Boolean).map(esc).join(' · ');
   const tg=(e.targets||[]).map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots)}<div class="mu">표적지 ${i+1} · ${fm(g.type,sum(g.shots))}점 (${g.shots.length}발)</div>${predStat(g.shots,g.type)}</div>`).join('');
   let extra='';
   if(mode==='me')extra=`<div style="margin-top:8px"><button class="sub" data-del="${esc(e.id)}">삭제</button></div>`;
@@ -176,9 +188,9 @@ function entryHtml(e,mode){
   ${e.detail?`<div class="sec"><b>훈련 세부 내용</b>${esc(e.detail)}</div>`:''}${e.next?`<div class="sec"><b>다음 훈련 대비사항</b>${esc(e.next)}</div>`:''}
   ${cm}${extra}</div>`;
 }
-function chartSvg(list){
-  const pts=list.slice().reverse().filter(e=>typeof e.total==='number');
-  if(pts.length<2)return '<span class="mu">기록이 2회 이상 쌓이면 그래프가 나와요.</span>';
+function chartSvg(list,all){
+  const pts=list.slice().reverse().filter(e=>typeof e.total==='number'&&(all||isRec(e)));
+  if(pts.length<2)return '<span class="mu">📊 기록 측정일로 저장한 기록이 2회 이상 쌓이면 그래프가 나와요.</span>';
   const W=320,H=130,p=24,v=pts.map(e=>e.total),mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1;
   const xy=pts.map((e,i)=>[p+i*(W-2*p)/(pts.length-1),H-p-(e.total-mn)/r*(H-2*p)]);
   return `<svg viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${xy.map(a=>a.join(',')).join(' ')}"/>${xy.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="var(--ac)"/>`).join('')}<text x="2" y="${p}" font-size="11" fill="var(--mu)">${mx}</text><text x="2" y="${H-p+10}" font-size="11" fill="var(--mu)">${mn}</text></svg>`;
@@ -368,7 +380,8 @@ $('draft').addEventListener('pointerup',e=>{
 });
 $('draft').addEventListener('pointercancel',()=>{if(drag){const o=drag.svg.querySelector('#pv');if(o)o.remove();drag=null}});
 // ---- 예언 모드 / 정지훈련 타이머 ----
-$('draft').addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.pred;if(i!=null){const g=draft[+i];if(g){g.pm=e.target.checked;g.pred=null;renderDraft()}}});
+$('mrec').onclick=()=>{recDay=!recDay;updModes()};
+$('mpred').onclick=()=>{const g=draft[draft.length-1];if(g){g.pm=!g.pm;g.pred=null;renderDraft()}};
 let hw=null,wl=null;
 function beep(f){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=f||880;o.start();o.stop(a.currentTime+.15)}catch(e){}}
 let VP=[];
@@ -410,13 +423,13 @@ $('kgo').onclick=async()=>{
   kt=setInterval(()=>{if(Date.now()>=end){k++;if(k>=ph.length){kStop('✅ 끝 ('+N+'회)');return}step()}},100);
 };
 $('add').onclick=async()=>{
-  const targets=draft.filter(g=>g.shots.length).map(g=>({type:g.type,shots:g.shots}));
+  const targets=draft.filter(g=>g.shots.length).map(g=>({type:g.type,shots:g.shots,rec:recDay}));
   if(!targets.length){alert('표적지에 탄착을 한 발 이상 찍어주세요.');return}
   const d=$('fd').value,wd=d?['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()]:'';
   const total=Math.round(targets.reduce((t,g)=>t+sum(g.shots),0)*10)/10;
   try{
     await db.collection('users/'+me.id+'/entries').add({date:d,wd,weather:$('fw').value.trim(),event:$('fe').value,place:$('fp').value.trim(),time:$('ft').value.trim(),cond:$('fc').value.trim(),title:$('ftitle').value.trim(),targets,total,detail:$('fdet').value.trim(),next:$('fnext').value.trim(),ts:Date.now()});
-    draft=[{type:EV[$('fe').value],shots:[]}];renderDraft();
+    draft=[{type:EV[$('fe').value],shots:[]}];recDay=false;renderDraft();
     ['fw','fp','ft','fc','ftitle','fdet','fnext'].forEach(i=>$(i).value='');
     window.scrollTo({top:0,behavior:'smooth'});
   }catch(e){alert('저장하지 못했어요. 잠시 후 다시 시도해주세요.')}
