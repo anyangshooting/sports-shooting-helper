@@ -150,6 +150,18 @@ service cloud.firestore {
       allow delete: if signed() && request.auth.uid == uid;
     }
 
+    // ---------- 실시간 공유 (선수가 켰을 때만 임시로 올라가는 입력 중 화면) ----------
+    match /users/{uid}/live/{docId} {
+      allow read: if signed() && (request.auth.uid == uid || isAdmin()
+        || (isCoach() && get(/databases/$(database)/documents/users/$(uid)).data.team == me().team));
+      allow create, update: if signed() && request.auth.uid == uid && hasProfile() && me().role == 'athlete'
+        && docId == 'current'
+        && request.resource.data.keys().hasOnly(['ts', 'event', 'title', 'rec', 'targets'])
+        && request.resource.data.targets is list && request.resource.data.targets.size() <= 20
+        && request.resource.data.title is string && request.resource.data.title.size() <= 100;
+      allow delete: if signed() && request.auth.uid == uid;
+    }
+
     // 그 밖의 모든 경로는 막음
     match /{document=**} { allow read, write: if false; }
   }

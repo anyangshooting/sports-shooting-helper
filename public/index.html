@@ -88,7 +88,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="row"><div><label>시간</label><input id="ft" placeholder="14:00~16:00"></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
 <label>타이틀 (오늘의 훈련 방향은?)</label><input id="ftitle">
 </div>
-<div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정일</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
+<div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정일</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
 <div id="draft"></div>
 <div class="card">
 <h2>훈련 세부 내용</h2><div class="mu">훈련 내용, 코칭 내용, 자체 평가 등</div><textarea id="fdet"></textarea>
@@ -102,6 +102,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 
 <section id="coach" class="hide"><div id="tinfo"></div><div id="clist"></div>
 <div class="card"><h2>선수 목록</h2><div id="ath" class="ath mu">아직 가입한 선수가 없어요.</div></div>
+<div id="livebox"></div>
 <div id="detail"></div>
 </section>
 </main>
@@ -162,16 +163,28 @@ function renderDraft(){
   ${tsvg(g.type,g.shots,i,g.pred)}${chips(g.shots,g.type)}${predStat(g.shots,g.type)}
   <div class="row"><button class="sub" data-undo="${i}">마지막 탄 취소</button><button class="sub" data-dup="${i}">↺ 같은 구멍 +1</button><button class="sub" data-rm="${i}">표적지 삭제</button></div></div>`).join('')
   +`<button class="alt" id="addT">＋ 새 표적지 등록</button><div class="hd card" style="margin-top:12px"><b>오늘의 총점</b><div class="tot">${fm(tt,tot)}</div></div>`;
-  updModes();
+  updModes();liveSync();
 }
-let recDay=false;
+let recDay=false,liveOn=false,liveT=null,liveHb=null;
+const liveRef=()=>db.doc('users/'+me.id+'/live/current');
+function liveSend(){
+  if(!liveOn||!me)return;
+  return liveRef().set({ts:Date.now(),event:$('fe').value,title:$('ftitle').value.trim().slice(0,100),rec:recDay,targets:draft.map(g=>({type:g.type,shots:g.shots,pm:!!g.pm,pred:g.pred||null}))}).catch(()=>{liveOn=false;clearInterval(liveHb);updModes();alert('실시간 공유를 켜지 못했어요. 잠시 후 다시 시도해주세요.')});
+}
+function liveSync(){if(!liveOn)return;clearTimeout(liveT);liveT=setTimeout(liveSend,400)}
+function liveStop(){
+  clearTimeout(liveT);clearInterval(liveHb);liveHb=null;
+  if(liveOn&&me)liveRef().delete().catch(()=>{});
+  liveOn=false;if($('mlive'))updModes();
+}
 const isRec=e=>(e.targets||[]).some(g=>g.rec);
 function updModes(){
   const g=draft[draft.length-1];
   $('mrec').classList.toggle('on',recDay);
   $('mpred').classList.toggle('on',!!(g&&g.pm));
+  $('mlive').classList.toggle('on',liveOn);
   $('mpred').textContent='🔵 예언 모드'+(draft.length>1?' (표적지 '+draft.length+')':'');
-  $('mhint').textContent=(recDay?'📊 기록 측정일: 오늘 기록이 총점 추이 그래프에 들어가요. ':'일반 훈련: 총점 추이에는 넣지 않아요. ')+(g&&g.pm?'예언 모드는 맨 아래 표적지에만 적용돼요.':'');
+  $('mhint').textContent=(recDay?'📊 기록 측정일: 오늘 기록이 총점 추이 그래프에 들어가요. ':'일반 훈련: 총점 추이에는 넣지 않아요. ')+(g&&g.pm?'예언 모드는 맨 아래 표적지에만 적용돼요. ':'')+(liveOn?'📡 지금 같은 팀 코치에게 입력 내용이 실시간으로 보여요.':'');
 }
 function stats(list){
   const t=list.map(e=>e.total).filter(x=>typeof x==='number');
@@ -208,7 +221,7 @@ function renderCoaches(c){
   $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esc(x.name)+'</b> · '+esc(x.teamName||'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString('ko-KR'):'-')+'</div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
 }
 function renderAth(){
-  $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${me&&me.role==='admin'&&a.teamName?esc(a.teamName)+' · ':''}${esc(a.name||'이름 없음')}</button>`).join(''):'아직 가입한 선수가 없어요.';
+  $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${isLive(a.id)?'🔴 ':''}${me&&me.role==='admin'&&a.teamName?esc(a.teamName)+' · ':''}${esc(a.name||'이름 없음')}</button>`).join(''):'아직 가입한 선수가 없어요.';
 }
 function renderDetail(){
   if(!me||(document.activeElement&&document.activeElement.tagName==='TEXTAREA'))return;
@@ -217,7 +230,7 @@ function renderDetail(){
   $('detail').innerHTML=`<div class="hd" style="margin:0 4px 8px"><div class="mu"><b>${esc(a?a.name:'')}</b> · ${stats(selEntries)||'기록 없음'}</div></div><div class="card">${chartSvg(selEntries)}</div>`+selEntries.map(e=>entryHtml(e,'coach')).join('');
 }
 function pickAthlete(id){
-  sel=id;if(unsubSel)unsubSel();selEntries=[];renderAth();renderDetail();
+  sel=id;if(unsubSel)unsubSel();selEntries=[];watchLive(id);renderAth();renderDetail();renderLive();
   unsubSel=db.collection('users/'+id+'/entries').orderBy('date','desc').onSnapshot(s=>{selEntries=s.docs.map(d=>({id:d.id,...d.data()}));renderDetail()},()=>{$('detail').innerHTML='<div class="card mu">기록을 불러오지 못했어요.</div>'});
 }
 
@@ -239,7 +252,22 @@ function setMode(m){
   $('ago').textContent=m==='in'?'로그인':{athlete:'선수로 가입하기',coach:'지도자로 가입하기',admin:'관리자로 가입하기'}[r];
   $('aerr').textContent='';
 }
-function setAth(L){L.sort((x,y)=>(x.teamName||'').localeCompare(y.teamName||'')||String(x.name).localeCompare(String(y.name)));athletes=L}
+let liveMap={},liveUnsubs={};
+const isLive=id=>{const d=liveMap[id];return !!d&&Date.now()-d.ts<180000};
+function watchLive(id){
+  if(liveUnsubs[id])return;
+  liveUnsubs[id]=db.doc('users/'+id+'/live/current').onSnapshot(sn=>{liveMap[id]=sn.exists?sn.data():null;renderAth();renderLive()},()=>{});
+}
+function renderLive(){
+  const b=$('livebox');if(!b)return;
+  const d=sel&&isLive(sel)?liveMap[sel]:null;
+  if(!d){b.innerHTML='';return}
+  const a=athletes.find(x=>x.id===sel),T=d.targets||[],tt=T.some(g=>g.type==='AR')?'AR':'AP',tot=Math.round(T.reduce((t,g)=>t+sum(g.shots||[]),0)*10)/10;
+  b.innerHTML=`<div class="card" style="border-color:var(--ac)"><div class="hd"><div><b>🔴 지금 입력 중 · ${esc(a?a.name:'')}</b><div class="mu">${[d.rec?'📊 기록 측정일':'',d.event,d.title].filter(Boolean).map(esc).join(' · ')}</div></div><div class="tot">${fm(tt,tot)}</div></div>
+  <div class="tgs">`+T.map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots||[],null,g.pm?g.pred:null)}<div class="mu">표적지 ${i+1}${g.pm?' · 🔵 예언':''} · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>${predStat(g.shots||[],g.type)}</div>`).join('')+'</div></div>';
+}
+setInterval(()=>{if(me&&me.role!=='athlete'){renderAth();renderLive()}},30000);
+function setAth(L){L.sort((x,y)=>(x.teamName||'').localeCompare(y.teamName||'')||String(x.name).localeCompare(String(y.name)));athletes=L;if(me&&me.role==='coach')L.forEach(a=>watchLive(a.id))}
 function enter(a){
   me=a;$('auth').classList.add('hide');$('bar').classList.remove('hide');
   $('who').textContent=a.name+' · '+(a.teamName?a.teamName+' · ':'')+({coach:'코치',admin:'관리자'}[a.role]||'선수');
@@ -257,6 +285,7 @@ function enter(a){
   }
 }
 function leave(){
+  liveStop();Object.values(liveUnsubs).forEach(u=>u());liveUnsubs={};liveMap={};$('livebox').innerHTML='';
   unsubs.forEach(u=>u());unsubs=[];if(unsubSel){unsubSel();unsubSel=null}
   me=null;myEntries=[];athletes=[];sel=null;selEntries=[];
   if(hw)hwStop();if(kt)kStop();['home','tm','me','t25','coach','bar'].forEach(i=>$(i).classList.add('hide'));$('auth').classList.remove('hide');
@@ -383,7 +412,12 @@ $('draft').addEventListener('pointerup',e=>{
 });
 $('draft').addEventListener('pointercancel',()=>{if(drag){const o=drag.svg.querySelector('#pv');if(o)o.remove();drag=null}});
 // ---- 예언 모드 / 정지훈련 타이머 ----
-$('mrec').onclick=()=>{recDay=!recDay;updModes()};
+$('mrec').onclick=()=>{recDay=!recDay;updModes();liveSync()};
+$('mlive').onclick=()=>{
+  if(liveOn){liveStop();return}
+  liveOn=true;updModes();liveSend();clearInterval(liveHb);liveHb=setInterval(liveSend,60000);
+};
+$('ftitle').addEventListener('input',liveSync);$('fe').addEventListener('change',liveSync);
 $('mpred').onclick=()=>{const g=draft[draft.length-1];if(g){g.pm=!g.pm;g.pred=null;renderDraft()}};
 let hw=null,wl=null;
 function beep(f){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=f||880;o.start();o.stop(a.currentTime+.15)}catch(e){}}
@@ -432,7 +466,7 @@ $('add').onclick=async()=>{
   const total=Math.round(targets.reduce((t,g)=>t+sum(g.shots),0)*10)/10;
   try{
     await db.collection('users/'+me.id+'/entries').add({date:d,wd,weather:$('fw').value.trim(),event:$('fe').value,place:$('fp').value.trim(),time:$('ft').value.trim(),cond:$('fc').value.trim(),title:$('ftitle').value.trim(),targets,total,detail:$('fdet').value.trim(),next:$('fnext').value.trim(),ts:Date.now()});
-    draft=[{type:EV[$('fe').value],shots:[]}];recDay=false;renderDraft();
+    liveStop();draft=[{type:EV[$('fe').value],shots:[]}];recDay=false;renderDraft();
     ['fw','fp','ft','fc','ftitle','fdet','fnext'].forEach(i=>$(i).value='');
     window.scrollTo({top:0,behavior:'smooth'});
   }catch(e){alert('저장하지 못했어요. 잠시 후 다시 시도해주세요.')}
