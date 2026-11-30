@@ -45,7 +45,17 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 .chip.x{color:var(--ac);font-weight:700}
 .tgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tc{width:calc(50% - 5px)}.tc svg{border:1px solid var(--bd);border-radius:6px}
 .sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
-.ovc{margin:0;padding:6px 10px;font-size:13px;border-radius:16px;background:var(--bd);color:var(--tx);border:0}.ovc.on{background:var(--ac);color:#fff}.ovk{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.ovg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}.ovg div{height:26px;line-height:26px;text-align:center;font-size:11px;border-radius:4px;color:#fff}.ovg .h{color:var(--mu);height:16px;line-height:16px}.ovg .f{background:var(--bd);color:var(--mu)}
+.ovc{margin:0;padding:6px 10px;font-size:13px;border-radius:16px;background:var(--bd);color:var(--tx);border:0}.ovc.on{background:var(--ac);color:#fff}#printroot{display:none}
+@media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important;margin:0!important}body>*:not(#printroot){display:none!important}#printroot{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pgp{width:210mm;height:296mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;page-break-after:always;break-after:page;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111}
+.pgp:last-child{page-break-after:auto;break-after:auto}
+.pc{border:.25mm dashed #999;padding:5mm 5.5mm;overflow:hidden;font-size:8.3pt;line-height:1.35;display:flex;flex-direction:column;gap:1.2mm}
+.pc .h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.3mm solid #c1392b;padding-bottom:1mm}.pc .h b{font-size:11pt}.pc .h span{font-size:12pt;font-weight:800;color:#c1392b}
+.pc .m{color:#555;font-size:7.6pt}.pc .t{font-weight:700;font-size:9pt}
+.pc .tg{display:flex;flex-wrap:wrap;gap:1.5mm}.pc .tg div{width:44mm;font-size:7pt;color:#444}.pc .tg svg{width:44mm;height:auto;display:block}
+.pc .x{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;white-space:pre-wrap}.pc .x b{font-size:7.6pt;color:#c1392b}
+}
+.ovk{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.ovg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}.ovg div{height:26px;line-height:26px;text-align:center;font-size:11px;border-radius:4px;color:#fff}.ovg .h{color:var(--mu);height:16px;line-height:16px}.ovg .f{background:var(--bd);color:var(--mu)}
 </style>
 </head>
 <body>
@@ -122,6 +132,10 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="mu">볼 선수를 골라주세요 (선택은 저장돼요)</div><div id="ovchips" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div><button id="ovb" style="margin:0 0 8px">출석 달력 불러오기</button><div id="ovbox"></div></div>
 <div class="card"><h2>선수 목록</h2><div id="ath" class="ath mu">아직 가입한 선수가 없어요.</div></div>
 <div id="livebox"></div>
+<div class="card hide" id="printbox"><h2>🖨 일지 인쇄 · 백업</h2><div class="mu" id="pbn"></div>
+<div class="row" style="margin-top:6px"><div><label>시작일</label><input id="pbf" type="date"></div><div><label>끝일</label><input id="pbt" type="date"></div></div>
+<div class="row"><button id="pbp" style="margin:6px 0 0">🖨 인쇄 · PDF로 저장 (A4 4칸)</button><button id="pbx" class="sub" style="margin:6px 0 0">📄 메모장(.txt) 받기</button></div>
+<div class="mu" id="pbh" style="margin-top:6px">A4 한 장에 4일치가 들어가요(2×2). 인쇄 창에서 "PDF로 저장"을 고르면 PDF 파일이 돼요. 칸보다 긴 글은 인쇄에서 줄여 보여요. 전체 글은 메모장 파일에 모두 들어 있어요.</div></div>
 <div id="detail"></div>
 </section>
 </main>
@@ -303,10 +317,49 @@ function renderAth(){try{renderOvChips()}catch(e){}
 }
 function renderDetail(){
   if(!me||(document.activeElement&&document.activeElement.tagName==='TEXTAREA'))return;
+  $('printbox').classList.toggle('hide',!sel);if(sel)pbUpd();
   if(!sel){$('detail').innerHTML='';return}
   const a=athletes.find(x=>x.id===sel);
   $('detail').innerHTML=`<div class="hd" style="margin:0 4px 8px"><div class="mu"><b>${esc(a?a.name:'')}</b> · ${stats(selEntries)||'기록 없음'}</div></div><div class="card"><h2>주별 훈련시간 · 출석</h2>${weekChart(selEntries)}</div><div class="card"><h2>총점 추이</h2>${chartSvg(selEntries)}</div>`+selEntries.map(e=>entryHtml(e,'coach')).join('');
 }
+// ---- 일지 인쇄 · 백업(지도자) ----
+const pbSel=()=>{const f=$('pbf').value||'0000-00-00',t=$('pbt').value||'9999-99-99';return selEntries.filter(e=>e.date>=f&&e.date<=t).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)};
+const pbName=()=>{const a=athletes.find(x=>x.id===sel);return a&&a.name||''};
+function pbUpd(){if(!$('pbt').value){const d=new Date();$('pbt').value=dstr(d);d.setDate(d.getDate()-29);$('pbf').value=dstr(d)}const n=pbSel().length;$('pbn').textContent=pbName()+' · 선택한 기간 일지 '+n+'개'+(n?' → A4 '+Math.ceil(n/4)+'장':'');['pbp','pbx'].forEach(i=>$(i).disabled=!n)}
+function pbCell(e,name){
+  const tgs=(e.targets||[]),show=tgs.slice(0,4),lc=(n)=>`style="-webkit-line-clamp:${n}"`;
+  const head=[isRec(e)?'기록 측정':'',e.weather,e.event,e.place,e.time].filter(Boolean).map(esc).join(' · ');
+  const tot=e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):(e.total!=null?esc(e.total):'');
+  const tg=show.map((g,i)=>`<div>${tsvg(g.type,g.shots)}표적 ${i+1} · ${fm(g.type,sum(g.shots))}점 (${g.shots.length}발)<br>${g.shots.map(h=>fm(g.type,h.s)).join(' ')}</div>`).join('')+(tgs.length>4?`<div>외 ${tgs.length-4}장</div>`:'');
+  const big=show.length>2?'':'';
+  return `<div class="pc"><div class="h"><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''} <small style="font-weight:400;color:#555">${esc(name)}</small></b><span>${tot}</span></div>
+  <div class="m">${head}${e.cond?' · 컨디션: '+esc(e.cond):''}</div>${e.title?`<div class="t">${esc(e.title)}</div>`:''}
+  ${tg?`<div class="tg">${tg}</div>`:''}
+  ${e.detail?`<div class="x" ${lc(show.length?5:12)}><b>훈련 세부 내용</b> ${esc(e.detail)}</div>`:''}${e.next?`<div class="x" ${lc(3)}><b>다음 훈련 대비사항</b> ${esc(e.next)}</div>`:''}${e.coach?`<div class="x" ${lc(3)}><b>코치 코멘트</b> ${esc(e.coach)}</div>`:''}</div>`;
+}
+function pbPrint(){
+  const l=pbSel();if(!l.length)return;const name=pbName();let h='';
+  for(let i=0;i<l.length;i+=4){h+='<div class="pgp">'+[0,1,2,3].map(k=>l[i+k]?pbCell(l[i+k],name):'<div class="pc"></div>').join('')+'</div>'}
+  $('printroot').innerHTML=h;
+  const done=()=>{$('printroot').innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  setTimeout(()=>window.print(),150);
+}
+function pbTxt(){
+  const l=pbSel();if(!l.length)return;const name=pbName();
+  const ln=[`사격 도우미 일지 백업 — ${name}`,`기간: ${l[0].date} ~ ${l[l.length-1].date} (${l.length}개) · 만든 날 ${dstr(new Date())}`,'='.repeat(40),''];
+  l.forEach(e=>{
+    ln.push(`■ ${e.date}${e.wd?'('+e.wd+')':''}${isRec(e)?'  [기록 측정]':''}`);
+    const hd=[e.weather&&'날씨 '+e.weather,e.event,e.place&&'장소 '+e.place,e.time&&'훈련시간 '+e.time,e.cond&&'컨디션 '+e.cond].filter(Boolean);if(hd.length)ln.push(hd.join(' / '));
+    if(e.title)ln.push('타이틀: '+e.title);
+    if(typeof e.total!=='undefined')ln.push('총점: '+(e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):e.total));
+    (e.targets||[]).forEach((g,i)=>ln.push(`표적지 ${i+1} (${fm(g.type,sum(g.shots))}점): `+g.shots.map(h=>fm(g.type,h.s)+(typeof h.t==='number'?'['+h.t.toFixed(1)+'초]':'')).join(' ')));
+    if(e.detail)ln.push('[훈련 세부 내용]',e.detail);if(e.next)ln.push('[다음 훈련 대비사항]',e.next);if(e.coach)ln.push('[코치 코멘트]'+(e.coachName?' ('+e.coachName+')':''),e.coach);
+    ln.push('','-'.repeat(40),'');
+  });
+  const b=new Blob(['\ufeff'+ln.join('\r\n')],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=`사격일지_${name}_${l[0].date}~${l[l.length-1].date}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+$('pbp').onclick=pbPrint;$('pbx').onclick=pbTxt;$('pbf').onchange=$('pbt').onchange=pbUpd;
 function pickAthlete(id){
   sel=id;if(unsubSel)unsubSel();selEntries=[];watchLive(id);renderAth();renderDetail();renderLive();
   unsubSel=db.collection('users/'+id+'/entries').orderBy('date','desc').onSnapshot(s=>{selEntries=s.docs.map(d=>({id:d.id,...d.data()}));renderDetail()},()=>{$('detail').innerHTML='<div class="card mu">기록을 불러오지 못했어요.</div>'});
@@ -661,5 +714,6 @@ $('detail').onclick=async e=>{
 };
 init();
 </script>
+<div id="printroot"></div>
 </body>
 </html>
