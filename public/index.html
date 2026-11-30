@@ -261,7 +261,7 @@ let recDay=false,liveOn=false,liveT=null,liveHb=null;
 const liveRef=()=>db.doc('users/'+me.id+'/live/current');
 function liveSend(){
   if(!liveOn||!me)return;
-  return liveRef().set({ts:Date.now(),event:$('fe').value,title:$('ftitle').value.trim().slice(0,100),rec:recDay,targets:draft.map(g=>({type:g.type,shots:g.shots,pm:!!g.pm,pred:g.pred||null}))}).catch(()=>{liveOn=false;clearInterval(liveHb);updModes();alert('실시간 공유를 켜지 못했어요. 잠시 후 다시 시도해주세요.')});
+  return liveRef().set({ts:Date.now(),event:$('fe').value,title:$('ftitle').value.trim().slice(0,100),rec:recDay,targets:draft.map(g=>({type:g.type,shots:g.shots,pm:!!g.pm,pred:g.pred||null,zm:zmOf(g)}))}).catch(()=>{liveOn=false;clearInterval(liveHb);updModes();alert('실시간 공유를 켜지 못했어요. 잠시 후 다시 시도해주세요.')});
 }
 function liveSync(){if(!liveOn)return;clearTimeout(liveT);liveT=setTimeout(liveSend,400)}
 function liveStop(){
@@ -457,7 +457,7 @@ function renderLive(){
   if(!d){b.innerHTML='';return}
   const a=athletes.find(x=>x.id===sel),T=d.targets||[],tt=T.some(g=>g.type==='AR')?'AR':'AP',tot=Math.round(T.reduce((t,g)=>t+sum(g.shots||[]),0)*10)/10;
   b.innerHTML=`<div class="card" style="border-color:var(--ac)"><div class="hd"><div><b>🔴 지금 입력 중 · ${esc(a?a.name:'')}</b><div class="mu">${[d.rec?'📊 기록 측정':'',d.event,d.title].filter(Boolean).map(esc).join(' · ')}</div></div><div class="tot">${fm(tt,tot)}</div></div>
-  <div class="tgs">`+T.map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots||[],null,g.pm?g.pred:null)}<div class="mu">표적지 ${i+1}${g.pm?' · 🔵 예언':''} · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>${chips(g.shots||[],g.type)}${predStat(g.shots||[],g.type)}</div>`).join('')+'</div></div>';
+  <div class="tgs">`+T.map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots||[],'L'+i,g.pm?g.pred:null,typeof g.zm==='number'?g.zm:0)}<div class="mu">표적지 ${i+1}${g.pm?' · 🔵 예언':''}${typeof g.zm==='number'?' · '+ZL[g.zm].slice(2):''} · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>${chips(g.shots||[],g.type)}${predStat(g.shots||[],g.type)}</div>`).join('')+'</div></div>';
 }
 setInterval(()=>{if(me&&me.role!=='athlete'){renderAth();renderLive()}},30000);
 function setAth(L){L.sort((x,y)=>(x.teamName||'').localeCompare(y.teamName||'')||String(x.name).localeCompare(String(y.name)));athletes=L;if(me&&me.role==='coach')L.forEach(a=>watchLive(a.id))}
