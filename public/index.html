@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사격 도우미</title>
+<meta name="theme-color" content="#c0392b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="사격 도우미">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6a737d;--ac:#c0392b;--bd:#dfe3e8;--ok:#1e8449;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1e2328;--tx:#e8ebee;--mu:#9aa4ae;--ac:#e8695b;--bd:#2f363d;--ok:#58c27d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1e2328;--tx:#e8ebee;--mu:#9aa4ae;--ac:#e8695b;--bd:#2f363d;--ok:#58c27d;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;width:100%}
+textarea{min-height:70px;resize:vertical}
+button{background:var(--ac);color:#fff;border:0;font-weight:600;cursor:pointer;margin-top:12px}
+button.sub{background:transparent;color:var(--mu);border:1px solid var(--bd);width:auto;margin:0;padding:5px 10px;font-weight:400;font-size:13px}
+button.alt{background:var(--card);color:var(--tx);border:1px dashed var(--mu)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.mu{color:var(--mu);font-size:13px}
+.tot{font-size:22px;font-weight:700;color:var(--ac)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{margin:0;background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:8px 4px;font-size:14px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ath button{margin:0 6px 6px 0;width:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd)}.ath button.on{background:var(--ac);color:#fff}
+.cm{border-left:3px solid var(--ok);padding:4px 10px;margin-top:8px;font-size:14px;background:var(--bg);border-radius:0 6px 6px 0}
+.hide{display:none}
+svg{width:100%;height:auto;display:block}
+svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;border:1px solid var(--bd);border-radius:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.chip{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:1px 7px;font-size:13px}
+.chip.x{color:var(--ac);font-weight:700}
+.tgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tc{width:calc(50% - 5px)}.tc svg{border:1px solid var(--bd);border-radius:6px}
+.sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<h1>🎯 사격 도우미</h1>
+<div id="msg" class="card mu">불러오는 중…</div>
+<div id="bar" class="hd card hide"><b id="who"></b><span><button class="sub" id="pwb">비번변경</button> <button class="sub" id="out">로그아웃</button></span></div>
+
+<section id="auth" class="card hide">
+<div class="tabs"><button id="aIn" class="on">로그인</button><button id="aUp">가입</button></div>
+<label>별칭 (실명·학교 이름은 쓰지 마세요)</label><input id="an" maxlength="20" autocomplete="username">
+<label id="apl">비밀번호 (4자 이상)</label><input id="ap" type="password" autocomplete="current-password">
+<div id="roleW" class="hide"><label>가입 종류</label><select id="ar"><option value="athlete">선수</option><option value="coach">지도자(코치)</option><option value="admin">관리자</option></select></div>
+<div id="teamW" class="hide"><label>소속팀 (예: 서울고, 안양사격장)</label><input id="at" maxlength="20" autocomplete="off"></div>
+<div id="tcodeW" class="hide"><label>팀 가입 코드 (지도자에게 받은 6자리)</label><input id="atc" maxlength="6" autocomplete="off" autocapitalize="characters"></div>
+<div id="codeW" class="hide"><label id="acl">코치 인증번호</label><input id="ac" type="password" autocomplete="off"></div>
+<button id="ago">로그인</button><div id="aerr" class="mu" style="margin-top:8px"></div>
+<div class="mu" style="margin-top:10px">저장하는 정보는 별칭과 훈련 기록뿐이에요. 비밀번호를 잊으면 새 별칭으로 다시 가입해야 해요.</div>
+</section>
+
+<section id="home" class="hide"><div class="card"><h2>무엇을 할까요?</h2>
+<button data-go="tm">⏱ 정지훈련 타이머</button><button data-go="me">📝 일지 작성</button><button data-go="t25">🚦 25미터 훈련</button></div></section>
+<section id="tm" class="hide"><button class="sub back" data-go="home" style="margin-bottom:8px">← 메뉴</button>
+<div class="card"><h2>⏱ 정지훈련 타이머</h2>
+<div class="row"><div><label>들기(초)</label><input id="hs" type="number" inputmode="numeric" value="20" min="1"></div><div><label>쉬기(초)</label><input id="rs" type="number" inputmode="numeric" value="10" min="1"></div><div><label>세트</label><input id="ns" type="number" inputmode="numeric" value="5" min="1"></div></div>
+<label class="mu" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="vo" checked style="width:auto"> 음성 안내 (거총 / 바로)</label>
+<div class="row" style="align-items:center;margin-top:6px"><select id="vs"></select><button class="sub" id="vt" style="flex:0 0 auto">미리듣기</button></div>
+<div style="text-align:center;margin-top:10px"><div id="tph" class="mu" style="font-size:18px">준비</div><div id="tpt" class="tot" style="font-size:64px">0</div><div id="tps" class="mu"></div></div>
+<button id="tgo">시작</button></div></section>
+<section id="t25" class="hide"><button class="sub back" data-go="home" style="margin-bottom:8px">← 메뉴</button>
+<div class="card"><h2>🚦 25미터 훈련</h2>
+<label>종목</label><select id="ke"><option value="rf">25m 권총 급사 (빨강 7초 → 초록 3초)</option><option value="st">스탠다드 권총 (빨강 7초 → 초록 150·20·10초)</option><option value="rp">속사권총 (빨강 7초 → 초록 8·6·4초)</option></select>
+<div id="kw"><label>초록(사격) 시간</label><select id="kg"></select></div>
+<label>반복 횟수</label><input id="kn" type="number" inputmode="numeric" value="10" min="1" max="99">
+<div class="row" style="margin-top:6px"><button class="sub" data-kn="5">5회</button><button class="sub" data-kn="10">10회</button><button class="sub" data-kn="20">20회</button><button class="sub" data-kn="30">30회</button></div>
+<div id="lt" style="background:#555;width:min(80vw,320px);aspect-ratio:1;border-radius:50%;margin:20px auto"></div>
+<button id="kgo">시작</button></div></section>
+<section id="me" class="hide"><button class="sub back" data-go="home" style="margin-bottom:8px">← 메뉴</button>
+<div class="card">
+<h2>오늘의 일지</h2>
+<div class="row"><div><label>날짜</label><input id="fd" type="date"></div><div><label>날씨</label><input id="fw" placeholder="맑음"></div></div>
+<div class="row"><div><label>종목</label><select id="fe"><option>공기권총 10m</option><option>공기소총 10m</option></select></div><div><label>장소</label><input id="fp"></div></div>
+<div class="row"><div><label>시간</label><input id="ft" placeholder="14:00~16:00"></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
+<label>타이틀 (오늘의 훈련 방향은?)</label><input id="ftitle">
+</div>
+<div id="draft"></div>
+<div class="card">
+<h2>훈련 세부 내용</h2><div class="mu">훈련 내용, 코칭 내용, 자체 평가 등</div><textarea id="fdet"></textarea>
+<h2 style="margin-top:14px">다음 훈련 대비사항</h2><div class="mu">기억해야 할 사항, 보완 사항 등</div><textarea id="fnext"></textarea>
+<button id="add">일지 저장</button>
+</div>
+<div class="card"><h2>총점 추이</h2><div id="chart" class="mu"></div></div>
+<div class="card"><h2>🔵 예언 적중 추이 <span class="mu">(평균 오차 mm · 낮을수록 정확)</span></h2><div id="pchart" class="mu"></div></div>
+<div id="mine"></div>
+</section>
+
+<section id="coach" class="hide"><div id="tinfo"></div><div id="clist"></div>
+<div class="card"><h2>선수 목록</h2><div id="ath" class="ath mu">아직 가입한 선수가 없어요.</div></div>
+<div id="detail"></div>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TY={
+ AP:{R:[77.75,69.75,61.75,53.75,45.75,37.75,29.75,21.75,13.75,5.75],black:29.75,view:82,f:4.5,lab:9},
+ AR:{R:[22.75,20.25,17.75,15.25,12.75,10.25,7.75,5.25,2.75,0.25],black:15.25,view:25,f:1.6,lab:8}
+};
+const EV={'공기권총 10m':'AP','공기소총 10m':'AR'},PR=2.25,MAXS=10;
+let db,me=null,unsubs=[],mode='in',myEntries=[],athletes=[],sel=null,selEntries=[],unsubSel=null;
+let draft=[{type:'AP',shots:[]}];
+
+function score(type,x,y){const R=TY[type].R,g=Math.hypot(x,y)-PR;
+  for(let n=10;n>=1;n--){if(g<=R[n-1]){if(type!=='AR')return n;return n+Math.min(9,Math.floor((R[n-1]-g)/0.25+1e-9))/10}}return 0}
+function tsvg(type,shots,id,pred){
+  const T=TY[type]||TY.AP,v=T.view,sw=v*0.004;
+  let s=`<svg ${id!=null?`class="tg" data-t="${id}"`:''} viewBox="${-v} ${-v} ${2*v} ${2*v}"><rect x="${-v}" y="${-v}" width="${2*v}" height="${2*v}" fill="#fff"/><circle r="${T.black}" fill="#222"/>`;
+  T.R.forEach((r,i)=>{
+    const n=i+1;
+    s+=`<circle r="${r}" fill="none" stroke="${r<=T.black?'#fff':'#222'}" stroke-width="${sw}"/>`;
+    if(n<=T.lab){const c=(r+(i<9?T.R[i+1]:0))/2;[-1,1].forEach(g=>{s+=`<text x="${g*c}" y="${T.f*0.35}" font-size="${T.f}" text-anchor="middle" fill="${c<T.black?'#fff':'#222'}">${n}</text>`})}
+  });
+  if(type==='AP'){const r5=T.R[9]-4;s+=`<circle r="${r5}" fill="none" stroke="#fff" stroke-width="${sw*1.2}"/>`}
+  (shots||[]).forEach((h,k)=>{s+=`<circle cx="${h.x}" cy="${h.y}" r="${Math.max(PR,v*0.016)}" fill="rgba(255,90,60,.8)" stroke="${k===shots.length-1?'#ffd400':'#fff'}" stroke-width="${sw*1.5}"/>`});
+  const vv=Math.max(PR*1.8,v*.03),pr=r=>`<path d="M${r.x-vv} ${r.y}H${r.x+vv}M${r.x} ${r.y-vv}V${r.y+vv}" stroke="#2f7df6" stroke-width="${sw*1.5}"/><circle cx="${r.x}" cy="${r.y}" r="${vv*.7}" fill="none" stroke="#2f7df6" stroke-width="${sw*1.5}"/>`;
+  (shots||[]).forEach(h=>{if(typeof h.px==='number')s+=`<line x1="${h.px}" y1="${h.py}" x2="${h.x}" y2="${h.y}" stroke="#2f7df6" stroke-width="${sw}" stroke-dasharray="${sw*3}"/>`+pr({x:h.px,y:h.py})});
+  if(pred)s+=pr(pred);
+  if(id!=null)(shots||[]).forEach((h,k)=>{const o=shots.slice(0,k).filter(b=>Math.hypot(b.x-h.x,b.y-h.y)<PR*1.5).length;s+=`<text x="${h.x+PR*1.2}" y="${h.y-PR*1.2+o*v*.07}" font-size="${v*.065}" fill="#fff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${k+1}</text>`});
+  return s+'</svg>';
+}
+function predStat(shots,type){
+  const a=shots.filter(h=>typeof h.px==='number');if(!a.length)return '';
+  const m=a.reduce((t,h)=>t+Math.hypot(h.x-h.px,h.y-h.py),0)/a.length,hit=a.filter(h=>Math.floor(score(type,h.px,h.py))===Math.floor(h.s)).length;
+  return `<div class="mu">🔵 예언 ${a.length}발 · 평균 오차 ${m.toFixed(1)}mm · 정수점 적중 ${hit}/${a.length}</div>`;
+}
+function predChart(list){
+  const pts=list.slice().reverse().map(e=>{const a=(e.targets||[]).flatMap(g=>g.shots).filter(h=>typeof h.px==='number');return a.length?Math.round(a.reduce((t,h)=>t+Math.hypot(h.x-h.px,h.y-h.py),0)/a.length*10)/10:null}).filter(x=>x!=null);
+  if(!pts.length)return '예언 모드로 기록하면 여기에 나와요.';
+  if(pts.length<2)return '평균 오차 '+pts[0]+'mm · 예언 기록이 2회 이상 쌓이면 그래프가 나와요.';
+  return chartSvg(pts.map(v=>({total:v})).reverse());
+}
+const sum=a=>Math.round(a.reduce((t,h)=>t+h.s,0)*10)/10;
+const fm=(type,v)=>type==='AR'?Number(v).toFixed(1):String(v);
+function chips(shots,type){return '<div class="chips">'+shots.map((h,i)=>`<span class="chip${h.s===0?' x':''}">${i+1}: ${fm(type,h.s)}</span>`).join('')+'</div>'}
+function renderDraft(){
+  const tot=Math.round(draft.reduce((t,g)=>t+sum(g.shots),0)*10)/10,tt=draft.some(g=>g.type==='AR')?'AR':'AP';
+  $('draft').innerHTML=draft.map((g,i)=>`<div class="card"><div class="hd"><h2 style="margin:0">표적지 ${i+1} <span class="mu">${g.type==='AP'?'공기권총':'공기소총'}</span></h2><div class="tot">${fm(g.type,sum(g.shots))}</div></div>
+  <div class="mu">${g.shots.length>=MAXS?'10발 완료. 필요하면 새 표적지를 등록하세요.':(g.pm?(g.pred?'🔵 예언 완료! 쏜 뒤 실제 탄착을 찍어주세요. ':'🔵 먼저 이번 발의 예상 위치(예언)를 찍어주세요. '):'표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요. ')+'('+g.shots.length+'/'+MAXS+'발)'}</div><label class="mu" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" data-pred="${i}" ${g.pm?'checked':''} style="width:auto"> 🔵 이 표적지는 예언 모드 (쏘기 전에 예상 위치 먼저 찍기)</label><div class="live mu" style="min-height:20px"></div>
+  ${tsvg(g.type,g.shots,i,g.pred)}${chips(g.shots,g.type)}${predStat(g.shots,g.type)}
+  <div class="row"><button class="sub" data-undo="${i}">마지막 탄 취소</button><button class="sub" data-dup="${i}">↺ 같은 구멍 +1</button><button class="sub" data-rm="${i}">표적지 삭제</button></div></div>`).join('')
+  +`<button class="alt" id="addT">＋ 새 표적지 등록</button><div class="hd card" style="margin-top:12px"><b>오늘의 총점</b><div class="tot">${fm(tt,tot)}</div></div>`;
+}
+function stats(list){
+  const t=list.map(e=>e.total).filter(x=>typeof x==='number');
+  if(!t.length)return '';
+  return `기록 ${t.length}회 · 평균 ${(t.reduce((a,b)=>a+b,0)/t.length).toFixed(1)} · 최고 ${Math.max(...t)}`;
+}
+function entryHtml(e,mode){
+  const cm=e.coach?`<div class="cm"><b>코치 코멘트${e.coachName?' · '+esc(e.coachName):''}</b><br>${esc(e.coach)}</div>`:'';
+  const head=[e.weather,e.event,e.place,e.time].filter(Boolean).map(esc).join(' · ');
+  const tg=(e.targets||[]).map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots)}<div class="mu">표적지 ${i+1} · ${fm(g.type,sum(g.shots))}점 (${g.shots.length}발)</div>${predStat(g.shots,g.type)}</div>`).join('');
+  let extra='';
+  if(mode==='me')extra=`<div style="margin-top:8px"><button class="sub" data-del="${esc(e.id)}">삭제</button></div>`;
+  if(mode==='coach')extra=`<label>코치 코멘트 (작성: ${esc(me.name)})</label><textarea data-cm="${esc(e.id)}">${esc(e.coach||'')}</textarea><button data-save="${esc(e.id)}">코멘트 저장</button>`;
+  return `<div class="card"><div class="hd"><div><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''}</b><div class="mu">${head}</div></div><div class="tot">${e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):esc(e.total)}</div></div>
+  ${e.title?`<div style="margin-top:6px"><b>${esc(e.title)}</b></div>`:''}${e.cond?`<div class="mu">컨디션: ${esc(e.cond)}</div>`:''}
+  ${tg?`<div class="tgs">${tg}</div>`:''}
+  ${e.detail?`<div class="sec"><b>훈련 세부 내용</b>${esc(e.detail)}</div>`:''}${e.next?`<div class="sec"><b>다음 훈련 대비사항</b>${esc(e.next)}</div>`:''}
+  ${cm}${extra}</div>`;
+}
+function chartSvg(list){
+  const pts=list.slice().reverse().filter(e=>typeof e.total==='number');
+  if(pts.length<2)return '<span class="mu">기록이 2회 이상 쌓이면 그래프가 나와요.</span>';
+  const W=320,H=130,p=24,v=pts.map(e=>e.total),mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1;
+  const xy=pts.map((e,i)=>[p+i*(W-2*p)/(pts.length-1),H-p-(e.total-mn)/r*(H-2*p)]);
+  return `<svg viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${xy.map(a=>a.join(',')).join(' ')}"/>${xy.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="var(--ac)"/>`).join('')}<text x="2" y="${p}" font-size="11" fill="var(--mu)">${mx}</text><text x="2" y="${H-p+10}" font-size="11" fill="var(--mu)">${mn}</text></svg>`;
+}
+function renderMe(){
+  if(!me)return;
+  $('mine').innerHTML=(myEntries.length?`<div class="mu" style="margin:0 4px 8px">${stats(myEntries)}</div>`:'')+myEntries.map(e=>entryHtml(e,'me')).join('');
+  $('chart').innerHTML=chartSvg(myEntries);$('pchart').innerHTML=predChart(myEntries);
+}
+function renderCoaches(c){
+  c.sort((a,b)=>(a.teamName||'').localeCompare(b.teamName||''));
+  $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esc(x.name)+'</b> · '+esc(x.teamName||'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString('ko-KR'):'-')+'</div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
+}
+function renderAth(){
+  $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${me&&me.role==='admin'&&a.teamName?esc(a.teamName)+' · ':''}${esc(a.name||'이름 없음')}</button>`).join(''):'아직 가입한 선수가 없어요.';
+}
+function renderDetail(){
+  if(!me||(document.activeElement&&document.activeElement.tagName==='TEXTAREA'))return;
+  if(!sel){$('detail').innerHTML='';return}
+  const a=athletes.find(x=>x.id===sel);
+  $('detail').innerHTML=`<div class="hd" style="margin:0 4px 8px"><div class="mu"><b>${esc(a?a.name:'')}</b> · ${stats(selEntries)||'기록 없음'}</div></div><div class="card">${chartSvg(selEntries)}</div>`+selEntries.map(e=>entryHtml(e,'coach')).join('');
+}
+function pickAthlete(id){
+  sel=id;if(unsubSel)unsubSel();selEntries=[];renderAth();renderDetail();
+  unsubSel=db.collection('users/'+id+'/entries').orderBy('date','desc').onSnapshot(s=>{selEntries=s.docs.map(d=>({id:d.id,...d.data()}));renderDetail()},()=>{$('detail').innerHTML='<div class="card mu">기록을 불러오지 못했어요.</div>'});
+}
+
+// ---- 계정 (Firebase 로그인: 별칭 + 비밀번호) ----
+let auth=null,authBusy=false;
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const emailOf=async n=>(await sha('n:'+n.trim().toLowerCase())).slice(0,24)+'@sagyeok.local';
+const AP=pw=>pw+'#sd';
+const rc=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+const U=d=>({id:d.id,...d.data(),name:d.data().nick});
+function setMode(m){
+  mode=m;[['aIn','in'],['aUp','up']].forEach(([i,k])=>$(i).classList.toggle('on',k===m));
+  const r=$('ar').value;
+  $('roleW').classList.toggle('hide',m!=='up');
+  $('teamW').classList.toggle('hide',!(m==='up'&&r==='coach'));
+  $('tcodeW').classList.toggle('hide',!(m==='up'&&r==='athlete'));
+  $('codeW').classList.toggle('hide',!(m==='up'&&r!=='athlete'));
+  $('acl').textContent=r==='coach'?'코치 인증번호 (새 팀 만들기) 또는 팀 코치 초대코드 (기존 팀 합류)':'코치 인증번호';
+  $('ago').textContent=m==='in'?'로그인':{athlete:'선수로 가입하기',coach:'지도자로 가입하기',admin:'관리자로 가입하기'}[r];
+  $('aerr').textContent='';
+}
+function setAth(L){L.sort((x,y)=>(x.teamName||'').localeCompare(y.teamName||'')||String(x.name).localeCompare(String(y.name)));athletes=L}
+function enter(a){
+  me=a;$('auth').classList.add('hide');$('bar').classList.remove('hide');
+  $('who').textContent=a.name+' · '+(a.teamName?a.teamName+' · ':'')+({coach:'코치',admin:'관리자'}[a.role]||'선수');
+  ['an','ap','ac','at','atc'].forEach(i=>$(i).value='');
+  go(a.role==='athlete'?'home':'');$('coach').classList.toggle('hide',a.role==='athlete');
+  if(a.role==='athlete'){
+    $('fd').value=new Date().toISOString().slice(0,10);
+    draft=[{type:EV[$('fe').value],shots:[]}];renderDraft();
+    unsubs.push(db.collection('users/'+a.id+'/entries').orderBy('date','desc').onSnapshot(s=>{myEntries=s.docs.map(d=>({id:d.id,...d.data()}));renderMe()},()=>{}));
+  }else{
+    const bad=()=>{$('ath').innerHTML='<span class="mu">선수 목록을 불러오지 못했어요.</span>'};
+    if(a.role==='admin')unsubs.push(db.collection('users').onSnapshot(s=>{const L=s.docs.map(U);setAth(L.filter(x=>x.role==='athlete'));renderCoaches(L.filter(x=>x.role==='coach'));renderAth()},bad));
+    else unsubs.push(db.collection('users').where('team','==',a.team).where('role','==','athlete').onSnapshot(s=>{setAth(s.docs.map(U));renderAth()},bad));
+    if(a.role==='coach'&&a.team)db.doc('teamKeys/'+a.team).get().then(t=>{if(t.exists){const d=t.data();$('tinfo').innerHTML='<div class="card"><h2>'+esc(a.teamName)+' 팀 코드</h2><div class="mu">선수 가입 코드 (선수에게 알려주세요)</div><div class="tot" style="font-size:28px;letter-spacing:3px">'+esc(d.code)+'</div><div class="mu" style="margin-top:8px">코치 초대코드 (같은 팀 지도자에게만 알려주세요)</div><div class="tot" style="font-size:22px;letter-spacing:3px">'+esc(d.ccode)+'</div></div>'}}).catch(()=>{});
+  }
+}
+function leave(){
+  unsubs.forEach(u=>u());unsubs=[];if(unsubSel){unsubSel();unsubSel=null}
+  me=null;myEntries=[];athletes=[];sel=null;selEntries=[];
+  if(hw)hwStop();if(kt)kStop();['home','tm','me','t25','coach','bar'].forEach(i=>$(i).classList.add('hide'));$('auth').classList.remove('hide');
+  $('mine').innerHTML='';$('detail').innerHTML='';$('tinfo').innerHTML='';$('clist').innerHTML='';setMode('in');
+  try{auth.signOut()}catch(e){}
+}
+async function logIn(n,pw,err){
+  authBusy=true;
+  try{
+    let c;
+    try{c=await auth.signInWithEmailAndPassword(await emailOf(n),AP(pw))}
+    catch(e){return err(e.code==='auth/too-many-requests'?'시도가 너무 많아요. 잠시 후 다시 해주세요.':e.code==='auth/network-request-failed'?'인터넷 연결을 확인해주세요.':'별칭 또는 비밀번호가 맞지 않아요.')}
+    const p=await db.doc('users/'+c.user.uid).get();
+    if(!p.exists){await auth.signOut();return err('가입이 끝나지 않은 별칭이에요. 가입 탭에서 다시 가입해주세요.')}
+    enter({id:c.user.uid,...p.data(),name:p.data().nick});
+  }catch(e){err('처리하지 못했어요. 잠시 후 다시 시도해주세요.')}
+  finally{authBusy=false}
+}
+async function signUp(n,pw,err){
+  const role=$('ar').value,key=$('ac').value.trim();
+  let tn='',jc='';
+  if(role==='athlete'){jc=$('atc').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(jc))return err('팀 가입 코드 6자리를 입력해주세요.')}
+  if(role==='coach'){tn=$('at').value.trim();if(tn.length<2)return err('소속팀 이름을 2자 이상 입력해주세요.');if(key.length<4)return err('코치 인증번호(또는 초대코드)를 입력해주세요.')}
+  if(role==='admin'&&key.length<4)return err('코치 인증번호를 입력해주세요.');
+  authBusy=true;let cred=null,done=false;
+  try{
+    const em=await emailOf(n);
+    try{cred=await auth.createUserWithEmailAndPassword(em,AP(pw))}
+    catch(e){
+      if(e.code!=='auth/email-already-in-use')return err(e.code==='auth/network-request-failed'?'인터넷 연결을 확인해주세요.':'가입하지 못했어요. 잠시 후 다시 시도해주세요.');
+      try{cred=await auth.signInWithEmailAndPassword(em,AP(pw))}catch(x){return err('이미 있는 별칭이에요. 다른 별칭을 써주세요.')}
+      if((await db.doc('users/'+cred.user.uid).get()).exists){cred=null;await auth.signOut();return err('이미 있는 별칭이에요. 다른 별칭을 써주세요.')}
+    }
+    const uid=cred.user.uid,now=Date.now(),b=db.batch(),prof={nick:n,role,team:'',teamName:'',ts:now};
+    let proof=key;
+    if(role==='athlete'){
+      const cs=await db.doc('codes/'+jc).get();
+      if(!cs.exists)throw {fail:'팀 가입 코드가 맞지 않아요. 지도자에게 다시 확인해보세요.'};
+      prof.team=cs.data().tid;prof.teamName=cs.data().tname;proof=jc;
+    }else if(role==='coach'){
+      const tid=(await sha('t:'+tn.toLowerCase())).slice(0,12),ts=await db.doc('teams/'+tid).get();
+      prof.team=tid;
+      if(ts.exists){prof.teamName=ts.data().name;proof=key.toUpperCase()}
+      else{prof.teamName=tn;const code=rc(),ccode=rc();b.set(db.doc('teams/'+tid),{name:tn,ts:now,owner:uid});b.set(db.doc('teamKeys/'+tid),{code,ccode});b.set(db.doc('codes/'+code),{tid,tname:tn})}
+    }else b.set(db.doc('config/admin'),{uid});
+    b.set(db.doc('users/'+uid),prof);b.set(db.doc('proofs/'+uid),{key:proof});
+    try{await b.commit()}catch(e){throw {fail:{athlete:'가입하지 못했어요. 팀 가입 코드를 확인해주세요.',coach:'가입하지 못했어요. 코치 인증번호(또는 초대코드)를 확인해주세요.',admin:'가입하지 못했어요. 관리자가 이미 있거나 인증번호가 맞지 않아요.'}[role]}}
+    done=true;enter({id:uid,...prof,name:n});
+  }catch(e){err(e&&e.fail?e.fail:'가입하지 못했어요. 잠시 후 다시 시도해주세요.')}
+  finally{if(!done&&cred){try{await cred.user.delete()}catch(x){try{await auth.signOut()}catch(y){}}}authBusy=false}
+}
+$('ago').onclick=async()=>{
+  const n=$('an').value.trim(),pw=$('ap').value,err=t=>{$('aerr').textContent=t};
+  if(n.length<2)return err('별칭을 2자 이상 입력해주세요.');
+  if(pw.length<4)return err('비밀번호는 4자 이상이어야 해요.');
+  $('ago').disabled=true;
+  try{await (mode==='up'?signUp(n,pw,err):logIn(n,pw,err))}finally{$('ago').disabled=false}
+};
+$('aIn').onclick=()=>setMode('in');$('aUp').onclick=()=>setMode('up');$('ar').onchange=()=>setMode(mode);$('out').onclick=leave;
+$('ap').onkeydown=e=>{if(e.key==='Enter')$('ago').click()};
+$('pwb').onclick=async()=>{
+  const o=prompt('현재 비밀번호');if(!o)return;const nw=prompt('새 비밀번호 (4자 이상)');if(!nw)return;
+  if(nw.length<4)return alert('4자 이상으로 입력해주세요.');
+  try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,AP(o)));await u.updatePassword(AP(nw));alert('비밀번호를 바꿨어요.')}
+  catch(e){alert('바꾸지 못했어요. 현재 비밀번호를 확인해주세요.')}
+};
+function init(){
+  const C=window.FIREBASE_CONFIG||{};
+  if(!C.apiKey||/^PASTE/i.test(C.apiKey)){$('msg').textContent='아직 설정이 안 됐어요. firebase-config.js 파일에 Firebase 설정을 붙여넣어 주세요. (안내서 참고)';return}
+  if(typeof firebase==='undefined'){$('msg').textContent='연결하지 못했어요. 인터넷을 확인한 뒤 새로고침해주세요.';return}
+  try{firebase.initializeApp(C);auth=firebase.auth();db=firebase.firestore()}
+  catch(e){$('msg').textContent='연결하지 못했어요. 설정을 확인해주세요.';return}
+  $('msg').classList.add('hide');
+  auth.onAuthStateChanged(async u=>{
+    if(authBusy)return;
+    if(u&&!me){
+      try{const p=await db.doc('users/'+u.uid).get();if(p.exists){enter({id:u.uid,...p.data(),name:p.data().nick});return}}catch(e){}
+      try{await auth.signOut()}catch(e){}
+      return;
+    }
+    if(!u&&!me){$('auth').classList.remove('hide');setMode('in')}
+  });
+}
+
+// ---- 일지 입력 ----
+$('draft').addEventListener('click',e=>{
+  const t=e.target,d=t.dataset||{};
+  if(d.dup!=null){const u=draft[+d.dup],l=u.shots[u.shots.length-1];if(l&&u.shots.length<MAXS){const sh={x:l.x,y:l.y,s:l.s};if(u.pred){sh.px=u.pred.x;sh.py=u.pred.y;u.pred=null}u.shots.push(sh);renderDraft()}}
+  else if(d.undo!=null){const u=draft[+d.undo];if(u.pred)u.pred=null;else u.shots.pop();renderDraft()}
+  else if(d.rm!=null){if(!draft[+d.rm].shots.length||confirm('이 표적지를 삭제할까요?')){draft.splice(+d.rm,1);renderDraft()}}
+  else if(t.id==='addT'){draft.push({type:EV[$('fe').value],shots:[]});renderDraft()}
+});
+let prevEv=$('fe').value;
+$('fe').onchange=()=>{
+  if(draft.some(g=>g.shots.length)&&!confirm('종목을 바꾸면 지금 찍은 표적지가 모두 지워져요. 바꿀까요?')){$('fe').value=prevEv;return}
+  prevEv=$('fe').value;draft=[{type:EV[prevEv],shots:[]}];renderDraft();
+};
+let drag=null;
+function dragPos(e,g,svg){
+  const r=svg.getBoundingClientRect(),v=TY[g.type].view,off=e.pointerType==='mouse'?0:56;
+  let x=((e.clientX-r.left)/r.width*2-1)*v,y=((e.clientY-off-r.top)/r.height*2-1)*v;
+  const m=Math.hypot(x,y);if(m>v*0.98){x*=v*0.98/m;y*=v*0.98/m}
+  return {x:Math.round(x*10)/10,y:Math.round(y*10)/10};
+}
+function showPv(svg,g,p){
+  const v=TY[g.type].view,rad=Math.max(PR,v*0.016),sw=v*0.006,L=v*0.1;
+  const old=svg.querySelector('#pv');if(old)old.remove();
+  svg.insertAdjacentHTML('beforeend',`<g id="pv"><circle cx="${p.x}" cy="${p.y}" r="${rad}" fill="rgba(255,212,0,.55)" stroke="#ffd400" stroke-width="${sw}"/><path d="M${p.x-L} ${p.y}H${p.x+L}M${p.x} ${p.y-L}V${p.y+L}" stroke="#e0301e" stroke-width="${sw}"/></g>`);
+  const lv=svg.closest('.card').querySelector('.live');if(lv)lv.textContent='지금 위치: '+fm(g.type,score(g.type,p.x,p.y))+'점 (손을 떼면 입력)';
+}
+$('draft').addEventListener('pointerdown',e=>{
+  const svg=e.target.closest&&e.target.closest('svg.tg');if(!svg||(e.pointerType==='mouse'&&e.button!==0))return;
+  const g=draft[+svg.dataset.t];if(!g||g.shots.length>=MAXS)return;
+  e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
+  drag={svg,g};showPv(svg,g,dragPos(e,g,svg));
+});
+$('draft').addEventListener('pointermove',e=>{if(drag&&drag.svg.isConnected)showPv(drag.svg,drag.g,dragPos(e,drag.g,drag.svg))});
+$('draft').addEventListener('pointerup',e=>{
+  if(!drag)return;const {svg,g}=drag;drag=null;
+  const p=dragPos(e,g,svg);
+  if(g.pm&&!g.pred){g.pred=p;renderDraft();return}
+  const sh={x:p.x,y:p.y,s:score(g.type,p.x,p.y)};if(g.pred){sh.px=g.pred.x;sh.py=g.pred.y;g.pred=null}
+  g.shots.push(sh);renderDraft();
+});
+$('draft').addEventListener('pointercancel',()=>{if(drag){const o=drag.svg.querySelector('#pv');if(o)o.remove();drag=null}});
+// ---- 예언 모드 / 정지훈련 타이머 ----
+$('draft').addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.pred;if(i!=null){const g=draft[+i];if(g){g.pm=e.target.checked;g.pred=null;renderDraft()}}});
+let hw=null,wl=null;
+function beep(f){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=f||880;o.start();o.stop(a.currentTime+.15)}catch(e){}}
+let VP=[];
+function loadVoices(){try{const all=speechSynthesis.getVoices(),kv=all.filter(v=>/^ko/i.test(v.lang)),ev=all.filter(v=>/^en/i.test(v.lang)),cur=$('vs').value,yu=kv.find(v=>/yuna|유나/i.test(v.name))||kv[0]||null;VP=[{v:yu,l:'ko-KR',n:yu?yu.name:'한국어 기본',w:{}},{v:yu,l:'ko-KR',n:(yu?yu.name:'한국어')+' · Attention / Stop',w:{'거총':'Attention','바로':'Stop'}}];$('vs').innerHTML=VP.map((x,i)=>`<option value="${i}">목소리 ${i+1} · ${esc(x.n)}</option>`).join('');if(cur)$('vs').value=cur}catch(e){}}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+$('vt').onclick=()=>say('거총, 바로',true);
+function say(t,f){if(!f&&!$('vo').checked)return;if(!('speechSynthesis' in window)){beep();return}try{const x=VP[+$('vs').value]||{},u=new SpeechSynthesisUtterance(t.replace(/거총|바로/g,m=>(x.w||{})[m]||m));u.lang=x.l||'ko-KR';u.rate=x.r||0.75;u.volume=1;if(x.v)u.voice=x.v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){beep()}}
+function hwStop(msg){if(hw){clearInterval(hw.iv);hw=null}try{if(wl){wl.release();wl=null}}catch(e){}$('tgo').textContent='시작';$('tgo').style.background='';$('tph').textContent=msg||'준비';$('tpt').textContent='0';$('tps').textContent=''}
+$('tgo').onclick=async()=>{
+  if(hw){hwStop('멈춤');return}
+  const H=Math.max(1,+$('hs').value||20),R=Math.max(1,+$('rs').value||10),N=Math.max(1,+$('ns').value||5),ph=[{n:'준비',d:3}];
+  for(let i=1;i<=N;i++){ph.push({n:'거총',d:H,i});ph.push({n:'바로',d:i<N?R:0,i})}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+  let k=0,end=0;
+  const go=()=>{const p=ph[k];end=Date.now()+p.d*1000;$('tph').textContent=p.n==='준비'?'준비하세요':p.n==='거총'?'🔫 거총 (들기)':'😮‍💨 바로 (쉬기)';$('tgo').style.background=p.n==='거총'?'#d33':'';$('tps').textContent=p.i?p.i+' / '+N+' 세트':'';if(p.n!=='준비')say(p.n)};
+  go();$('tgo').textContent='정지';$('tpt').textContent=3;
+  hw={iv:setInterval(()=>{
+    if(Date.now()>=end){k++;go();if(ph[k].d===0){hwStop('✅ 훈련 끝 ('+N+'세트)');return}}
+    $('tpt').textContent=Math.max(0,Math.ceil((end-Date.now())/1000));
+  },100)};
+};
+// ---- 메뉴 이동 / 25미터 훈련 ----
+function go(n){['home','tm','me','t25'].forEach(i=>$(i).classList.toggle('hide',i!==n));if(n!=='tm'&&hw)hwStop();if(n!=='t25'&&kt)kStop();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-go]');if(t)go(t.dataset.go);const n=e.target.dataset&&e.target.dataset.kn;if(n)$('kn').value=n});
+let kt=null,kwl=null;
+function fillK(){const o={st:[150,20,10],rp:[8,6,4],rf:[3]}[$('ke').value];$('kg').innerHTML=o.map(x=>`<option value="${x}">초록 ${x}초</option>`).join('');$('kw').classList.toggle('hide',o.length<2)}
+$('ke').onchange=fillK;fillK();
+function setLight(c){$('lt').style.background=c}
+function kStop(msg){if(kt){clearInterval(kt);kt=null}try{if(kwl){kwl.release();kwl=null}}catch(e){}$('kgo').textContent='시작';setLight('#555',msg||'준비','0','')}
+$('kgo').onclick=async()=>{
+  if(kt){kStop('멈춤');return}
+  const G=+($('ke').value==='rf'?3:$('kg').value),N=Math.max(1,Math.min(99,Math.round(+$('kn').value)||10)),ph=[{c:'#555',t:'준비',d:3}];
+  for(let i=1;i<=N;i++){ph.push({c:'#d62828',t:'🔴 빨강 · 대기',d:7,i});ph.push({c:'#1faa3b',t:'🟢 초록 · 사격',d:G,i})}
+  try{kwl=await navigator.wakeLock.request('screen')}catch(e){}
+  let k=0,end=0;
+  const step=()=>{const p=ph[k];end=Date.now()+p.d*1000;setLight(p.c,p.t,p.d,p.i?p.i+' / '+N+' 회':'')};
+  step();$('kgo').textContent='정지';
+  kt=setInterval(()=>{if(Date.now()>=end){k++;if(k>=ph.length){kStop('✅ 끝 ('+N+'회)');return}step()}},100);
+};
+$('add').onclick=async()=>{
+  const targets=draft.filter(g=>g.shots.length).map(g=>({type:g.type,shots:g.shots}));
+  if(!targets.length){alert('표적지에 탄착을 한 발 이상 찍어주세요.');return}
+  const d=$('fd').value,wd=d?['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()]:'';
+  const total=Math.round(targets.reduce((t,g)=>t+sum(g.shots),0)*10)/10;
+  try{
+    await db.collection('users/'+me.id+'/entries').add({date:d,wd,weather:$('fw').value.trim(),event:$('fe').value,place:$('fp').value.trim(),time:$('ft').value.trim(),cond:$('fc').value.trim(),title:$('ftitle').value.trim(),targets,total,detail:$('fdet').value.trim(),next:$('fnext').value.trim(),ts:Date.now()});
+    draft=[{type:EV[$('fe').value],shots:[]}];renderDraft();
+    ['fw','fp','ft','fc','ftitle','fdet','fnext'].forEach(i=>$(i).value='');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){alert('저장하지 못했어요. 잠시 후 다시 시도해주세요.')}
+};
+$('mine').onclick=async e=>{const id=e.target.dataset&&e.target.dataset.del;if(id&&confirm('이 기록을 삭제할까요?')){try{await db.doc('users/'+me.id+'/entries/'+id).delete()}catch(x){alert('삭제하지 못했어요.')}}};
+$('ath').onclick=e=>{const id=e.target.dataset&&e.target.dataset.ath;if(id)pickAthlete(id)};
+$('detail').onclick=async e=>{
+  const d=e.target.dataset||{};
+  if(!d.save)return;
+  const t=$('detail').querySelector('textarea[data-cm="'+d.save+'"]');
+  try{await db.doc('users/'+sel+'/entries/'+d.save).update({coach:t.value.trim(),coachName:me.name,coachId:me.id,cts:Date.now()});t.blur()}catch(x){alert('코멘트를 저장하지 못했어요.')}
+};
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+rules_version = '2';
+// 사격 도우미 - 서버 보안 규칙
+// 화면(브라우저)이 아니라 서버가 직접 검사하는 규칙이에요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- 도우미 함수 ----------
+    function signed() { return request.auth != null; }
+    function hasProfile() {
+      return signed() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isAdmin() { return hasProfile() && me().role == 'admin'; }
+    function isCoach() { return hasProfile() && me().role == 'coach'; }
+    function safeKey(k) {
+      return k is string && k.size() >= 4 && k.size() <= 40 && !k.matches('.*/.*');
+    }
+    function teamId(t) { return t is string && t.matches('^[0-9a-f]{12}$'); }
+
+    // ---------- 새 계정 만들기 검사 ----------
+    function validNewUser(uid) {
+      let d = request.resource.data;
+      let pr = getAfter(/databases/$(database)/documents/proofs/$(uid)).data;
+      return d.keys().hasOnly(['nick', 'role', 'team', 'teamName', 'ts'])
+        && d.nick is string && d.nick.size() >= 2 && d.nick.size() <= 20
+        && d.teamName is string && d.teamName.size() <= 30
+        && d.team is string
+        && d.ts is number
+        && safeKey(pr.key)
+        && (
+          // 선수: 팀 가입 코드가 맞아야 함
+          (d.role == 'athlete'
+            && teamId(d.team)
+            && exists(/databases/$(database)/documents/codes/$(pr.key))
+            && get(/databases/$(database)/documents/codes/$(pr.key)).data.tid == d.team
+            && get(/databases/$(database)/documents/codes/$(pr.key)).data.tname == d.teamName)
+          ||
+          // 지도자: 기존 팀 합류(코치 초대코드) 또는 새 팀 만들기(코치 인증번호)
+          (d.role == 'coach'
+            && teamId(d.team)
+            && (
+              (exists(/databases/$(database)/documents/teams/$(d.team))
+                && pr.key == get(/databases/$(database)/documents/teamKeys/$(d.team)).data.ccode
+                && get(/databases/$(database)/documents/teams/$(d.team)).data.name == d.teamName)
+              ||
+              (!exists(/databases/$(database)/documents/teams/$(d.team))
+                && existsAfter(/databases/$(database)/documents/teams/$(d.team))
+                && pr.key == get(/databases/$(database)/documents/config/coachKey).data.key)
+            ))
+          ||
+          // 관리자: 한 명만, 코치 인증번호가 맞아야 함
+          (d.role == 'admin'
+            && d.team == '' && d.teamName == ''
+            && !exists(/databases/$(database)/documents/config/admin)
+            && existsAfter(/databases/$(database)/documents/config/admin)
+            && pr.key == get(/databases/$(database)/documents/config/coachKey).data.key)
+        );
+    }
+
+    // ---------- 사용자 ----------
+    match /users/{uid} {
+      allow get: if signed() && (
+        request.auth.uid == uid || isAdmin()
+        || (isCoach() && resource.data.team == me().team));
+      allow list: if hasProfile() && (
+        isAdmin() || (isCoach() && resource.data.team == me().team));
+      allow create: if signed() && request.auth.uid == uid && validNewUser(uid);
+      allow update, delete: if false;
+    }
+
+    // ---------- 가입 증명 (쓰기만 가능, 읽기 불가) ----------
+    match /proofs/{uid} {
+      allow create: if signed() && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/proofs/$(uid))
+        && request.resource.data.keys().hasOnly(['key']);
+      allow read, update, delete: if false;
+    }
+
+    // ---------- 팀 ----------
+    match /teams/{tid} {
+      allow get: if signed();
+      allow list: if isAdmin();
+      allow create: if signed() && teamId(tid)
+        && !exists(/databases/$(database)/documents/teams/$(tid))
+        && request.resource.data.keys().hasOnly(['name', 'ts', 'owner'])
+        && request.resource.data.owner == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'coach'
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.team == tid
+        && request.resource.data.name == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamName;
+      allow update, delete: if false;
+    }
+
+    // ---------- 팀 코드 (지도자와 관리자만 읽기) ----------
+    match /teamKeys/{tid} {
+      allow get: if isAdmin() || (isCoach() && me().team == tid);
+      allow create: if signed() && teamId(tid)
+        && !exists(/databases/$(database)/documents/teamKeys/$(tid))
+        && existsAfter(/databases/$(database)/documents/teams/$(tid))
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'coach'
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.team == tid
+        && request.resource.data.keys().hasOnly(['code', 'ccode'])
+        && request.resource.data.code is string && request.resource.data.code.size() == 6
+        && request.resource.data.ccode is string && request.resource.data.ccode.size() == 6;
+      allow list, update, delete: if false;
+    }
+
+    // ---------- 선수 가입 코드 (알고 있는 코드 하나씩만 조회 가능) ----------
+    match /codes/{code} {
+      allow get: if signed();
+      allow create: if signed() && code.matches('^[A-Z0-9]{6}$')
+        && !exists(/databases/$(database)/documents/codes/$(code))
+        && request.resource.data.keys().hasOnly(['tid', 'tname'])
+        && teamId(request.resource.data.tid)
+        && getAfter(/databases/$(database)/documents/teamKeys/$(request.resource.data.tid)).data.code == code
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'coach'
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.team == request.resource.data.tid
+        && request.resource.data.tname == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamName;
+      allow list, update, delete: if false;
+    }
+
+    // ---------- 설정 (코치 인증번호는 콘솔에서만 넣음) ----------
+    match /config/{doc} {
+      allow read, update, delete: if false;
+      allow create: if doc == 'admin' && signed()
+        && !exists(/databases/$(database)/documents/config/admin)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ---------- 훈련 일지 ----------
+    match /users/{uid}/entries/{eid} {
+      function sameTeamCoach() {
+        return isCoach()
+          && get(/databases/$(database)/documents/users/$(uid)).data.team == me().team;
+      }
+      allow read: if signed() && (request.auth.uid == uid || isAdmin() || sameTeamCoach());
+      allow create: if signed() && request.auth.uid == uid && hasProfile() && me().role == 'athlete'
+        && request.resource.data.keys().hasOnly(['date', 'wd', 'weather', 'event', 'place', 'time',
+          'cond', 'title', 'targets', 'total', 'detail', 'next', 'ts'])
+        && request.resource.data.detail.size() <= 5000
+        && request.resource.data.next.size() <= 5000;
+      // 코치와 관리자는 코멘트 칸만 고칠 수 있음
+      allow update: if signed() && (isAdmin() || sameTeamCoach())
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['coach', 'coachName', 'coachId', 'cts'])
+        && request.resource.data.coach.size() <= 2000;
+      allow delete: if signed() && request.auth.uid == uid;
+    }
+
+    // 그 밖의 모든 경로는 막음
+    match /{document=**} { allow read, write: if false; }
+  }
+}
