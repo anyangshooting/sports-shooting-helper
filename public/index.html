@@ -91,7 +91,11 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="row"><div><label>훈련시간</label><select id="ft"><option value="">선택</option><option>30분</option><option>1시간</option><option>1시간 30분</option><option>2시간</option><option>2시간 30분</option><option>3시간</option><option>3시간 30분</option><option>4시간</option><option>4시간 30분</option><option>5시간</option></select></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
 <label>타이틀 (오늘의 훈련 방향은?)</label><input id="ftitle">
 </div>
-<div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
+<div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mfire">⏱ 격발타임</button><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
+<div class="card hide" id="fire"><h2>⏱ 격발타임</h2><div class="mu">총을 들기 전에 시작 버튼을 누르면 3초 뒤부터 시간이 재요. 쏜 뒤 다시 누르면 그 시간이 기록돼요. 기록된 시간은 다음에 찍는 탄에 붙어요.</div>
+<div id="fres" style="text-align:center;font-size:56px;font-weight:800;line-height:1.2;margin:8px 0;font-variant-numeric:tabular-nums">0.00</div>
+<div id="fst" class="mu" style="text-align:center;min-height:20px"></div>
+<button id="fbtn" type="button" style="width:100%;font-size:20px;padding:18px;margin-top:8px">▶ 시작 (3초 뒤 측정)</button></div>
 <div class="card hide" id="rt"><h2>⏱ 기록 측정 타이머</h2><div class="mu">ISSF 10m 예선 진행 순서예요. 안내 멘트는 영어(화면에 표시)로, 소리는 아래 목소리로 나와요. 60발 75분이 ISSF 기준이고, 40발 50분은 대회 요강을 확인해서 쓰세요.</div>
 <div id="rtph" style="text-align:center;font-size:20px;font-weight:700;margin-top:10px">준비</div>
 <div id="rtt" style="text-align:center;font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">00:00</div>
@@ -161,7 +165,10 @@ function tsvg(type,shots,id,pred,zm){
   (shots||[]).forEach((h,k)=>{const o=shots.slice(0,k).filter(b=>Math.hypot(b.x-h.x,b.y-h.y)<PR*1.5).length;s+=`<text x="${h.x+PR*1.2}" y="${h.y-PR*1.2+o*v*.07}" font-size="${v*.065}" fill="#fff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${k+1}</text>`});
   return s+'</svg>';
 }
-function predStat(shots,type){
+function timeStat(shots){const a=shots.filter(h=>typeof h.t==='number');if(!a.length)return '';const v=a.map(h=>h.t),avg=v.reduce((x,y)=>x+y,0)/v.length;
+  return `<div class="mu">⏱ 격발타임 ${a.length}발 · 평균 ${avg.toFixed(2)}초 · 최단 ${Math.min(...v).toFixed(2)} · 최장 ${Math.max(...v).toFixed(2)}</div>`}
+function predStat(shots,type){return predStat0(shots,type)+timeStat(shots)}
+function predStat0(shots,type){
   const a=shots.filter(h=>typeof h.px==='number');if(!a.length)return '';
   const m=a.reduce((t,h)=>t+Math.hypot(h.x-h.px,h.y-h.py),0)/a.length,hit=a.filter(h=>Math.floor(score(type,h.px,h.py))===Math.floor(h.s)).length;
   return `<div class="mu">🔵 예언 ${a.length}발 · 평균 오차 ${m.toFixed(1)}mm · 정수점 적중 ${hit}/${a.length}</div>`;
@@ -176,7 +183,7 @@ const sum=a=>Math.round(a.reduce((t,h)=>t+h.s,0)*10)/10;
 const fm=(type,v)=>type==='AR'?Number(v).toFixed(1):String(v);
 const ARW=['→','↗','↑','↖','←','↙','↓','↘'];
 const arrow=(x,y,type)=>Math.hypot(x,y)<(type==='AR'?0.3:1)?'●':ARW[(Math.round(Math.atan2(-y,x)/(Math.PI/4))+8)%8];
-function chips(shots,type){return '<div class="chips">'+shots.map((h,i)=>`<span class="chip${h.s===0?' x':''}">${i+1}: ${arrow(h.x,h.y,type)} ${fm(type,h.s)}</span>`).join('')+'</div>'}
+function chips(shots,type){return '<div class="chips">'+shots.map((h,i)=>`<span class="chip${h.s===0?' x':''}">${i+1}: ${arrow(h.x,h.y,type)} ${fm(type,h.s)}${typeof h.t==='number'?' ⏱'+h.t.toFixed(1)+'초':''}</span>`).join('')+'</div>'}
 function renderDraft(){
   const tot=Math.round(draft.reduce((t,g)=>t+sum(g.shots),0)*10)/10,tt=draft.some(g=>g.type==='AR')?'AR':'AP';
   $('draft').innerHTML=draft.map((g,i)=>`<div class="card"><div class="hd"><h2 style="margin:0">표적지 ${i+1} <span class="mu">${g.type==='AP'?'공기권총':'공기소총'}</span></h2><div class="tot">${fm(g.type,sum(g.shots))}</div></div>
@@ -545,7 +552,8 @@ $('draft').addEventListener('pointerup',e=>{
   const p=dragPos(e,g,svg);
   if(g.pm&&!g.pred){g.pred=p;renderDraft();return}
   const sh={x:p.x,y:p.y,s:score(g.type,p.x,p.y)};if(g.pred){sh.px=g.pred.x;sh.py=g.pred.y;g.pred=null}
-  g.shots.push(sh);renderDraft();
+  if(fireP!=null){sh.t=fireP;fireP=null}
+  g.shots.push(sh);fireLast={sh,ts:Date.now()};renderDraft();
 });
 $('draft').addEventListener('pointercancel',()=>{if(drag){const o=drag.svg.querySelector('#pv');if(o)o.remove();drag=null}});
 // ---- 예언 모드 / 정지훈련 타이머 ----
@@ -559,6 +567,32 @@ $('mlive').onclick=()=>{
 $('ftitle').addEventListener('input',liveSync);$('fe').addEventListener('change',liveSync);
 $('mpred').onclick=()=>{const g=draft[draft.length-1];if(g){g.pm=!g.pm;g.pred=null;renderDraft()}};
 let hw=null,wl=null;
+// ---- 격발타임 ----
+let fireP=null,fireLast=null,fire=null,fireOn=false;
+function fireUi(){
+  const b=$('fbtn'),r=$('fres'),st=$('fst');
+  if(!fire){b.textContent='▶ 시작 (3초 뒤 측정)';b.style.background='';return}
+  if(fire.ph==='cd'){b.textContent='취소';b.style.background='#888';st.textContent='준비… 총을 드세요';return}
+  b.textContent='■ 격발! (쏜 뒤 누르기)';b.style.background='var(--ac)';st.textContent='측정 중';
+}
+function fireStop(){if(fire){clearInterval(fire.iv);fire=null}}
+function fireTick(){
+  if(!fire)return;const n=Date.now();
+  if(fire.ph==='cd'){const left=3-(n-fire.t0)/1000;
+    if(left>0){const c=Math.ceil(left);$('fres').textContent=String(c);if(c!==fire.c){fire.c=c;beep(660)}return}
+    fire.ph='run';fire.t1=n;fire.c=0;beep(1100);fireUi()}
+  $('fres').textContent=((n-fire.t1)/1000).toFixed(2);
+}
+function fireBtn(){
+  if(!fire){fire={ph:'cd',t0:Date.now(),c:4};fire.iv=setInterval(fireTick,50);fireTick();fireUi();return}
+  if(fire.ph==='cd'){fireStop();$('fres').textContent='0.00';$('fst').textContent='취소했어요';fireUi();return}
+  const t=Math.round((Date.now()-fire.t1)/10)/100,t1=fire.t1;fireStop();$('fres').textContent=t.toFixed(2);beep(880);
+  if(fireLast&&fireLast.ts>=t1&&typeof fireLast.sh.t!=='number'){fireLast.sh.t=t;$('fst').textContent='✔ '+t.toFixed(2)+'초 — 방금 찍은 탄에 기록했어요';renderDraft()}
+  else{fireP=t;$('fst').textContent='✔ '+t.toFixed(2)+'초 — 다음에 찍는 탄에 기록돼요'}
+  fireUi();
+}
+$('fbtn').onclick=fireBtn;
+$('mfire').onclick=()=>{fireOn=!fireOn;$('fire').classList.toggle('hide',!fireOn);$('mfire').classList.toggle('on',fireOn);if(!fireOn){fireStop();fireP=null;fireUi();$('fres').textContent='0.00';$('fst').textContent=''}};
 function beep(f){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=f||880;o.start();o.stop(a.currentTime+.15)}catch(e){}}
 let VP=[];
 function loadVoices(){try{const all=speechSynthesis.getVoices(),kv=all.filter(v=>/^ko/i.test(v.lang)),ev=all.filter(v=>/^en/i.test(v.lang)),cur=$('vs').value,yu=kv.find(v=>/yuna|유나/i.test(v.name))||kv[0]||null;VP=[{v:yu,l:'ko-KR',n:yu?yu.name:'한국어 기본',w:{}},{v:yu,l:'ko-KR',n:(yu?yu.name:'한국어')+' · Attention / Stop',w:{'거총':'Attention','바로':'Stop'}}];$('vs').innerHTML=VP.map((x,i)=>`<option value="${i}">목소리 ${i+1} · ${esc(x.n)}</option>`).join('');if(cur)$('vs').value=cur}catch(e){}}
