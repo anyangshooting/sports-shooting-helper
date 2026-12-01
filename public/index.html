@@ -136,6 +136,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="card hide" id="printbox"><h2>🖨 일지 인쇄 · 백업</h2><div class="mu" id="pbn"></div>
 <div class="row" style="margin-top:6px"><div><label>시작일</label><input id="pbf" type="date"></div><div><label>끝일</label><input id="pbt" type="date"></div></div>
 <div class="row"><button id="pbp" style="margin:6px 0 0">🖨 인쇄 · PDF로 저장 (A4 4칸)</button><button id="pbx" class="sub" style="margin:6px 0 0">📄 메모장(.txt) 받기</button></div>
+<button id="pbd" class="sub" style="margin:10px 0 0;color:#d64545">🗑 이 선수 계정 삭제</button>
 <div class="mu" id="pbh" style="margin-top:6px">A4 한 장에 4일치가 들어가요(2×2). 인쇄 창에서 "PDF로 저장"을 고르면 PDF 파일이 돼요. 표적지 그림은 빼고 선수가 쓴 글과 코치 코멘트만 나와요. 칸보다 긴 글은 줄여 보이니, 전체 글은 메모장 파일에서 확인하세요.</div></div>
 <div id="detail"></div>
 </section>
@@ -358,6 +359,14 @@ function pbTxt(){
   const b=new Blob(['\ufeff'+ln.join('\r\n')],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download=`사격일지_${name}_${l[0].date}~${l[l.length-1].date}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
+$('pbd').onclick=()=>{const id=sel,nm=pbName();if(!id)return;modal({title:'선수 계정 삭제',desc:`"${nm}" 선수의 계정과 일지가 모두 지워지고 되돌릴 수 없어요. 삭제 전에 메모장(.txt)으로 백업해 두세요. 계속하려면 선수 이름을 똑같이 입력해주세요.`,fields:[{label:'선수 이름',type:'text'}],ok:'삭제',danger:true,run:async([t])=>{
+  if(t.trim()!==nm)throw '선수 이름이 달라요.';
+  try{const sn=await db.collection('users/'+id+'/entries').get();const L=sn.docs;for(let i=0;i<L.length;i+=20)await Promise.all(L.slice(i,i+20).map(d=>d.ref.delete()))}catch(e){throw '삭제하지 못했어요. 권한이 아직 열리지 않았을 수 있어요.'}
+  try{await db.doc('users/'+id+'/live/current').delete()}catch(e){}
+  try{await db.doc('users/'+id).delete()}catch(e){throw '일지는 지웠지만 계정 삭제는 하지 못했어요. 다시 시도해주세요.'}
+  if(sel===id){sel=null;selEntries=[];if(unsubSel){unsubSel();unsubSel=null}}
+  athletes=athletes.filter(a=>a.id!==id);ovCache=null;renderAth();renderDetail();renderOv();
+  return {keep:`"${nm}" 선수 계정을 삭제했어요.`}}})};
 $('pbp').onclick=pbPrint;$('pbx').onclick=pbTxt;$('pbf').onchange=$('pbt').onchange=pbUpd;
 function pickAthlete(id){
   sel=id;if(unsubSel)unsubSel();selEntries=[];watchLive(id);renderAth();renderDetail();renderLive();
@@ -545,7 +554,7 @@ $('ap').onkeydown=e=>{if(e.key==='Enter')$('ago').click()};
 // 화면 안 입력창 (브라우저 prompt 대신)
 function modal({title,desc,fields,ok,danger,run}){
   const m=$('mdl');$('mdt').textContent=title;$('mdd').textContent=desc||'';$('mde').textContent='';$('mde').style.color='#d64545';
-  $('mdf').innerHTML=fields.map((f,i)=>`<label>${esc(f.label)}</label><input type="password" id="mdi${i}" autocomplete="off">`).join('');
+  $('mdf').innerHTML=fields.map((f,i)=>`<label>${esc(f.label)}</label><input type="${f.type||'password'}" id="mdi${i}" autocomplete="off">`).join('');
   const o=$('mdo'),c=$('mdc');o.textContent=ok||'확인';o.style.background=danger?'#d64545':'';c.classList.remove('hide');o.disabled=false;
   m.classList.remove('hide');setTimeout(()=>{const f=$('mdi0');f&&f.focus()},50);
   const close=()=>{m.classList.add('hide');$('mdf').innerHTML=''};

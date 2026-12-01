@@ -68,8 +68,10 @@ service cloud.firestore {
         isAdmin() || (isCoach() && resource.data.team == me().team));
       allow create: if signed() && request.auth.uid == uid && validNewUser(uid);
       allow update: if false;
-      // 선수는 본인 계정만 삭제할 수 있음 (지도자·관리자 계정은 삭제 불가)
-      allow delete: if signed() && request.auth.uid == uid && resource.data.role == 'athlete';
+      // 선수 계정은 본인, 같은 팀 지도자, 관리자가 삭제할 수 있음 (지도자·관리자 계정은 삭제 불가)
+      allow delete: if signed() && resource.data.role == 'athlete' && (
+        request.auth.uid == uid || isAdmin()
+        || (isCoach() && resource.data.team == me().team));
     }
 
     // ---------- 가입 증명 (쓰기만 가능, 읽기 불가) ----------
@@ -149,7 +151,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['coach', 'coachName', 'coachId', 'cts'])
         && request.resource.data.coach.size() <= 2000;
-      allow delete: if signed() && request.auth.uid == uid;
+      allow delete: if signed() && (request.auth.uid == uid || isAdmin() || sameTeamCoach());
     }
 
     // ---------- 실시간 공유 (선수가 켰을 때만 임시로 올라가는 입력 중 화면) ----------
@@ -161,7 +163,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['ts', 'event', 'title', 'rec', 'targets'])
         && request.resource.data.targets is list && request.resource.data.targets.size() <= 20
         && request.resource.data.title is string && request.resource.data.title.size() <= 100;
-      allow delete: if signed() && request.auth.uid == uid;
+      allow delete: if signed() && (request.auth.uid == uid || isAdmin()
+        || (isCoach() && get(/databases/$(database)/documents/users/$(uid)).data.team == me().team));
     }
 
     // 그 밖의 모든 경로는 막음
