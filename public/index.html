@@ -86,7 +86,9 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 </section>
 
 <section id="home" class="hide"><div class="card"><h2>무엇을 할까요?</h2>
-<button data-go="tm">⏱ 정지훈련 타이머</button><button data-go="me">📝 일지 작성</button><button data-go="t25">🚦 25미터 훈련</button><button data-go="rm">🏆 결선 대결방</button><button data-go="bd">💬 익명 게시판</button></div></section>
+<button data-go="me">📝 일지 작성</button><button data-go="bd">💬 일반게시판</button><button data-go="rm">🏆 결선 대결방</button><button data-go="gt">🎯 일반 훈련</button></div></section>
+<section id="gt" class="hide"><button class="sub back" data-go="home" style="margin-bottom:8px">← 메뉴</button>
+<div class="card"><h2>🎯 일반 훈련</h2><button data-go="tm">⏱ 정지훈련 타이머</button><button data-go="t25">🚦 25미터 훈련</button></div></section>
 <section id="bd" class="hide"><button class="sub back" data-go="back" style="margin-bottom:8px">← 메뉴</button>
 <div class="card"><h2>💬 익명 게시판</h2><div class="mu">글쓴이는 다른 사람에게 보이지 않아요. 욕설·험담·개인정보·링크는 올릴 수 없고, 부적절한 글은 관리자가 바로 지워요.</div>
 <textarea id="bdt" maxlength="500" placeholder="하고 싶은 말을 편하게 남겨보세요"></textarea>
@@ -99,14 +101,14 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <button id="rmc">방 만들기</button></div>
 <div class="card"><h2>방 코드로 입장</h2><input id="rmj" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7M2QX"><button id="rmjb" style="margin-top:8px">입장</button><div id="rme" class="mu" style="margin-top:6px"></div><button class="sub hide" id="rmlast" style="margin-top:6px"></button></div></div>
 <div id="rmv" class="hide"></div></section>
-<section id="tm" class="hide"><button class="sub back" data-go="home" style="margin-bottom:8px">← 메뉴</button>
+<section id="tm" class="hide"><button class="sub back" data-go="gt" style="margin-bottom:8px">← 메뉴</button>
 <div class="card"><h2>⏱ 정지훈련 타이머</h2>
 <div class="row"><div><label>들기(초)</label><input id="hs" type="number" inputmode="numeric" value="20" min="1"></div><div><label>쉬기(초)</label><input id="rs" type="number" inputmode="numeric" value="10" min="1"></div><div><label>세트</label><input id="ns" type="number" inputmode="numeric" value="5" min="1"></div></div>
 <label class="mu" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="vo" checked style="width:auto"> 음성 안내 (거총 / 바로)</label>
 <div class="row" style="align-items:center;margin-top:6px"><select id="vs"></select><button class="sub" id="vt" style="flex:0 0 auto">미리듣기</button></div>
 <div style="text-align:center;margin-top:10px"><div id="tph" class="mu" style="font-size:18px">준비</div><div id="tpt" class="tot" style="font-size:64px">0</div><div id="tps" class="mu"></div></div>
 <button id="tgo">시작</button></div></section>
-<section id="t25" class="hide"><button class="sub back" data-go="home" style="margin-bottom:8px">← 메뉴</button>
+<section id="t25" class="hide"><button class="sub back" data-go="gt" style="margin-bottom:8px">← 메뉴</button>
 <div class="card"><h2>🚦 25미터 훈련</h2>
 <label>종목</label><select id="ke"><option value="rf">25m 권총 급사 (빨강 7초 → 초록 3초)</option><option value="st">스탠다드 권총 (빨강 7초 → 초록 150·20·10초)</option><option value="rp">속사권총 (빨강 7초 → 초록 8·6·4초)</option></select>
 <div id="kw"><label>초록(사격) 시간</label><select id="kg"></select></div>
@@ -147,7 +149,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 </section>
 
 <section id="coach" class="hide"><div id="tinfo"></div><div id="clist"></div>
-<div class="card"><div class="row"><button data-go="rm">🏆 결선 대결방</button><button data-go="bd">💬 익명 게시판</button></div></div>
+<div class="card"><div class="row"><button data-go="bd">💬 일반게시판</button><button data-go="rm">🏆 결선 대결방</button></div></div>
 <div class="card"><h2>📅 선수별 출석 달력</h2>
 <div class="row" style="align-items:center"><button id="ovp" class="sub" style="margin:0">◀</button><div id="ovm" style="text-align:center;font-weight:700"></div><button id="ovn" class="sub" style="margin:0">▶</button></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px"><span><i class="ovk" style="background:#2e9e5b"></i>2시간</span><span><i class="ovk" style="background:#d64545"></i>2시간 미만</span><span><i class="ovk" style="background:#2f6fdb"></i>2시간 초과</span><span><i class="ovk" style="background:#222"></i>미출석</span><span><i class="ovk" style="background:#9aa0a6"></i>시간 미입력</span></div>
@@ -386,7 +388,7 @@ const R=[
 ['초록','Green','緑','绿灯','x'],['초','s','秒','秒','x'],
 ['준비… ','Ready… ','準備… ','准备… '],
 ['일','Sun','日','日','x'],['월','Mon','月','一','x'],['화','Tue','火','二','x'],['수','Wed','水','三','x'],['목','Thu','木','四','x'],['금','Fri','金','五','x'],['토','Sat','土','六','x'],
-['익명 게시판','Anonymous Board','匿名掲示板','匿名留言板'],
+['익명 게시판','Anonymous Board','匿名掲示板','匿名留言板'],['일반게시판','Board','掲示板','留言板'],['일반 훈련','General Training','一般訓練','常规训练'],
 ['결선 대결방','Final Match Room','決勝対決ルーム','决赛对战房'],
 ['게시판을 불러오지 못했어요.','Couldn\'t load the board.','掲示板を読み込めませんでした。','无法加载留言板。'],
 ['💬 닫기','💬 Close','💬 閉じる','💬 收起'],
@@ -453,7 +455,7 @@ const R=[
 ['진행 속도','Pace','進行速度','进行速度'],
 ['방 만들기','Create room','ルームを作る','创建房间'],
 ['입장','Enter','入室','进入','x'],
-['백발백중 일지 백업 —','SURE SHOT journal backup —','百発百中 日誌バックアップ —','百发百中 日志备份 —'],['백발백중','SURE SHOT','百発百中','百发百中'],
+['백발백중 일지 백업 —','백발백중 journal backup —','백발백중 日誌バックアップ —','백발백중 日志备份 —'],
 ['사격일지_','ShootingLog_','射撃日誌_','射击日志_'],
 ['기간: ','Period: ','期間:','期间:'],['만든 날 ','Created ','作成日 ','生成日期 '],['타이틀','Title','タイトル','标题','x'],['총점','Total','総得点','总分','x'],
 ['점','pts','点','分','x'],
@@ -1099,7 +1101,7 @@ $('tgo').onclick=async()=>{
   },100)};
 };
 // ---- 메뉴 이동 / 25미터 훈련 ----
-function go(n){if(n==='back')n=(me&&me.role!=='athlete')?'':'home';['home','tm','me','t25','bd','rm'].forEach(i=>$(i).classList.toggle('hide',i!==n));if(me&&me.role!=='athlete')$('coach').classList.toggle('hide',n!=='');if(n!=='tm'&&hw)hwStop();if(n!=='t25'&&kt)kStop();if(n==='bd')bdOn();else bdOff();if(n==='rm')rmOn();else rmOff();window.scrollTo(0,0)}
+function go(n){if(n==='back')n=(me&&me.role!=='athlete')?'':'home';['home','tm','me','t25','bd','rm','gt'].forEach(i=>$(i).classList.toggle('hide',i!==n));if(me&&me.role!=='athlete')$('coach').classList.toggle('hide',n!=='');if(n!=='tm'&&hw)hwStop();if(n!=='t25'&&kt)kStop();if(n==='bd')bdOn();else bdOff();if(n==='rm')rmOn();else rmOff();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-go]');if(t)go(t.dataset.go);const n=e.target.dataset&&e.target.dataset.kn;if(n)$('kn').value=n});
 let kt=null,kwl=null;
 function fillK(){const o={st:[150,20,10],rp:[8,6,4],rf:[3]}[$('ke').value];$('kg').innerHTML=o.map(x=>`<option value="${x}">초록 ${x}초</option>`).join('');$('kw').classList.toggle('hide',o.length<2)}
