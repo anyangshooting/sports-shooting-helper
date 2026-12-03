@@ -219,7 +219,7 @@ service cloud.firestore {
 
     // ---------- 결선 대결방 (방 코드를 아는 사람만 들어올 수 있고, 목록은 볼 수 없음) ----------
     function roomKeys() {
-      return request.resource.data.keys().hasOnly(['host', 'hn', 'type', 'st', 'stg', 'ss', 'np', 'tm', 'ts']);
+      return request.resource.data.keys().hasOnly(['host', 'hn', 'type', 'st', 'stg', 'ss', 'np', 'tm', 'ts', 'mode', 'n', 'bl', 'off', 'auto', 'fe']);
     }
     match /rooms/{rid} {
       allow get: if hasProfile();
@@ -229,28 +229,76 @@ service cloud.firestore {
         && request.resource.data.host == request.auth.uid
         && request.resource.data.type in ['AP', 'AR']
         && request.resource.data.tm in ['std', 'fast']
+        && request.resource.data.mode in ['fin', 'main', 'bingo']
+        && (request.resource.data.mode == 'main' ? request.resource.data.n in [5, 10, 20, 40, 60] : request.resource.data.n == 0)
+        && (request.resource.data.mode == 'bingo' ? request.resource.data.bl in [1, 3, 5] : request.resource.data.bl == 0)
+        && request.resource.data.off == (isCoach() || isAdmin())
         && request.resource.data.st == 'lobby';
       allow update: if hasProfile() && resource.data.host == request.auth.uid
         && roomKeys()
         && request.resource.data.host == resource.data.host
         && request.resource.data.type == resource.data.type
+        && request.resource.data.mode == resource.data.mode
+        && request.resource.data.off == resource.data.off
         && request.resource.data.st in ['lobby', 'live', 'done'];
       allow delete: if hasProfile() && (resource.data.host == request.auth.uid || isAdmin());
       match /s/{slot} {
         allow read: if hasProfile();
         allow create: if hasProfile() && slot in ['0', '1', '2', '3', '4', '5', '6', '7']
-          && request.resource.data.keys().hasOnly(['uid', 'nick', 'shots', 'ts'])
+          && request.resource.data.keys().hasOnly(['uid', 'nick', 'shots', 'ts', 'card', 'calls'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.nick == me().nick
+          && request.resource.data.get('card', []).size() <= 25
+          && request.resource.data.get('calls', []).size() == 0
           && request.resource.data.shots.size() == 0
           && get(/databases/$(database)/documents/rooms/$(rid)).data.st == 'lobby';
         allow update: if hasProfile() && resource.data.uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['uid', 'nick', 'shots', 'ts'])
+          && request.resource.data.keys().hasOnly(['uid', 'nick', 'shots', 'ts', 'card', 'calls'])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.shots is list && request.resource.data.shots.size() <= 30;
+          && request.resource.data.get('card', null) == resource.data.get('card', null)
+          && request.resource.data.get('calls', []).size() <= 25
+          && request.resource.data.shots is list && request.resource.data.shots.size() <= 70;
         allow delete: if hasProfile() && (resource.data.uid == request.auth.uid || isAdmin()
           || get(/databases/$(database)/documents/rooms/$(rid)).data.host == request.auth.uid);
       }
+      // 공식 방(코치가 연 방) 포인트 기록: 방마다 한 번만, 순위 공식에 맞는 점수만 가능
+      match /pt/{u} {
+        allow read: if hasProfile();
+        allow create: if hasProfile() && u == request.auth.uid && me().role == 'athlete'
+          && request.resource.data.keys().hasOnly(['pts', 'rk', 'np'])
+          && request.resource.data.np is int && request.resource.data.np >= 2 && request.resource.data.np <= 8
+          && request.resource.data.rk is int && request.resource.data.rk >= 1 && request.resource.data.rk <= request.resource.data.np
+          && request.resource.data.pts == (request.resource.data.np - request.resource.data.rk + 1) * 10 + 5 + (request.resource.data.rk == 1 ? 10 : 0)
+          && get(/databases/$(database)/documents/rooms/$(rid)).data.st == 'done'
+          && get(/databases/$(database)/documents/rooms/$(rid)).data.off == true
+          && get(/databases/$(database)/documents/rooms/$(rid)).data.np == request.resource.data.np;
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ---------- 랭킹 (누적 / 월별) ----------
+    function rankOk(u) {
+      let d = request.resource.data;
+      let old = resource == null ? {'pt': 0, 'g': 0} : resource.data;
+      return hasProfile() && u == request.auth.uid && me().role == 'athlete'
+        && d.keys().hasOnly(['nick', 'team', 'pt', 'g', 'lr'])
+        && d.nick == me().nick && d.team == me().teamName
+        && d.lr is string && d.lr.size() == 6
+        && !exists(/databases/$(database)/documents/rooms/$(d.lr)/pt/$(u))
+        && existsAfter(/databases/$(database)/documents/rooms/$(d.lr)/pt/$(u))
+        && d.pt == old.pt + getAfter(/databases/$(database)/documents/rooms/$(d.lr)/pt/$(u)).data.pts
+        && d.g == old.g + 1;
+    }
+    match /ranks/{u} {
+      allow read: if hasProfile();
+      allow create, update: if rankOk(u);
+      allow delete: if isAdmin();
+    }
+    match /rankm/{mo}/u/{u} {
+      allow read: if hasProfile();
+      allow create, update: if mo.matches('^[0-9]{6}$') && rankOk(u);
+      allow delete: if isAdmin();
     }
 
     // 그 밖의 모든 경로는 막음
