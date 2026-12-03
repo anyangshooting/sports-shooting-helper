@@ -1,5 +1,5 @@
 rules_version = '2';
-// 사격 도우미 - 서버 보안 규칙
+// ONE SHOT - 서버 보안 규칙
 // 화면(브라우저)이 아니라 서버가 직접 검사하는 규칙이에요.
 service cloud.firestore {
   match /databases/{database}/documents {

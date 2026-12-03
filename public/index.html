@@ -3,50 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>사격 도우미</title>
-<meta name="theme-color" content="#c0392b">
+<title>ONE SHOT</title>
+<meta name="theme-color" content="#2a1f1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="사격 도우미">
+<meta name="apple-mobile-web-app-title" content="ONE SHOT">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6a737d;--ac:#c0392b;--bd:#dfe3e8;--ok:#1e8449;
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap');
+:root{--bg:#efe6d2;--card:#fbf7ec;--tx:#2a1f1c;--mu:#7a6a5f;--ac:#d9281c;--bd:#d9cdb3;--ok:#2f7d4f;--ink:#2a1f1c;--pk:#e84a8b;--sh:rgba(42,31,28,.9);--fd:'Black Han Sans','Do Hyeon','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1e2328;--tx:#e8ebee;--mu:#9aa4ae;--ac:#e8695b;--bd:#2f363d;--ok:#58c27d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14171a;--card:#1e2328;--tx:#e8ebee;--mu:#9aa4ae;--ac:#e8695b;--bd:#2f363d;--ok:#58c27d;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1311;--card:#2a1f1c;--tx:#f3e8d0;--mu:#b5a38f;--ac:#ef4b3c;--bd:#4a3b34;--ok:#6cc58d;--ink:#f3e8d0;--sh:rgba(0,0,0,.75);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1311;--card:#2a1f1c;--tx:#f3e8d0;--mu:#b5a38f;--ac:#ef4b3c;--bd:#4a3b34;--ok:#6cc58d;--ink:#f3e8d0;--sh:rgba(0,0,0,.75);color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(rgba(42,31,28,.07) 1px,transparent 1.4px);background-size:7px 7px;color:var(--tx);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
 main{max-width:640px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+h1{font-size:20px;margin:4px 0 12px}h2{font-family:var(--fd);font-size:17px;font-weight:400;letter-spacing:.2px;margin:0 0 10px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:3px 3px 0 var(--sh)}
 label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
-input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;width:100%}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:10px;padding:9px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
 textarea{min-height:70px;resize:vertical}
 input[type=date],input[type=time]{display:block;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:40px;text-align:left}
 input,select{min-width:0;box-sizing:border-box}
-button{background:var(--ac);color:#fff;border:0;font-weight:600;cursor:pointer;margin-top:12px}
-button.sub{background:transparent;color:var(--mu);border:1px solid var(--bd);width:auto;margin:0;padding:5px 10px;font-weight:400;font-size:13px}
-button.alt{background:var(--card);color:var(--tx);border:1px dashed var(--mu)}
+button{background:var(--ac);color:#fff7e6;border:2px solid var(--ink);font-weight:700;cursor:pointer;margin-top:12px;box-shadow:2px 2px 0 var(--sh);transition:transform .08s,box-shadow .08s}
+button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--sh)}
+button.sub{background:transparent;color:var(--tx);border:1.5px solid var(--ink);box-shadow:none;width:auto;margin:0;padding:5px 10px;font-weight:600;font-size:13px}
+button.alt{background:var(--card);color:var(--tx);border:2px dashed var(--mu);box-shadow:none}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .mu{color:var(--mu);font-size:13px}
-.tot{font-size:22px;font-weight:700;color:var(--ac)}
+.tot{font-family:var(--fd);font-size:24px;font-weight:400;color:var(--ac)}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{margin:0;background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:8px 4px;font-size:14px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.ath button{margin:0 6px 6px 0;width:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd)}.ath button.on{background:var(--ac);color:#fff}
-.cm{border-left:3px solid var(--ok);padding:4px 10px;margin-top:8px;font-size:14px;background:var(--bg);border-radius:0 6px 6px 0}
+.tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{margin:0;background:var(--card);color:var(--tx);border:2px solid var(--ink);box-shadow:none;padding:8px 4px;font-size:14px}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ath button{margin:0 6px 6px 0;width:auto;background:var(--card);color:var(--tx);border:2px solid var(--ink);box-shadow:none}.ath button.on{background:var(--ac);color:#fff7e6}
+.cm{border-left:4px solid var(--ok);padding:4px 10px;margin-top:8px;font-size:14px;background:var(--bg);border-radius:0 6px 6px 0}
+#ovm{white-space:nowrap}
+.brand{display:flex;align-items:center;gap:12px;background:#2a1f1c;color:#f3e8d0;border-radius:16px;padding:12px 16px;margin:0 0 14px;border:2px solid #2a1f1c;box-shadow:3px 3px 0 rgba(42,31,28,.35);position:relative;overflow:hidden}
+.brand::after{content:"";position:absolute;right:-52px;top:-34px;width:112px;height:112px;border-radius:50%;border:10px solid #e8445a;opacity:.9}
+.lng{margin-left:auto;position:relative;z-index:2;font:700 11px -apple-system,"Apple SD Gothic Neo",sans-serif;padding:3px 2px;max-width:66px;border-radius:8px;border:2px solid var(--ink);background:#f3e8d0;color:#2a1f1c;width:auto;margin-top:0;margin-bottom:0}#bar .lng{margin-left:0}.brand .bi{width:46px;height:46px;flex:none}.brand .bn{white-space:nowrap;font-family:var(--fd);font-size:30px;line-height:1;letter-spacing:1.5px}.brand .bt{font:700 12px/1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.22em;color:#e8445a;margin-top:6px}
 .hide{display:none}
 #mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:999;padding:12px}#mdl.hide{display:none}
 svg{width:100%;height:auto;display:block}
-svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;border:1px solid var(--bd);border-radius:6px}
+svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;border:2px solid var(--ink);border-radius:8px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-.chip{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:1px 7px;font-size:13px}
-.md{flex:1;padding:10px 6px!important;font-size:14px!important}.md.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chip{background:var(--bg);border:1.5px solid var(--bd);border-radius:6px;padding:1px 7px;font-size:13px}
+.md{flex:1;padding:10px 6px!important;font-size:14px!important;background:var(--card)!important;color:var(--tx)!important;border:2px solid var(--ink)!important;box-shadow:none!important}.md.on{background:var(--ac)!important;color:#fff7e6!important}
 .chip.x{color:var(--ac);font-weight:700}
 .tgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tc{width:calc(50% - 5px)}.tc svg{border:1px solid var(--bd);border-radius:6px}
 .sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
-.ovc{margin:0;padding:6px 10px;font-size:13px;border-radius:16px;background:var(--bd);color:var(--tx);border:0}.ovc.on{background:var(--ac);color:#fff}#printroot{display:none}
+.ovc{margin:0;padding:6px 10px;font-size:13px;border-radius:16px;background:var(--bd);color:var(--tx);border:0}.ovc.on{background:var(--ink);color:var(--bg)}#printroot{display:none}
 @media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important;margin:0!important}body>*:not(#printroot){display:none!important}#printroot{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pgp{width:210mm;height:296mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;page-break-after:always;break-after:page;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111}
 .pgp:last-child{page-break-after:auto;break-after:auto}
@@ -61,9 +68,10 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 </head>
 <body>
 <main>
-<h1>🎯 사격 도우미</h1>
+<header class="brand"><svg class="bi" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#f3e8d0"/><circle cx="32" cy="32" r="21" fill="#2a1f1c"/><circle cx="32" cy="32" r="14" fill="#f3e8d0"/><circle cx="32" cy="32" r="7" fill="#e8445a"/><path d="M32 2v14M32 48v14M2 32h14M48 32h14" stroke="#2a1f1c" stroke-width="3" stroke-linecap="round"/></svg>
+<div><div class="bn">ONE SHOT</div><div class="bt">SHOOTING LOG</div></div><select class="lng" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select></header>
 <div id="msg" class="card mu">불러오는 중…</div>
-<div id="bar" class="hd card hide"><b id="who"></b><span><button class="sub" id="pwb">비번변경</button> <button class="sub hide" id="delb" style="color:#d64545">계정삭제</button> <button class="sub" id="out">로그아웃</button></span></div>
+<div id="bar" class="hd card hide" style="flex-wrap:wrap"><b id="who" style="flex:1 1 100%"></b><span style="display:flex;gap:6px;flex-wrap:wrap"><select class="lng" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select><button class="sub" id="pwb">비번변경</button> <button class="sub hide" id="delb" style="color:#d64545">계정삭제</button> <button class="sub" id="out">로그아웃</button></span></div>
 
 <section id="auth" class="card hide">
 <div class="tabs"><button id="aIn" class="on">로그인</button><button id="aUp">가입</button></div>
@@ -99,11 +107,11 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <h2>오늘의 일지</h2>
 <div class="row"><div><label>날짜</label><input id="fd" type="date"></div><div><label>날씨</label><input id="fw" placeholder="맑음"></div></div>
 <div class="row"><div><label>종목</label><select id="fe"><option>공기권총 10m</option><option>공기소총 10m</option></select></div><div><label>장소</label><input id="fp"></div></div>
-<div class="row"><div><label>훈련시간</label><select id="ft"><option value="">선택</option><option>30분</option><option>1시간</option><option>1시간 30분</option><option>2시간</option><option>2시간 30분</option><option>3시간</option><option>3시간 30분</option><option>4시간</option><option>4시간 30분</option><option>5시간</option></select></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은 좀 어떤가요?"></div></div>
+<div class="row"><div><label>훈련시간</label><select id="ft"><option value="">선택</option><option>30분</option><option>1시간</option><option>1시간 30분</option><option>2시간</option><option>2시간 30분</option><option>3시간</option><option>3시간 30분</option><option>4시간</option><option>4시간 30분</option><option>5시간</option></select></div><div><label>컨디션</label><input id="fc" placeholder="컨디션은?"></div></div>
 <label>타이틀 (오늘의 훈련 방향은?)</label><input id="ftitle">
 </div>
 <div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mfire">⏱ 격발타임</button><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
-<div class="card hide" id="fire"><h2>⏱ 격발타임 <span class="mu" style="font-weight:400;font-size:11px">· 무음 버전 11/30 19:20</span></h2><div class="mu">총을 들기 전에 시작 버튼을 누르면 3초 뒤부터 시간이 재요. 쏜 뒤 다시 누르면 기록돼요. 쏘고 추적해서 총을 내리는 시간 3초는 자동으로 빼고 기록해요(예: 9초 → 6초). 기록된 시간은 다음에 찍는 탄에 붙어요.</div>
+<div class="card hide" id="fire"><h2>⏱ 격발타임</h2><div class="mu">총을 들기 전에 시작 버튼을 누르면 3초 뒤부터 시간이 재요. 쏜 뒤 다시 누르면 기록돼요. 쏘고 추적해서 총을 내리는 시간 3초는 자동으로 빼고 기록해요(예: 9초 → 6초). 기록된 시간은 다음에 찍는 탄에 붙어요.</div>
 <div id="fres" style="text-align:center;font-size:56px;font-weight:800;line-height:1.2;margin:8px 0;font-variant-numeric:tabular-nums">0.00</div>
 <div id="fst" class="mu" style="text-align:center;min-height:20px"></div>
 <button id="fbtn" type="button" style="width:100%;font-size:20px;padding:18px;margin-top:8px">▶ 시작 (3초 뒤 측정)</button></div>
@@ -145,6 +153,303 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script>
+(function(){
+let L='ko';try{L=localStorage.getItem('ossLang')||''}catch(e){}
+if(!/^(ko|en|ja|zh)$/.test(L)){const n=((navigator.language||'ko')+'').slice(0,2).toLowerCase();L=/^(en|ja|zh)$/.test(n)?n:'ko'}
+window.LANG=L;window.LOC={ko:'ko-KR',en:'en-US',ja:'ja-JP',zh:'zh-CN'}[L];
+document.documentElement.lang=L;
+const MK1='⁠',MK2='⁣';
+window.mk=s=>L==='ko'?s:MK1+s+MK2;window.esu=s=>L==='ko'?esc(s):MK1+esc(s)+MK2;
+const IX={en:1,ja:2,zh:3}[L];
+window.T=s=>s;window.i18nApply=()=>{};
+window.setLang=v=>{try{localStorage.setItem('ossLang',v)}catch(e){}location.reload()};
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.lng').forEach(s=>{s.value=L;s.onchange=()=>setLang(s.value)})});
+if(L==='ko')return;
+// [한국어, English, 日本語, 中文, 'x'=exact only]
+const R=[
+['불러오는 중…','Loading…','読み込み中…','加载中…'],
+['비번변경','Password','パスワード変更','修改密码'],
+['계정삭제','Delete account','アカウント削除','删除账号'],
+['로그아웃','Log out','ログアウト','退出登录'],
+['로그인','Log in','ログイン','登录','x'],
+['가입','Sign up','新規登録','注册','x'],
+['별칭 (실명·학교 이름은 쓰지 마세요)','Nickname (no real name or school name)','ニックネーム(本名・学校名は使わないでください)','昵称(请勿使用真实姓名或学校名)'],
+['비밀번호 (4자 이상)','Password (4+ characters)','パスワード(4文字以上)','密码(至少4位)'],
+['가입 종류','Account type','登録の種類','注册类型'],
+['선수','Athlete','選手','运动员','x'],
+['지도자(코치)','Coach','指導者(コーチ)','教练'],
+['관리자','Admin','管理者','管理员','x'],
+['소속팀 (예: 서울고, 안양사격장)','Team (e.g. Seoul High, Anyang Range)','所属チーム(例:ソウル高、安養射撃場)','所属队伍(例如:首尔高中、安养射击场)'],
+['팀 가입 코드 (지도자에게 받은 6자리)','Team join code (6 characters from your coach)','チーム参加コード(指導者から受け取った6桁)','队伍加入码(教练提供的6位)'],
+['코치 인증번호','Coach verification code','コーチ認証番号','教练验证码'],
+['저장하는 정보는 별칭과 훈련 기록뿐이에요. 비밀번호를 잊으면 새 별칭으로 다시 가입해야 해요.','We only store your nickname and training records. If you forget your password, you must sign up again with a new nickname.','保存する情報はニックネームと訓練記録だけです。パスワードを忘れた場合は、新しいニックネームで再登録が必要です。','我们只保存昵称和训练记录。如果忘记密码,需要用新昵称重新注册。'],
+['무엇을 할까요?','What would you like to do?','何をしますか?','要做什么?'],
+['정지훈련 타이머','Hold Training Timer','保持訓練タイマー','持枪训练计时器'],
+['일지 작성','Write Journal','日誌を書く','写日志'],
+['25미터 훈련','25m Training','25m訓練','25米训练'],
+['메뉴','Menu','メニュー','菜单'],
+['들기(초)','Hold (s)','構え(秒)','举枪(秒)'],
+['쉬기(초)','Rest (s)','休み(秒)','休息(秒)'],
+['세트','Sets','セット','组数','x'],
+['음성 안내 (거총 / 바로)','Voice cues (Attention / Stop)','音声ガイド(構え / 止め)','语音提示(举枪 / 放下)'],
+['미리듣기','Preview','試聴','试听'],
+['준비하세요','Get ready','準備してください','请准备'],
+['준비… 총을 드세요','Ready… raise your gun','準備… 銃を構えてください','准备…请举枪'],
+['준비','Ready','準備','准备','x'],
+['시작일','Start date','開始日','开始日期'],
+['시작','Start','開始','开始','x'],
+['종목','Event','種目','项目','x'],
+['25m 권총 급사 (빨강 7초 → 초록 3초)','25m Pistol Quick-Fire (red 7s → green 3s)','25mピストル急射(赤7秒 → 緑3秒)','25米手枪急射(红灯7秒 → 绿灯3秒)'],
+['스탠다드 권총 (빨강 7초 → 초록 150·20·10초)','Standard Pistol (red 7s → green 150·20·10s)','スタンダードピストル(赤7秒 → 緑150・20・10秒)','标准手枪(红灯7秒 → 绿灯150·20·10秒)'],
+['속사권총 (빨강 7초 → 초록 8·6·4초)','Rapid Fire Pistol (red 7s → green 8·6·4s)','速射ピストル(赤7秒 → 緑8・6・4秒)','手枪速射(红灯7秒 → 绿灯8·6·4秒)'],
+['초록(사격) 시간','Green (firing) time','緑(射撃)時間','绿灯(射击)时间'],
+['반복 횟수','Repetitions','繰り返し回数','重复次数'],
+['오늘의 일지','Today\'s Journal','今日の日誌','今日日志'],
+['날짜','Date','日付','日期','x'],['날씨','Weather','天気','天气','x'],['맑음','Sunny','晴れ','晴','x'],
+['공기권총 10m','Air Pistol 10m','エアピストル10m','10米气手枪'],
+['공기소총 10m','Air Rifle 10m','エアライフル10m','10米气步枪'],
+['공기권총','Air Pistol','エアピストル','气手枪'],['공기소총','Air Rifle','エアライフル','气步枪'],
+['장소','Venue','場所','场地','x'],['훈련시간','Training time','訓練時間','训练时间','x'],['선택','Select','選択','选择','x'],
+['컨디션은?','How do you feel?','調子は?','状态如何?'],
+['컨디션','Condition','コンディション','状态'],
+['타이틀 (오늘의 훈련 방향은?)','Title (today\'s training focus?)','タイトル(今日の練習の方向は?)','标题(今天的训练方向?)'],
+['기록 측정 타이머','Record Timer','記録測定タイマー','记录测量计时器'],
+['기록 측정: 타이머와 영어 음성 안내가 나오고, 오늘 기록이 총점 추이 그래프에 들어가요. ','Record mode: a timer and English voice cues run, and today\'s record goes into the score trend graph. ','記録測定:タイマーと英語の音声ガイドが流れ、今日の記録が総得点グラフに入ります。','记录测量:会有计时器和英语语音提示,今天的记录会计入总分趋势图。'],
+['기록 측정','Record Mode','記録測定','记录测量'],
+['예언 모드는 맨 아래 표적지에만 적용돼요. ','Predict mode applies only to the bottom target. ','予言モードは一番下の標的にのみ適用されます。','预测模式仅适用于最下面的靶纸。'],
+['예언 모드','Predict Mode','予言モード','预测模式'],
+['격발타임','Trigger Time','撃発タイム','击发时间'],
+['코치에게 실시간 공유','Share live with coach','コーチにリアルタイム共有','实时分享给教练'],
+['일반 훈련: 총점 추이에는 넣지 않아요. ','Normal training: not added to the score trend. ','通常訓練:総得点グラフには入りません。','普通训练:不计入总分趋势。'],
+['📡 지금 같은 팀 코치에게 입력 내용이 실시간으로 보여요.','📡 Your coach on the same team can see your input live right now.','📡 いま同じチームのコーチに入力内容がリアルタイムで見えています。','📡 现在同队教练可以实时看到你的输入。'],
+['총을 들기 전에 시작 버튼을 누르면 3초 뒤부터 시간이 재요. 쏜 뒤 다시 누르면 기록돼요. 쏘고 추적해서 총을 내리는 시간 3초는 자동으로 빼고 기록해요(예: 9초 → 6초). 기록된 시간은 다음에 찍는 탄에 붙어요.','Press Start before raising the gun; timing begins 3 seconds later. Press again after the shot to record. The 3 seconds for shooting, following through and lowering the gun are subtracted automatically (e.g. 9s → 6s). The time attaches to the next shot you mark.','銃を構える前にスタートを押すと、3秒後から計測します。撃った後にもう一度押すと記録されます。撃って追従し銃を下ろす3秒は自動で引いて記録します(例:9秒 → 6秒)。記録した時間は次に打つ弾に付きます。','举枪前按开始,3秒后开始计时。开枪后再按一次即可记录。射击、跟枪和放下枪的3秒会自动扣除(例如:9秒 → 6秒)。记录的时间会附在下一发标记的弹着点上。'],
+['시작 (3초 뒤 측정)','Start (measures after 3s)','開始(3秒後に計測)','开始(3秒后计时)'],
+['취소했어요','Cancelled','キャンセルしました','已取消'],
+['취소','Cancel','キャンセル','取消','x'],
+['■ 격발! (쏜 뒤 누르기)','■ Fired! (press after the shot)','■ 撃発!(撃った後に押す)','■ 击发!(开枪后按)'],
+['측정 중','Measuring','計測中','计时中'],
+['측정','Measured','計測','测得'],
+['방금 찍은 탄에 기록했어요','recorded on the shot you just marked','今打った弾に記録しました','已记录到刚标记的弹着点'],
+['다음에 찍는 탄에 기록돼요','will be recorded on the next shot you mark','次に打つ弾に記録されます','将记录到下一发标记的弹着点'],
+['ISSF 10m 예선 진행 순서예요. 안내 멘트는 영어(화면에 표시)로, 소리는 아래 목소리로 나와요. 60발 75분이 ISSF 기준이고, 40발 50분은 대회 요강을 확인해서 쓰세요.','This follows the ISSF 10m qualification sequence. Commands appear on screen and are spoken in the voice below. 60 shots in 75 min is the ISSF standard; check the competition rules before using 40 shots in 50 min.','ISSF 10m予選の進行順です。案内は画面に表示され、下の音声で流れます。60発75分がISSF基準で、40発50分は大会要項を確認してお使いください。','这是ISSF 10米资格赛的流程。提示语会显示在屏幕上并用下方的声音播报。60发75分钟是ISSF标准,40发50分钟请先确认赛事规程。'],
+['다음 단계 ▶','Next step ▶','次のステップ ▶','下一步 ▶'],
+['타이머 정지','Stop timer','タイマー停止','停止计时'],
+['경기 시간','Match time','競技時間','比赛时间'],
+['음성 켜기','Voice on','音声オン','开启语音'],
+['훈련 세부 내용','Training details','訓練の詳細','训练详情'],
+['훈련 내용, 코칭 내용, 자체 평가 등','Training, coaching, self-evaluation, etc.','訓練内容、コーチング内容、自己評価など','训练内容、指导内容、自我评价等'],
+['다음 훈련 대비사항','Prep for next training','次の訓練への備え','下次训练准备事项'],
+['기억해야 할 사항, 보완 사항 등','Things to remember, areas to improve, etc.','覚えておくこと、改善点など','需要记住的事项、改进点等'],
+['일지 저장','Save journal','日誌を保存','保存日志'],
+['총점 추이','Score trend','総得点の推移','总分趋势'],
+['예언 적중 추이','Prediction accuracy trend','予言的中の推移','预测命中趋势'],
+['(평균 오차 mm · 낮을수록 정확)','(avg. error mm · lower is better)','(平均誤差mm・低いほど正確)','(平均误差mm · 越低越准)'],
+['선수별 출석 달력','Attendance calendar by athlete','選手別出席カレンダー','运动员出勤日历'],
+['2시간 미만','Under 2 h','2時間未満','不足2小时'],['2시간 초과','Over 2 h','2時間超','超过2小时'],
+['미출석','Absent','欠席','缺勤'],['시간 미입력','No time entered','時間未入力','未填时间'],
+['볼 선수를 골라주세요 (선택은 저장돼요)','Pick the athletes to view (your selection is saved)','見る選手を選んでください(選択は保存されます)','请选择要查看的运动员(选择会被保存)'],
+['출석 달력 불러오기','Load attendance calendar','出席カレンダーを読み込む','加载出勤日历'],
+['새로 고침','Refresh','更新','刷新','x'],
+['선수 목록을 불러오지 못했어요.','Couldn\'t load the athlete list.','選手リストを読み込めませんでした。','无法加载运动员列表。'],
+['선수 목록','Athletes','選手一覧','运动员列表'],
+['아직 가입한 선수가 없어요.','No athletes have joined yet.','まだ登録した選手がいません。','还没有运动员加入。'],
+['선수가 없어요.','No athletes.','選手がいません。','没有运动员。'],
+['일지 인쇄 · 백업','Print journals · Backup','日誌の印刷・バックアップ','打印日志 · 备份'],
+['끝일','End date','終了日','结束日期'],
+['인쇄 · PDF로 저장 (A4 4칸)','Print · Save as PDF (A4, 4 per page)','印刷・PDFで保存(A4 4分割)','打印 · 保存为PDF(A4 四格)'],
+['메모장(.txt) 받기','Download text file (.txt)','メモ帳(.txt)でダウンロード','下载记事本(.txt)'],
+['이 선수 계정 삭제','Delete this athlete\'s account','この選手のアカウントを削除','删除该运动员账号'],
+['A4 한 장에 4일치가 들어가요(2×2). 인쇄 창에서','Four days fit on one A4 sheet (2×2). In the print dialog, choose ','A4用紙1枚に4日分が入ります(2×2)。印刷画面で','一张A4纸可放4天内容(2×2)。在打印窗口中选择'],
+['PDF로 저장','Save as PDF','PDFとして保存','另存为PDF'],
+['을 고르면 PDF 파일이 돼요. 표적지 그림은 빼고 선수가 쓴 글과 코치 코멘트만 나와요. 칸보다 긴 글은 줄여 보이니, 전체 글은 메모장 파일에서 확인하세요.',' to get a PDF file. Target images are left out; only the athlete\'s text and coach comments appear. Long text is shortened to fit, so check the text file for the full entries.',' を選ぶとPDFファイルになります。標的の画像は含まれず、選手の文章とコーチコメントだけが出ます。枠より長い文章は短縮されるので、全文はメモ帳ファイルで確認してください。',' 即可生成PDF文件。不含靶纸图片,仅显示运动员所写内容和教练评语。过长的内容会被缩短,完整内容请查看记事本文件。'],
+['전체 선택','Select all','全員選択','全选'],['전체 해제','Deselect all','全員解除','取消全选'],
+['🔎 전체 보기','🔎 Full view','🔎 全体表示','🔎 全景'],['전체 보기','Full view','全体表示','全景'],
+['더 확대 (8점~)','More zoom (8+)','さらに拡大(8点~)','更大(8分~)'],['확대 (5점~)','Zoom (5+)','拡大(5点~)','放大(5分~)'],
+['예언 모드로 기록하면 여기에 나와요.','Record in Predict mode and it will show up here.','予言モードで記録するとここに表示されます。','用预测模式记录后会显示在这里。'],
+['📊 기록 측정으로 저장한 기록이 2회 이상 쌓이면 그래프가 나와요.','📊 The graph appears once you have 2+ records saved in Record mode.','📊 記録測定で保存した記録が2回以上たまるとグラフが表示されます。','📊 用记录测量保存2次以上后会显示图表。'],
+['예언 기록이 2회 이상 쌓이면 그래프가 나와요.','The graph appears once you have 2+ prediction records.','予言の記録が2回以上たまるとグラフが表示されます。','预测记录达到2次以上后会显示图表。'],
+['기록 측정으로 저장한 기록이 2회 이상 쌓이면 그래프가 나와요.','The graph appears once you have 2+ records saved in Record mode.','記録測定で保存した記録が2回以上たまるとグラフが表示されます。','用记录测量保存2次以上后会显示图表。'],
+['10발 완료. 필요하면 새 표적지를 등록하세요.','10 shots done. Add a new target sheet if needed.','10発完了。必要なら新しい標的を登録してください。','10发已完成。如需要请添加新靶纸。'],
+['🔵 예언 완료! 쏜 뒤 실제 탄착을 찍어주세요. ','🔵 Prediction set! After shooting, mark the actual impact. ','🔵 予言完了!撃った後、実際の着弾を押してください。','🔵 预测完成!开枪后请标记实际弹着点。'],
+['🔵 먼저 이번 발의 예상 위치(예언)를 찍어주세요. ','🔵 First mark where you expect this shot to land (prediction). ','🔵 まず今回の弾の予想位置(予言)を押してください。','🔵 请先标记这一发的预计位置(预测)。'],
+['표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요. ','Press and drag on the target to position, release to enter. ','標的を押したまま動かして位置を合わせ、指を離すと入力されます。','按住靶纸拖动定位,松手即输入。'],
+['지금 위치: ','Position: ','現在位置:','当前位置:'],
+['점 (손을 떼면 입력)',' pts (release to enter)','点(指を離すと入力)',' 分(松手输入)'],
+['마지막 탄 취소','Undo last shot','最後の弾を取消','撤销最后一发'],
+['표적지 삭제','Delete target','標的を削除','删除靶纸'],
+['＋ 새 표적지 등록','＋ New target sheet','＋ 新しい標的を登録','＋ 新增靶纸'],
+['오늘의 총점','Today\'s total','今日の総得点','今日总分'],
+['표적지','Target','標的','靶纸'],
+['예언','Prediction','予言','预测'],
+['입장 · 장비 세팅 (10분)','Entry · Equipment setup (10 min)','入場・装備セット(10分)','入场 · 装备准备(10分钟)'],
+['준비 · 시기 (15분)','Preparation · Sighting (15 min)','準備・試射(15分)','准备 · 试射(15分钟)'],
+['타깃 교체','Change targets','標的交換','更换靶纸'],['본 경기','Match','本競技','正式比赛','x'],['종료','End','終了','结束','x'],
+['정지됨','Stopped','停止しました','已停止'],
+['전체 종료까지','Time left','全体終了まで','距全部结束'],
+['경기 종료','Match over','競技終了','比赛结束'],
+['실시간 공유를 켜지 못했어요. 잠시 후 다시 시도해주세요.','Couldn\'t start live sharing. Please try again shortly.','リアルタイム共有をオンにできませんでした。しばらくしてからもう一度お試しください。','无法开启实时分享,请稍后再试。'],
+['코치 코멘트 (작성: ','Coach comment (by: ','コーチコメント(作成:','教练评语(作者:'],
+['코치 코멘트','Coach comment','コーチコメント','教练评语'],
+['코멘트 저장','Save comment','コメントを保存','保存评语'],
+['코멘트를 저장하지 못했어요.','Couldn\'t save the comment.','コメントを保存できませんでした。','无法保存评语。'],
+['삭제','Delete','削除','删除','x'],
+['컨디션: ','Condition: ','コンディション:','状态:'],
+['기록 없음','No records','記録なし','无记录'],
+['(팀 없음)','(no team)','(チームなし)','(无队伍)'],
+['이름 없음','No name','名前なし','无名称'],
+['아직 없어요.','None yet.','まだありません。','暂无。'],
+['기록을 불러오지 못했어요.','Couldn\'t load the records.','記録を読み込めませんでした。','无法加载记录。'],
+['불러오지 못했어요. 잠시 후 다시 시도해주세요.','Couldn\'t load. Please try again shortly.','読み込めませんでした。しばらくしてからもう一度お試しください。','加载失败,请稍后再试。'],
+['🔴 지금 입력 중 ·','🔴 Entering now ·','🔴 入力中 ·','🔴 正在输入 ·'],
+['코치','Coach','コーチ','教练','x'],
+[' 팀 코드',' Team Code',' チームコード',' 队伍码'],
+['선수 가입 코드 (선수에게 알려주세요)','Athlete join code (share with athletes)','選手登録コード(選手に伝えてください)','运动员加入码(请告知运动员)'],
+['코치 초대코드 (같은 팀 지도자에게만 알려주세요)','Coach invite code (share only with coaches on your team)','コーチ招待コード(同じチームの指導者だけに伝えてください)','教练邀请码(仅告知同队教练)'],
+['선수로 가입하기','Sign up as Athlete','選手として登録','以运动员身份注册'],
+['지도자로 가입하기','Sign up as Coach','指導者として登録','以教练身份注册'],
+['관리자로 가입하기','Sign up as Admin','管理者として登録','以管理员身份注册'],
+['코치 인증번호 (새 팀 만들기) 또는 팀 코치 초대코드 (기존 팀 합류)','Coach verification code (create a new team) or team coach invite code (join an existing team)','コーチ認証番号(新しいチーム作成)またはチームのコーチ招待コード(既存チームに参加)','教练验证码(创建新队伍)或队伍教练邀请码(加入已有队伍)'],
+['시도가 너무 많아요. 잠시 후 다시 해주세요.','Too many attempts. Please try again shortly.','試行回数が多すぎます。しばらくしてからもう一度お試しください。','尝试次数过多,请稍后再试。'],
+['시도가 너무 많아요. 잠시 후 다시 시도해주세요.','Too many attempts. Please try again shortly.','試行回数が多すぎます。しばらくしてからもう一度お試しください。','尝试次数过多,请稍后再试。'],
+['인터넷 연결을 확인해주세요.','Please check your internet connection.','インターネット接続を確認してください。','请检查网络连接。'],
+['별칭 또는 비밀번호가 맞지 않아요.','Nickname or password is incorrect.','ニックネームまたはパスワードが違います。','昵称或密码不正确。'],
+['가입이 끝나지 않은 별칭이에요. 가입 탭에서 다시 가입해주세요.','This nickname has an unfinished sign-up. Please sign up again in the Sign up tab.','登録が完了していないニックネームです。「新規登録」タブからやり直してください。','该昵称尚未完成注册,请在“注册”标签页重新注册。'],
+['처리하지 못했어요. 잠시 후 다시 시도해주세요.','Something went wrong. Please try again shortly.','処理できませんでした。しばらくしてからもう一度お試しください。','处理失败,请稍后再试。'],
+['처리하지 못했어요. 잠시 후 다시 해주세요.','Something went wrong. Please try again shortly.','処理できませんでした。しばらくしてからもう一度お試しください。','处理失败,请稍后再试。'],
+['팀 가입 코드 6자리를 입력해주세요.','Enter the 6-character team join code.','チーム参加コード6桁を入力してください。','请输入6位队伍加入码。'],
+['소속팀 이름을 2자 이상 입력해주세요.','Enter a team name of 2+ characters.','所属チーム名を2文字以上で入力してください。','请输入至少2个字的队伍名称。'],
+['코치 인증번호(또는 초대코드)를 입력해주세요.','Enter the coach verification code (or invite code).','コーチ認証番号(または招待コード)を入力してください。','请输入教练验证码(或邀请码)。'],
+['코치 인증번호를 입력해주세요.','Enter the coach verification code.','コーチ認証番号を入力してください。','请输入教练验证码。'],
+['가입하지 못했어요. 잠시 후 다시 시도해주세요.','Couldn\'t sign up. Please try again shortly.','登録できませんでした。しばらくしてからもう一度お試しください。','注册失败,请稍后再试。'],
+['이미 있는 별칭이에요. 다른 별칭을 써주세요.','That nickname already exists. Please use another.','すでにあるニックネームです。別のニックネームを使ってください。','该昵称已存在,请换一个。'],
+['팀 가입 코드가 맞지 않아요. 지도자에게 다시 확인해보세요.','Team join code is incorrect. Please check again with your coach.','チーム参加コードが違います。指導者に確認してください。','队伍加入码不正确,请向教练再确认。'],
+['가입하지 못했어요. 팀 가입 코드를 확인해주세요.','Couldn\'t sign up. Please check the team join code.','登録できませんでした。チーム参加コードを確認してください。','注册失败,请检查队伍加入码。'],
+['가입하지 못했어요. 코치 인증번호(또는 초대코드)를 확인해주세요.','Couldn\'t sign up. Please check the coach verification code (or invite code).','登録できませんでした。コーチ認証番号(または招待コード)を確認してください。','注册失败,请检查教练验证码(或邀请码)。'],
+['가입하지 못했어요. 관리자가 이미 있거나 인증번호가 맞지 않아요.','Couldn\'t sign up. An admin already exists or the verification code is wrong.','登録できませんでした。すでに管理者がいるか、認証番号が違います。','注册失败,已有管理员或验证码不正确。'],
+['별칭을 2자 이상 입력해주세요.','Enter a nickname of 2+ characters.','ニックネームを2文字以上で入力してください。','请输入至少2个字的昵称。'],
+['비밀번호는 4자 이상이어야 해요.','Password must be 4+ characters.','パスワードは4文字以上にしてください。','密码至少需要4位。'],
+['확인','OK','OK','确定','x'],['닫기','Close','閉じる','关闭','x'],
+['비밀번호 변경','Change password','パスワード変更','修改密码'],
+['현재 비밀번호','Current password','現在のパスワード','当前密码'],
+['새 비밀번호 (4자 이상)','New password (4+ characters)','新しいパスワード(4文字以上)','新密码(至少4位)'],
+['새 비밀번호 확인','Confirm new password','新しいパスワード(確認)','确认新密码'],
+['변경','Change','変更','修改','x'],
+['현재 비밀번호를 입력해주세요.','Enter your current password.','現在のパスワードを入力してください。','请输入当前密码。'],
+['현재 비밀번호가 맞지 않아요.','Current password is incorrect.','現在のパスワードが違います。','当前密码不正确。'],
+['새 비밀번호는 4자 이상이어야 해요.','New password must be 4+ characters.','新しいパスワードは4文字以上にしてください。','新密码至少需要4位。'],
+['새 비밀번호가 서로 달라요.','The new passwords don\'t match.','新しいパスワードが一致しません。','两次输入的新密码不一致。'],
+['비밀번호를 바꿨어요.','Password changed.','パスワードを変更しました。','密码已修改。'],
+['계정 삭제','Delete account','アカウント削除','删除账号','x'],
+['계정과 지금까지 쓴 일지가 모두 지워지고 되돌릴 수 없어요. 계속하려면 비밀번호를 입력해주세요.','Your account and all journals will be erased and cannot be recovered. Enter your password to continue.','アカウントとこれまでの日誌がすべて削除され、元に戻せません。続けるにはパスワードを入力してください。','账号和之前写的所有日志都会被删除且无法恢复。如要继续,请输入密码。'],
+['비밀번호','Password','パスワード','密码','x'],
+['비밀번호를 입력해주세요.','Enter your password.','パスワードを入力してください。','请输入密码。'],
+['아직 계정 삭제가 열리지 않았어요. 지도자에게 문의해주세요.','Account deletion isn\'t available yet. Please ask your coach.','アカウント削除はまだ使えません。指導者に問い合わせてください。','账号删除功能尚未开放,请联系教练。'],
+['선수 계정 삭제','Delete athlete account','選手アカウント削除','删除运动员账号'],
+['선수의 계정과 일지가 모두 지워지고 되돌릴 수 없어요. 삭제 전에 메모장(.txt)으로 백업해 두세요. 계속하려면 선수 이름을 똑같이 입력해주세요.',"'s account and all journals will be erased and cannot be recovered. Back up to a text file (.txt) before deleting. To continue, type the athlete's name exactly.",'さんのアカウントと日誌がすべて削除され、元に戻せません。削除前にメモ帳(.txt)でバックアップしてください。続けるには選手名をそのまま入力してください。',' 的账号和所有日志都会被删除且无法恢复。删除前请先备份为记事本(.txt)。如要继续,请原样输入运动员名称。'],
+['선수 이름이 달라요.','The athlete name doesn\'t match.','選手名が違います。','运动员名称不一致。'],
+['선수 이름','Athlete name','選手名','运动员名称'],
+['삭제하지 못했어요. 권한이 아직 열리지 않았을 수 있어요.','Couldn\'t delete. Permissions may not be enabled yet.','削除できませんでした。権限がまだ開放されていない可能性があります。','删除失败,权限可能尚未开放。'],
+['일지는 지웠지만 계정 삭제는 하지 못했어요. 다시 시도해주세요.','Journals were deleted but the account couldn\'t be. Please try again.','日誌は削除しましたが、アカウントは削除できませんでした。もう一度お試しください。','日志已删除,但账号删除失败,请重试。'],
+['선수 계정을 삭제했어요.','Athlete account deleted.','選手アカウントを削除しました。','运动员账号已删除。'],
+['아직 설정이 안 됐어요. firebase-config.js 파일에 Firebase 설정을 붙여넣어 주세요. (안내서 참고)','Not set up yet. Paste your Firebase settings into firebase-config.js (see the guide).','まだ設定されていません。firebase-config.jsにFirebase設定を貼り付けてください(案内書参照)。','尚未设置。请把Firebase设置粘贴到firebase-config.js(见说明书)。'],
+['연결하지 못했어요. 인터넷을 확인한 뒤 새로고침해주세요.','Couldn\'t connect. Check your internet and refresh.','接続できませんでした。インターネットを確認して再読み込みしてください。','连接失败,请检查网络后刷新。'],
+['연결하지 못했어요. 설정을 확인해주세요.','Couldn\'t connect. Please check the settings.','接続できませんでした。設定を確認してください。','连接失败,请检查设置。'],
+['이 표적지를 삭제할까요?','Delete this target sheet?','この標的を削除しますか?','要删除这张靶纸吗?'],
+['종목을 바꾸면 지금 찍은 표적지가 모두 지워져요. 바꿀까요?','Changing the event will erase the targets you\'ve marked. Change it?','種目を変えると今打った標的がすべて消えます。変更しますか?','更换项目会清除已标记的靶纸。要更换吗?'],
+['이 기록을 삭제할까요?','Delete this record?','この記録を削除しますか?','要删除这条记录吗?'],
+['삭제하지 못했어요.','Couldn\'t delete.','削除できませんでした。','删除失败。'],
+['표적지에 탄착을 한 발 이상 찍어주세요.','Mark at least one shot on a target.','標的に着弾を1発以上打ってください。','请至少在靶纸上标记一发。'],
+['저장하지 못했어요. 잠시 후 다시 시도해주세요.','Couldn\'t save. Please try again shortly.','保存できませんでした。しばらくしてからもう一度お試しください。','保存失败,请稍后再试。'],
+['목소리','Voice','音声','声音'],['한국어 기본','Korean default','韓国語(標準)','韩语(默认)'],
+['🔫 거총 (들기)','🔫 Attention (raise)','🔫 構え(上げる)','🔫 举枪(抬起)'],
+['😮‍💨 바로 (쉬기)','😮‍💨 Stop (rest)','😮‍💨 止め(休む)','😮‍💨 放下(休息)'],
+['정지','Stop','停止','停止','x'],['멈춤','Halted','停止','已暂停','x'],
+['✅ 훈련 끝','✅ Training done','✅ 訓練終了','✅ 训练结束'],
+['✅ 끝','✅ Done','✅ 終了','✅ 结束'],
+['🔴 빨강 · 대기','🔴 Red · wait','🔴 赤・待機','🔴 红灯 · 等待'],
+['🟢 초록 · 사격','🟢 Green · fire','🟢 緑・射撃','🟢 绿灯 · 射击'],
+['초록','Green','緑','绿灯','x'],['초','s','秒','秒','x'],
+['준비… ','Ready… ','準備… ','准备… '],
+['일','Sun','日','日','x'],['월','Mon','月','一','x'],['화','Tue','火','二','x'],['수','Wed','水','三','x'],['목','Thu','木','四','x'],['금','Fri','金','五','x'],['토','Sat','土','六','x'],
+['ONE SHOT 일지 백업 —','ONE SHOT journal backup —','ONE SHOT 日誌バックアップ —','ONE SHOT 日志备份 —'],
+['사격일지_','ShootingLog_','射撃日誌_','射击日志_'],
+['기간: ','Period: ','期間:','期间:'],['만든 날 ','Created ','作成日 ','生成日期 '],['타이틀','Title','タイトル','标题','x'],['총점','Total','総得点','总分','x'],
+['점','pts','点','分','x'],
+['한국어','Korean','韓国語','韩语'],['한국어 · 기본','Korean · default','韓国語・標準','韩语 · 默认']
+];
+
+const EX=new Map(),SUB=[];
+R.forEach(r=>{EX.set(r[0],r[IX]);if(r[4]!=='x'&&r[0].length>=2)SUB.push([r[0],r[IX]])});
+SUB.sort((a,b)=>b[0].length-a[0].length);
+const MON={en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const WK={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ja:['日','月','火','水','木','金','土'],zh:['日','一','二','三','四','五','六']};
+const WI={'일':0,'월':1,'화':2,'수':3,'목':4,'금':5,'토':6};
+const U={en:{'시간':' h','분':' min','초':'s','발':' shots','회':' reps','점':' pts','세트':' sets','장':' sheet(s)','개':'','명':''},
+ja:{'시간':'時間','분':'分','초':'秒','발':'発','회':'回','점':'点','세트':'セット','장':'枚','개':'件','명':'人'},
+zh:{'시간':'小时','분':'分钟','초':'秒','발':'发','회':'次','점':'分','세트':'组','장':'张','개':'个','명':'人'}}[L];
+const PT=[
+[/격발타임 (\d+)발 · 평균 ([\d.]+)초 · 최단 ([\d.]+) · 최장 ([\d.]+)/g,{en:'Trigger time $1 shots · avg $2s · fastest $3 · slowest $4',ja:'撃発タイム $1発 · 平均 $2秒 · 最短 $3 · 最長 $4',zh:'击发时间 $1发 · 平均 $2秒 · 最快 $3 · 最慢 $4'}],
+[/예언 (\d+)발 · 평균 오차 ([\d.]+)mm · 정수점 적중 (\d+)\/(\d+)/g,{en:'Prediction $1 shots · avg error $2mm · whole-point hits $3/$4',ja:'予言 $1発 · 平均誤差 $2mm · 整数点的中 $3/$4',zh:'预测 $1发 · 平均误差 $2mm · 整数环命中 $3/$4'}],
+[/평균 오차 ([\d.]+)mm · /g,{en:'Avg error $1mm · ',ja:'平均誤差 $1mm · ',zh:'平均误差 $1mm · '}],
+[/기록 (\d+)회 · 평균 ([\d.]+) · 최고 (\d+)/g,{en:'$1 record(s) · avg $2 · best $3',ja:'記録 $1回 · 平均 $2 · 最高 $3',zh:'记录 $1次 · 平均 $2 · 最高 $3'}],
+[/지도자 (\d+)명/g,{en:'Coaches: $1',ja:'指導者 $1人',zh:'教练 $1人'}],
+[/출석 (\d+)일/g,{en:'$1 days present',ja:'出席 $1日',zh:'出勤 $1天'}],
+[/선택한 기간 일지 (\d+)개/g,{en:'$1 journals in range',ja:'選択期間の日誌 $1件',zh:'所选时段日志 $1篇'}],
+[/A4 (\d+)장/g,{en:'A4 × $1',ja:'A4 $1枚',zh:'A4 $1张'}],
+[/· 훈련 (?=\d)/g,{en:'· training ',ja:'· 訓練 ',zh:'· 训练 '}],
+[/· 가입 (?=[\d-])/g,{en:'· joined ',ja:'· 登録 ',zh:'· 加入 '}],
+[/\((\d+)\/(\d+)발\)/g,{en:'($1/$2 shots)',ja:'($1/$2発)',zh:'($1/$2发)'}]
+];
+function trSeg(s){
+  if(!/[가-힣]/.test(s))return s;
+  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const core=m[2];
+  if(EX.has(core))return m[1]+EX.get(core)+m[3];
+  s=m[1]+core+m[3];
+  for(const p of PT)s=s.replace(p[0],p[1][L]);
+  s=s.replace(/(\d{4})년 (\d{1,2})월/g,(a,y,mo)=>L==='en'?MON.en[mo-1]+' '+y:(L==='ja'?y+'年'+mo+'月':y+'年'+mo+'月'));
+  s=s.replace(/\(([일월화수목금토])\)/g,(a,w)=>'('+WK[L][WI[w]]+')');
+  for(const r of SUB){if(s.indexOf(r[0])>=0)s=s.split(r[0]).join(r[1])}
+  s=s.replace(/(\d)\s?(시간|분|초|발|회|점|세트|장|개|명)/g,(a,d,u)=>d+U[u]);
+  return s;
+}
+window.tr=function(s){
+  if(s==null)return s;s=String(s);
+  if(s.indexOf(MK1)<0)return trSeg(s);
+  let out='',i=0;
+  for(;;){const a=s.indexOf(MK1,i);if(a<0){out+=trSeg(s.slice(i));break}
+    out+=trSeg(s.slice(i,a));const b=s.indexOf(MK2,a+1);if(b<0){out+=s.slice(a+1);break}
+    out+=s.slice(a+1,b);i=b+1}
+  return out;
+};
+window.T=window.tr;
+const AT=['placeholder','title','aria-label'];
+function doAttr(n,a){const v=n.getAttribute(a);if(v&&/[가-힣]/.test(v)){const o=tr(v);if(o!==v)n.setAttribute(a,o)}}
+function doNode(n){
+  if(n.nodeType===3){
+    const p=n.parentNode;if(!p)return;const g=p.nodeName;
+    if(g==='SCRIPT'||g==='STYLE'||g==='TEXTAREA')return;if(g==='OPTION'&&p.parentNode&&p.parentNode.classList&&p.parentNode.classList.contains('lng'))return;
+    const v=n.nodeValue;if(n.__t===v)return;
+    if(!/[가-힣⁠]/.test(v))return;
+    const o=tr(v);n.__t=o;if(o!==v)n.nodeValue=o;return;
+  }
+  if(n.nodeType!==1)return;
+  const g=n.nodeName;if(g==='SCRIPT'||g==='STYLE')return;
+  if(g==='OPTION'&&!n.hasAttribute('value'))n.setAttribute('value',n.textContent);
+  AT.forEach(a=>{if(n.hasAttribute(a))doAttr(n,a)});
+  for(let c=n.firstChild;c;c=c.nextSibling)doNode(c);
+}
+window.i18nApply=doNode;
+new MutationObserver(ms=>{for(const m of ms){
+  if(m.type==='characterData')doNode(m.target);
+  else if(m.type==='attributes')doAttr(m.target,m.attributeName);
+  else m.addedNodes.forEach(doNode)}
+}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
+document.addEventListener('DOMContentLoaded',()=>{doNode(document.body);document.title='ONE SHOT'});
+const _al=window.alert.bind(window),_cf=window.confirm.bind(window);
+window.alert=m=>_al(tr(m));window.confirm=m=>_cf(tr(m));
+})();
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -218,12 +523,15 @@ const rtEv=M=>{const m=M*60,s0=600,s1=s0+900,s2=s1+30,e=s2+m;
 let rt=null;
 const mmss=x=>{x=Math.max(0,Math.ceil(x));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
 function yuna(){try{const vs=speechSynthesis.getVoices();return vs.find(x=>/yuna|유나/i.test(x.name))||vs.find(x=>/^ko/i.test(x.lang))||null}catch(e){return null}}
+const RTL={'Athletes to the line.':{ja:'選手はラインへ。',zh:'运动员就位。'},'Preparation and sighting time... Start.':{ja:'準備および試射時間、開始。',zh:'准备和试射时间,开始。'},'Thirty seconds.':{ja:'30秒。',zh:'30秒。'},'End of preparation and sighting... Stop. Change targets.':{ja:'準備および試射時間終了、止め。標的を交換してください。',zh:'准备和试射时间结束,停止。请更换靶纸。'},'Match firing... Start.':{ja:'本競技、開始。',zh:'正式比赛,开始。'},'Ten minutes.':{ja:'残り10分。',zh:'还剩10分钟。'},'Five minutes.':{ja:'残り5分。',zh:'还剩5分钟。'},'Stop.':{ja:'止め。',zh:'停止。'}};
 function sayEn(ev){
-  $('rtcap').textContent='🔊 '+ev.say;
+  const lc=(LANG==='ja'||LANG==='zh')?((RTL[ev.say]||{})[LANG]||null):null;
+  $('rtcap').textContent='🔊 '+(lc||ev.say);
   if(!$('rtv').checked)return;
   if(!('speechSynthesis' in window)){beep();return}
   try{
     const mode=$('rtvs').value,vs=speechSynthesis.getVoices(),u=new SpeechSynthesisUtterance(mode==='ko'?ev.ko:ev.say);
+    if(lc){const vv=vs.find(x=>x.lang.toLowerCase().startsWith(LANG==='ja'?'ja':'zh'));u.text=lc;u.lang=LANG==='ja'?'ja-JP':'zh-CN';try{if(vv)u.voice=vv}catch(e){}u.rate=.95;u.volume=1;if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u);return}
     if(mode==='ko'||mode==='yen'){const v=yuna();u.lang='ko-KR';try{if(v)u.voice=v}catch(e){}u.rate=mode==='ko'?.95:.9}
     else{const en=vs.filter(x=>/^en/i.test(x.lang)),sc=x=>(/premium|enhanced|natural|neural/i.test(x.name)?8:0)+(/samantha|google us|aaron|nicky|ava|allison|zoe/i.test(x.name)?4:0)+(/^en[-_]US/i.test(x.lang)?2:0),v=en.sort((x,y)=>sc(y)-sc(x))[0];u.lang=(v&&v.lang)||'en-US';try{if(v)u.voice=v}catch(e){}u.rate=.92}
     u.volume=1;
@@ -286,16 +594,16 @@ function stats(list){
   return `기록 ${t.length}회 · 평균 ${(t.reduce((a,b)=>a+b,0)/t.length).toFixed(1)} · 최고 ${Math.max(...t)}`;
 }
 function entryHtml(e,mode){
-  const cm=e.coach?`<div class="cm"><b>코치 코멘트${e.coachName?' · '+esc(e.coachName):''}</b><br>${esc(e.coach)}</div>`:'';
+  const cm=e.coach?`<div class="cm"><b>코치 코멘트${e.coachName?' · '+esu(e.coachName):''}</b><br>${esu(e.coach)}</div>`:'';
   const head=[isRec(e)?'📊 기록 측정':'',e.weather,e.event,e.place,e.time].filter(Boolean).map(esc).join(' · ');
   const tg=(e.targets||[]).map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots)}<div class="mu">표적지 ${i+1} · ${fm(g.type,sum(g.shots))}점 (${g.shots.length}발)</div>${chips(g.shots,g.type)}${predStat(g.shots,g.type)}</div>`).join('');
   let extra='';
   if(mode==='me')extra=`<div style="margin-top:8px"><button class="sub" data-del="${esc(e.id)}">삭제</button></div>`;
-  if(mode==='coach')extra=`<label>코치 코멘트 (작성: ${esc(me.name)})</label><textarea data-cm="${esc(e.id)}">${esc(e.coach||'')}</textarea><button data-save="${esc(e.id)}">코멘트 저장</button>`;
+  if(mode==='coach')extra=`<label>코치 코멘트 (작성: ${esu(me.name)})</label><textarea data-cm="${esc(e.id)}">${esc(e.coach||'')}</textarea><button data-save="${esc(e.id)}">코멘트 저장</button>`;
   return `<div class="card"><div class="hd"><div><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''}</b><div class="mu">${head}</div></div><div class="tot">${e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):esc(e.total)}</div></div>
-  ${e.title?`<div style="margin-top:6px"><b>${esc(e.title)}</b></div>`:''}${e.cond?`<div class="mu">컨디션: ${esc(e.cond)}</div>`:''}
+  ${e.title?`<div style="margin-top:6px"><b>${esu(e.title)}</b></div>`:''}${e.cond?`<div class="mu">컨디션: ${esu(e.cond)}</div>`:''}
   ${tg?`<div class="tgs">${tg}</div>`:''}
-  ${e.detail?`<div class="sec"><b>훈련 세부 내용</b>${esc(e.detail)}</div>`:''}${e.next?`<div class="sec"><b>다음 훈련 대비사항</b>${esc(e.next)}</div>`:''}
+  ${e.detail?`<div class="sec"><b>훈련 세부 내용</b>${esu(e.detail)}</div>`:''}${e.next?`<div class="sec"><b>다음 훈련 대비사항</b>${esu(e.next)}</div>`:''}
   ${cm}${extra}</div>`;
 }
 function chartSvg(list,all){
@@ -312,17 +620,17 @@ function renderMe(){
 }
 function renderCoaches(c){
   c.sort((a,b)=>(a.teamName||'').localeCompare(b.teamName||''));
-  $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esc(x.name)+'</b> · '+esc(x.teamName||'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString('ko-KR'):'-')+'</div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
+  $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esu(x.name)+'</b> · '+(x.teamName?esu(x.teamName):'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString(LOC):'-')+'</div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
 }
 function renderAth(){try{renderOvChips()}catch(e){}
-  $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${isLive(a.id)?'🔴 ':''}${me&&me.role==='admin'&&a.teamName?esc(a.teamName)+' · ':''}${esc(a.name||'이름 없음')}</button>`).join(''):'아직 가입한 선수가 없어요.';
+  $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${isLive(a.id)?'🔴 ':''}${me&&me.role==='admin'&&a.teamName?esu(a.teamName)+' · ':''}${a.name?esu(a.name):'이름 없음'}</button>`).join(''):'아직 가입한 선수가 없어요.';
 }
 function renderDetail(){
   if(!me||(document.activeElement&&document.activeElement.tagName==='TEXTAREA'))return;
   $('printbox').classList.toggle('hide',!sel);if(sel)pbUpd();
   if(!sel){$('detail').innerHTML='';return}
   const a=athletes.find(x=>x.id===sel);
-  $('detail').innerHTML=`<div class="hd" style="margin:0 4px 8px"><div class="mu"><b>${esc(a?a.name:'')}</b> · ${stats(selEntries)||'기록 없음'}</div></div><div class="card"><h2>총점 추이</h2>${chartSvg(selEntries)}</div>`+selEntries.map(e=>entryHtml(e,'coach')).join('');
+  $('detail').innerHTML=`<div class="hd" style="margin:0 4px 8px"><div class="mu"><b>${esu(a?a.name:'')}</b> · ${stats(selEntries)||'기록 없음'}</div></div><div class="card"><h2>총점 추이</h2>${chartSvg(selEntries)}</div>`+selEntries.map(e=>entryHtml(e,'coach')).join('');
 }
 // ---- 일지 인쇄 · 백업(지도자) ----
 const pbSel=()=>{const f=$('pbf').value||'0000-00-00',t=$('pbt').value||'9999-99-99';return selEntries.filter(e=>e.date>=f&&e.date<=t).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)};
@@ -333,31 +641,31 @@ function pbCell(e,name){
   const head=[isRec(e)?'기록 측정':'',e.weather,e.event,e.place,e.time].filter(Boolean).map(esc).join(' · ');
   const tot=e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):(e.total!=null?esc(e.total):'');
   const sc=tgs.length?'표적지 '+tgs.map((g,i)=>fm(g.type,sum(g.shots))+'점('+g.shots.length+'발)').join(' · '):'';
-  return `<div class="pc"><div class="h"><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''} <small style="font-weight:400;color:#555">${esc(name)}</small></b><span>${tot}</span></div>
-  <div class="m">${head}${e.cond?' · 컨디션: '+esc(e.cond):''}</div>${sc?`<div class="m">${esc(sc)}</div>`:''}${e.title?`<div class="t">${esc(e.title)}</div>`:''}
-  ${e.detail?`<div class="x" ${lc(11)}><b>훈련 세부 내용</b>\n${esc(e.detail)}</div>`:''}${e.next?`<div class="x" ${lc(6)}><b>다음 훈련 대비사항</b>\n${esc(e.next)}</div>`:''}${e.coach?`<div class="x co" ${lc(8)}><b>코치 코멘트${e.coachName?' · '+esc(e.coachName):''}</b>\n${esc(e.coach)}</div>`:''}</div>`;
+  return `<div class="pc"><div class="h"><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''} <small style="font-weight:400;color:#555">${esu(name)}</small></b><span>${tot}</span></div>
+  <div class="m">${head}${e.cond?' · 컨디션: '+esu(e.cond):''}</div>${sc?`<div class="m">${esc(sc)}</div>`:''}${e.title?`<div class="t">${esu(e.title)}</div>`:''}
+  ${e.detail?`<div class="x" ${lc(11)}><b>훈련 세부 내용</b>\n${esu(e.detail)}</div>`:''}${e.next?`<div class="x" ${lc(6)}><b>다음 훈련 대비사항</b>\n${esu(e.next)}</div>`:''}${e.coach?`<div class="x co" ${lc(8)}><b>코치 코멘트${e.coachName?' · '+esu(e.coachName):''}</b>\n${esu(e.coach)}</div>`:''}</div>`;
 }
 function pbPrint(){
   const l=pbSel();if(!l.length)return;const name=pbName();let h='';
   for(let i=0;i<l.length;i+=4){h+='<div class="pgp">'+[0,1,2,3].map(k=>l[i+k]?pbCell(l[i+k],name):'<div class="pc"></div>').join('')+'</div>'}
-  $('printroot').innerHTML=h;
+  $('printroot').innerHTML=h;i18nApply($('printroot'));
   const done=()=>{$('printroot').innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
   setTimeout(()=>window.print(),150);
 }
 function pbTxt(){
   const l=pbSel();if(!l.length)return;const name=pbName();
-  const ln=[`사격 도우미 일지 백업 — ${name}`,`기간: ${l[0].date} ~ ${l[l.length-1].date} (${l.length}개) · 만든 날 ${dstr(new Date())}`,'='.repeat(40),''];
+  const ln=[T('ONE SHOT 일지 백업 —')+` ${name}`,T('기간: ')+`${l[0].date} ~ ${l[l.length-1].date} (${l.length}) · `+T('만든 날 ')+dstr(new Date()),'='.repeat(40),''];
   l.forEach(e=>{
-    ln.push(`■ ${e.date}${e.wd?'('+e.wd+')':''}${isRec(e)?'  [기록 측정]':''}`);
-    const hd=[e.weather&&'날씨 '+e.weather,e.event,e.place&&'장소 '+e.place,e.time&&'훈련시간 '+e.time,e.cond&&'컨디션 '+e.cond].filter(Boolean);if(hd.length)ln.push(hd.join(' / '));
-    if(e.title)ln.push('타이틀: '+e.title);
-    if(typeof e.total!=='undefined')ln.push('총점: '+(e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):e.total));
-    (e.targets||[]).forEach((g,i)=>ln.push(`표적지 ${i+1} (${fm(g.type,sum(g.shots))}점): `+g.shots.map(h=>fm(g.type,h.s)+(typeof h.t==='number'?'['+h.t.toFixed(1)+'초]':'')).join(' ')));
-    if(e.detail)ln.push('[훈련 세부 내용]',e.detail);if(e.next)ln.push('[다음 훈련 대비사항]',e.next);if(e.coach)ln.push('[코치 코멘트]'+(e.coachName?' ('+e.coachName+')':''),e.coach);
+    ln.push(`■ ${e.date}${e.wd?'('+e.wd+')':''}${isRec(e)?'  ['+T('기록 측정')+']':''}`);
+    const hd=[e.weather&&T('날씨')+' '+e.weather,T(e.event),e.place&&T('장소')+' '+e.place,e.time&&T('훈련시간')+' '+T(e.time),e.cond&&T('컨디션')+' '+e.cond].filter(Boolean);if(hd.length)ln.push(hd.join(' / '));
+    if(e.title)ln.push(T('타이틀')+': '+e.title);
+    if(typeof e.total!=='undefined')ln.push(T('총점')+': '+(e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):e.total));
+    (e.targets||[]).forEach((g,i)=>ln.push(`${T('표적지')} ${i+1} (${fm(g.type,sum(g.shots))}${T('점')}): `+g.shots.map(h=>fm(g.type,h.s)+(typeof h.t==='number'?'['+h.t.toFixed(1)+T('초')+']':'')).join(' ')));
+    if(e.detail)ln.push('['+T('훈련 세부 내용')+']',e.detail);if(e.next)ln.push('['+T('다음 훈련 대비사항')+']',e.next);if(e.coach)ln.push('['+T('코치 코멘트')+']'+(e.coachName?' ('+e.coachName+')':''),e.coach);
     ln.push('','-'.repeat(40),'');
   });
   const b=new Blob(['\ufeff'+ln.join('\r\n')],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(b);a.download=`사격일지_${name}_${l[0].date}~${l[l.length-1].date}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  a.href=URL.createObjectURL(b);a.download=`${T('사격일지_')}${name}_${l[0].date}~${l[l.length-1].date}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
 $('pbd').onclick=()=>{const id=sel,nm=pbName();if(!id)return;modal({title:'선수 계정 삭제',desc:`"${nm}" 선수의 계정과 일지가 모두 지워지고 되돌릴 수 없어요. 삭제 전에 메모장(.txt)으로 백업해 두세요. 계속하려면 선수 이름을 똑같이 입력해주세요.`,fields:[{label:'선수 이름',type:'text'}],ok:'삭제',danger:true,run:async([t])=>{
   if(t.trim()!==nm)throw '선수 이름이 달라요.';
@@ -430,7 +738,7 @@ const ovOn=id=>!ovSel||ovSel.includes(id);
 function ovSave(){try{localStorage.setItem('ovsel',JSON.stringify(ovSel))}catch(e){}}
 function renderOvChips(){
   const c=$('ovchips');if(!c)return;
-  c.innerHTML=(athletes.length?`<button class="ovc" data-oa="all">전체 선택</button><button class="ovc" data-oa="none">전체 해제</button>`:'')+athletes.map(a=>`<button class="ovc${ovOn(a.id)?' on':''}" data-oid="${esc(a.id)}">${esc(a.name||'')}</button>`).join('');
+  c.innerHTML=(athletes.length?`<button class="ovc" data-oa="all">전체 선택</button><button class="ovc" data-oa="none">전체 해제</button>`:'')+athletes.map(a=>`<button class="ovc${ovOn(a.id)?' on':''}" data-oid="${esc(a.id)}">${esu(a.name||'')}</button>`).join('');
 }
 function renderOv(){
   renderOvChips();
@@ -444,7 +752,7 @@ function renderOv(){
       if(x){days++;mins+=x.m;cells+=`<div style="background:${ovColor(x.m===0&&x.k?null:x.m)}">${d}</div>`}
       else if(ds<today)cells+=`<div style="background:#222">${d}</div>`;
       else cells+=`<div class="f">${d}</div>`}
-    return `<div data-ov="${esc(r.a.id)}" style="cursor:pointer;margin-bottom:14px"><div style="display:flex;justify-content:space-between"><b>${esc(r.a.name||'')}</b><span class="mu">출석 ${days}일${mins?' · 훈련 '+fmtH(mins):''}</span></div><div class="ovg">${cells}</div></div>`}).join(''):'<div class="mu">선수가 없어요.</div>';
+    return `<div data-ov="${esc(r.a.id)}" style="cursor:pointer;margin-bottom:14px"><div style="display:flex;justify-content:space-between"><b>${esu(r.a.name||'')}</b><span class="mu">출석 ${days}일${mins?' · 훈련 '+fmtH(mins):''}</span></div><div class="ovg">${cells}</div></div>`}).join(''):'<div class="mu">선수가 없어요.</div>';
 }
 async function loadOv(){
   const btn=$('ovb');btn.disabled=true;btn.textContent='불러오는 중…';
@@ -453,7 +761,7 @@ async function loadOv(){
     ovCache=await Promise.all(athletes.filter(a=>ovOn(a.id)).map(async a=>{const sn=await db.collection('users/'+a.id+'/entries').where('date','>=',from).where('date','<=',to).get();return {a,entries:sn.docs.map(d=>d.data())}}));
     renderOv();
   }catch(e){$('ovbox').innerHTML='<div class="mu">불러오지 못했어요. 잠시 후 다시 시도해주세요.</div>'}
-  btn.disabled=false;btn.textContent='새로 고침';
+  btn.disabled=false;btn.textContent='새로 고침';btn.dataset.rf='1';
 }
 let liveMap={},liveUnsubs={};
 const isLive=id=>{const d=liveMap[id];return !!d&&Date.now()-d.ts<180000};
@@ -466,14 +774,14 @@ function renderLive(){
   const d=sel&&isLive(sel)?liveMap[sel]:null;
   if(!d){b.innerHTML='';return}
   const a=athletes.find(x=>x.id===sel),T=d.targets||[],tt=T.some(g=>g.type==='AR')?'AR':'AP',tot=Math.round(T.reduce((t,g)=>t+sum(g.shots||[]),0)*10)/10;
-  b.innerHTML=`<div class="card" style="border-color:var(--ac)"><div class="hd"><div><b>🔴 지금 입력 중 · ${esc(a?a.name:'')}</b><div class="mu">${[d.rec?'📊 기록 측정':'',d.event,d.title].filter(Boolean).map(esc).join(' · ')}</div></div><div class="tot">${fm(tt,tot)}</div></div>
+  b.innerHTML=`<div class="card" style="border-color:var(--ac)"><div class="hd"><div><b>🔴 지금 입력 중 · ${esu(a?a.name:'')}</b><div class="mu">${[d.rec?'📊 기록 측정':'',d.event,d.title].filter(Boolean).map(esc).join(' · ')}</div></div><div class="tot">${fm(tt,tot)}</div></div>
   <div class="tgs">`+T.map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots||[],'L'+i,g.pm?g.pred:null,typeof g.zm==='number'?g.zm:0)}<div class="mu">표적지 ${i+1}${g.pm?' · 🔵 예언':''}${typeof g.zm==='number'?' · '+ZL[g.zm].slice(2):''} · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>${chips(g.shots||[],g.type)}${predStat(g.shots||[],g.type)}</div>`).join('')+'</div></div>';
 }
 setInterval(()=>{if(me&&me.role!=='athlete'){renderAth();renderLive()}},30000);
 function setAth(L){L.sort((x,y)=>(x.teamName||'').localeCompare(y.teamName||'')||String(x.name).localeCompare(String(y.name)));athletes=L;if(me&&me.role==='coach')L.forEach(a=>watchLive(a.id))}
 function enter(a){
   me=a;$('auth').classList.add('hide');$('bar').classList.remove('hide');
-  $('who').textContent=a.name+' · '+(a.teamName?a.teamName+' · ':'')+({coach:'코치',admin:'관리자'}[a.role]||'선수');
+  $('who').textContent=mk(a.name)+' · '+(a.teamName?mk(a.teamName)+' · ':'')+T({coach:'코치',admin:'관리자'}[a.role]||'선수');
   ['an','ap','ac','at','atc'].forEach(i=>$(i).value='');
   go(a.role==='athlete'?'home':'');$('coach').classList.toggle('hide',a.role==='athlete');$('delb').classList.toggle('hide',a.role!=='athlete');
   if(a.role==='athlete'){
@@ -484,12 +792,12 @@ function enter(a){
     const bad=()=>{$('ath').innerHTML='<span class="mu">선수 목록을 불러오지 못했어요.</span>'};
     if(a.role==='admin')unsubs.push(db.collection('users').onSnapshot(s=>{const L=s.docs.map(U);setAth(L.filter(x=>x.role==='athlete'));renderCoaches(L.filter(x=>x.role==='coach'));renderAth()},bad));
     else unsubs.push(db.collection('users').where('team','==',a.team).where('role','==','athlete').onSnapshot(s=>{setAth(s.docs.map(U));renderAth()},bad));
-    if(a.role==='coach'&&a.team)db.doc('teamKeys/'+a.team).get().then(t=>{if(t.exists){const d=t.data();$('tinfo').innerHTML='<div class="card"><h2>'+esc(a.teamName)+' 팀 코드</h2><div class="mu">선수 가입 코드 (선수에게 알려주세요)</div><div class="tot" style="font-size:28px;letter-spacing:3px">'+esc(d.code)+'</div><div class="mu" style="margin-top:8px">코치 초대코드 (같은 팀 지도자에게만 알려주세요)</div><div class="tot" style="font-size:22px;letter-spacing:3px">'+esc(d.ccode)+'</div></div>'}}).catch(()=>{});
+    if(a.role==='coach'&&a.team)db.doc('teamKeys/'+a.team).get().then(t=>{if(t.exists){const d=t.data();$('tinfo').innerHTML='<div class="card"><h2>'+esu(a.teamName)+' 팀 코드</h2><div class="mu">선수 가입 코드 (선수에게 알려주세요)</div><div class="tot" style="font-size:28px;letter-spacing:3px">'+esc(d.code)+'</div><div class="mu" style="margin-top:8px">코치 초대코드 (같은 팀 지도자에게만 알려주세요)</div><div class="tot" style="font-size:22px;letter-spacing:3px">'+esc(d.ccode)+'</div></div>'}}).catch(()=>{});
   }
 }
 function leave(){
   rtStop(true);
-  ovCache=null;$('ovbox').innerHTML='';$('ovb').textContent='출석 달력 불러오기';$('mdl').classList.add('hide');
+  ovCache=null;$('ovbox').innerHTML='';$('ovb').textContent='출석 달력 불러오기';$('ovb').dataset.rf='';$('mdl').classList.add('hide');
   liveStop();Object.values(liveUnsubs).forEach(u=>u());liveUnsubs={};liveMap={};$('livebox').innerHTML='';
   unsubs.forEach(u=>u());unsubs=[];if(unsubSel){unsubSel();unsubSel=null}
   me=null;myEntries=[];athletes=[];sel=null;selEntries=[];
@@ -684,7 +992,8 @@ $('fbtn').onclick=fireBtn;
 $('mfire').onclick=()=>{fireOn=!fireOn;$('fire').classList.toggle('hide',!fireOn);$('mfire').classList.toggle('on',fireOn);if(!fireOn){fireStop();fireP=null;fireUi();$('fres').textContent='0.00';$('fst').textContent=''}};
 function beep(f){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=f||880;o.start();o.stop(a.currentTime+.15)}catch(e){}}
 let VP=[];
-function loadVoices(){try{const all=speechSynthesis.getVoices(),kv=all.filter(v=>/^ko/i.test(v.lang)),ev=all.filter(v=>/^en/i.test(v.lang)),cur=$('vs').value,yu=kv.find(v=>/yuna|유나/i.test(v.name))||kv[0]||null;VP=[{v:yu,l:'ko-KR',n:yu?yu.name:'한국어 기본',w:{}},{v:yu,l:'ko-KR',n:(yu?yu.name:'한국어')+' · Attention / Stop',w:{'거총':'Attention','바로':'Stop'}}];$('vs').innerHTML=VP.map((x,i)=>`<option value="${i}">목소리 ${i+1} · ${esc(x.n)}</option>`).join('');if(cur)$('vs').value=cur}catch(e){}}
+function LV(all){if(LANG==='ko')return[];const pre=LANG,w={en:{'거총':'Attention','바로':'Stop'},ja:{'거총':'構え','바로':'止め'},zh:{'거총':'举枪','바로':'放下'}}[LANG],v=all.filter(x=>x.lang.toLowerCase().startsWith(pre))[0]||null;return[{v,l:{en:'en-US',ja:'ja-JP',zh:'zh-CN'}[LANG],n:v?v.name:({en:'English',ja:'日本語',zh:'中文'})[LANG],w}]}
+function loadVoices(){try{const all=speechSynthesis.getVoices(),kv=all.filter(v=>/^ko/i.test(v.lang)),ev=all.filter(v=>/^en/i.test(v.lang)),cur=$('vs').value,yu=kv.find(v=>/yuna|유나/i.test(v.name))||kv[0]||null;VP=[...LV(all),{v:yu,l:'ko-KR',n:yu?yu.name:'한국어 기본',w:{}},{v:yu,l:'ko-KR',n:(yu?yu.name:'한국어')+' · Attention / Stop',w:{'거총':'Attention','바로':'Stop'}}];$('vs').innerHTML=VP.map((x,i)=>`<option value="${i}">목소리 ${i+1} · ${esc(x.n)}</option>`).join('');if(cur)$('vs').value=cur}catch(e){}}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 $('vt').onclick=()=>say('거총, 바로',true);
 function say(t,f){if(!f&&!$('vo').checked)return;if(!('speechSynthesis' in window)){beep();return}try{const x=VP[+$('vs').value]||{},u=new SpeechSynthesisUtterance(t.replace(/거총|바로/g,m=>(x.w||{})[m]||m));u.lang=x.l||'ko-KR';u.rate=x.r||0.75;u.volume=1;if(x.v)u.voice=x.v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){beep()}}
@@ -734,7 +1043,7 @@ $('add').onclick=async()=>{
   }catch(e){alert('저장하지 못했어요. 잠시 후 다시 시도해주세요.')}
 };
 $('mine').onclick=async e=>{const id=e.target.dataset&&e.target.dataset.del;if(id&&confirm('이 기록을 삭제할까요?')){try{await db.doc('users/'+me.id+'/entries/'+id).delete()}catch(x){alert('삭제하지 못했어요.')}}};
-$('ovb').onclick=loadOv;const ovGo=k=>{ovMon=new Date(ovMon.getFullYear(),ovMon.getMonth()+k,1);ovCache=null;renderOv();if($('ovb').textContent==='새로 고침')loadOv()};$('ovchips').onclick=e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
+$('ovb').onclick=loadOv;const ovGo=k=>{ovMon=new Date(ovMon.getFullYear(),ovMon.getMonth()+k,1);ovCache=null;renderOv();if($('ovb').dataset.rf==='1')loadOv()};$('ovchips').onclick=e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.dataset.oa)ovSel=t.dataset.oa==='all'?null:[];
   else if(t.dataset.oid){const id=t.dataset.oid,cur=ovSel||athletes.map(a=>a.id);ovSel=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id]}
   else return;
