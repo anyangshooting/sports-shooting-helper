@@ -170,7 +170,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="row" style="margin-top:6px"><div><label>시작일</label><input id="pbf" type="date"></div><div><label>끝일</label><input id="pbt" type="date"></div></div>
 <div class="row"><button id="pbp" style="margin:6px 0 0">🖨 인쇄 · PDF로 저장 (A4 4칸)</button><button id="pbx" class="sub" style="margin:6px 0 0">📄 메모장(.txt) 받기</button></div>
 <button id="pbd" class="sub" style="margin:10px 0 0;color:#d64545">🗑 이 선수 계정 삭제</button>
-<div class="mu" id="pbh" style="margin-top:6px">A4 한 장에 4일치가 들어가요(2×2). 인쇄 창에서 "PDF로 저장"을 고르면 PDF 파일이 돼요. 표적지 그림은 빼고 선수가 쓴 글과 코치 코멘트만 나와요. 칸보다 긴 글은 줄여 보이니, 전체 글은 메모장 파일에서 확인하세요.</div></div>
+<div class="mu" id="pbh" style="margin-top:6px">A4 한 장에 2일치가 들어가요. 인쇄 창에서 "PDF로 저장"을 고르면 PDF 파일이 돼요. 표적지(탄착)와 선수가 쓴 글, 코치 코멘트가 함께 나와요. 칸보다 긴 글은 줄여 보이니, 전체 글은 메모장 파일에서 확인하세요.</div></div>
 <div id="detail"></div>
 </section>
 </main>
@@ -288,7 +288,7 @@ const R=[
 ['이 선수 계정 삭제','Delete this athlete\'s account','この選手のアカウントを削除','删除该运动员账号'],
 ['A4 한 장에 4일치가 들어가요(2×2). 인쇄 창에서','Four days fit on one A4 sheet (2×2). In the print dialog, choose ','A4用紙1枚に4日分が入ります(2×2)。印刷画面で','一张A4纸可放4天内容(2×2)。在打印窗口中选择'],
 ['PDF로 저장','Save as PDF','PDFとして保存','另存为PDF'],
-['을 고르면 PDF 파일이 돼요. 표적지 그림은 빼고 선수가 쓴 글과 코치 코멘트만 나와요. 칸보다 긴 글은 줄여 보이니, 전체 글은 메모장 파일에서 확인하세요.',' to get a PDF file. Target images are left out; only the athlete\'s text and coach comments appear. Long text is shortened to fit, so check the text file for the full entries.',' を選ぶとPDFファイルになります。標的の画像は含まれず、選手の文章とコーチコメントだけが出ます。枠より長い文章は短縮されるので、全文はメモ帳ファイルで確認してください。',' 即可生成PDF文件。不含靶纸图片,仅显示运动员所写内容和教练评语。过长的内容会被缩短,完整内容请查看记事本文件。'],
+['을 고르면 PDF 파일이 돼요. 표적지(탄착)와 선수가 쓴 글, 코치 코멘트가 함께 나와요. 칸보다 긴 글은 줄여 보이니, 전체 글은 메모장 파일에서 확인하세요.',' to get a PDF file. Targets (shot groups), the athlete\'s text and coach comments all appear. Long text is shortened to fit, so check the text file for the full entries.',' を選ぶとPDFファイルになります。標的(着弾)・選手の文章・コーチコメントがまとめて出ます。枠より長い文章は短縮されるので、全文はメモ帳ファイルで確認してください。',' 即可生成PDF文件。会同时显示靶纸(弹着)、运动员所写内容和教练评语。过长的内容会被缩短,完整内容请查看记事本文件。'],
 ['전체 선택','Select all','全員選択','全选'],['전체 해제','Deselect all','全員解除','取消全选'],
 ['🔎 전체 보기','🔎 Full view','🔎 全体表示','🔎 全景'],['전체 보기','Full view','全体表示','全景'],
 ['더 확대 (8점~)','More zoom (8+)','さらに拡大(8点~)','更大(8分~)'],['확대 (5점~)','Zoom (5+)','拡大(5点~)','放大(5分~)'],
@@ -317,6 +317,7 @@ const R=[
 ['실시간 공유를 켜지 못했어요. 잠시 후 다시 시도해주세요.','Couldn\'t start live sharing. Please try again shortly.','リアルタイム共有をオンにできませんでした。しばらくしてからもう一度お試しください。','无法开启实时分享,请稍后再试。'],
 ['코치 코멘트 (작성: ','Coach comment (by: ','コーチコメント(作成:','教练评语(作者:'],
 ['코치 코멘트','Coach comment','コーチコメント','教练评语'],
+['코멘트 삭제','Delete comment','コメントを削除','删除评语'],['이 코멘트를 삭제할까요?','Delete this comment?','このコメントを削除しますか?','要删除此评语吗?'],['코멘트를 삭제하지 못했어요.','Couldn\'t delete the comment.','コメントを削除できませんでした。','无法删除评语。'],
 ['코멘트 저장','Save comment','コメントを保存','保存评语'],
 ['코멘트를 저장하지 못했어요.','Couldn\'t save the comment.','コメントを保存できませんでした。','无法保存评语。'],
 ['삭제','Delete','削除','删除','x'],
@@ -747,7 +748,7 @@ function entryHtml(e,mode){
   const tg=(e.targets||[]).map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots)}<div class="mu">표적지 ${i+1} · ${fm(g.type,sum(g.shots))}점 (${g.shots.length}발)</div>${chips(g.shots,g.type)}${predStat(g.shots,g.type)}</div>`).join('');
   let extra='';
   if(mode==='me')extra=`<div style="margin-top:8px"><button class="sub" data-del="${esc(e.id)}">삭제</button></div>`;
-  if(mode==='coach')extra=`<label>코치 코멘트 (작성: ${esu(me.name)})</label><textarea data-cm="${esc(e.id)}">${esc(e.coach||'')}</textarea><button data-save="${esc(e.id)}">코멘트 저장</button>`;
+  if(mode==='coach')extra=`<label>코치 코멘트 (작성: ${esu(me.name)})</label><textarea data-cm="${esc(e.id)}">${esc(e.coach||'')}</textarea><button data-save="${esc(e.id)}">코멘트 저장</button>${e.coach?`<button class="sub" data-cdel="${esc(e.id)}" style="margin-top:6px">코멘트 삭제</button>`:''}`;
   return `<div class="card"><div class="hd"><div><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''}</b><div class="mu">${head}</div></div><div class="tot">${e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):esc(e.total)}</div></div>
   ${e.title?`<div style="margin-top:6px"><b>${esu(e.title)}</b></div>`:''}${e.cond?`<div class="mu">컨디션: ${esu(e.cond)}</div>`:''}
   ${tg?`<div class="tgs">${tg}</div>`:''}
@@ -1223,6 +1224,7 @@ $('ovbox').onclick=e=>{const r=e.target.closest&&e.target.closest('[data-ov]');i
 $('ath').onclick=e=>{const id=e.target.dataset&&e.target.dataset.ath;if(id)pickAthlete(id)};
 $('detail').onclick=async e=>{
   const d=e.target.dataset||{};
+  if(d.cdel){if(!confirm('이 코멘트를 삭제할까요?'))return;try{await db.doc('users/'+sel+'/entries/'+d.cdel).update({coach:'',coachName:'',coachId:'',cts:Date.now()})}catch(x){alert('코멘트를 삭제하지 못했어요.')}return}
   if(!d.save)return;
   const t=$('detail').querySelector('textarea[data-cm="'+d.save+'"]');
   try{await db.doc('users/'+sel+'/entries/'+d.save).update({coach:t.value.trim(),coachName:me.name,coachId:me.id,cts:Date.now()});t.blur()}catch(x){alert('코멘트를 저장하지 못했어요.')}
