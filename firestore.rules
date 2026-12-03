@@ -143,7 +143,9 @@ service cloud.firestore {
       allow read: if signed() && (request.auth.uid == uid || isAdmin() || sameTeamCoach());
       allow create: if signed() && request.auth.uid == uid && hasProfile() && me().role == 'athlete'
         && request.resource.data.keys().hasOnly(['date', 'wd', 'weather', 'event', 'place', 'time',
-          'cond', 'title', 'targets', 'total', 'detail', 'next', 'ts'])
+          'cond', 'title', 'targets', 'total', 'detail', 'next', 'ts', 'mood', 'focus'])
+        && (!('mood' in request.resource.data) || (request.resource.data.mood is int && request.resource.data.mood >= 1 && request.resource.data.mood <= 5))
+        && (!('focus' in request.resource.data) || (request.resource.data.focus is int && request.resource.data.focus >= 1 && request.resource.data.focus <= 5))
         && request.resource.data.detail.size() <= 5000
         && request.resource.data.next.size() <= 5000;
       // 코치와 관리자는 코멘트 칸만 고칠 수 있음
