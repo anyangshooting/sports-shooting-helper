@@ -53,6 +53,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 .chip.x{color:var(--ac);font-weight:700}
 .tgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tc{width:calc(50% - 5px)}.tc svg{border:1px solid var(--bd);border-radius:6px}
 .sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
+.rp{width:210mm;height:296mm;box-sizing:border-box;padding:12mm 13mm;page-break-after:auto;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111;font-size:10pt;line-height:1.45}.rp h1{font-size:20pt;margin:0 0 1mm}.rp h3{font-size:11pt;margin:5mm 0 2mm;border-bottom:.4mm solid #111;padding-bottom:1mm}.rp .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}.rp .kp div{border:.3mm solid #999;border-radius:2mm;padding:2.5mm;text-align:center}.rp .kp b{display:block;font-size:15pt}.rp .kp span{font-size:8pt;color:#555}.rp .tw{display:flex;gap:6mm;align-items:flex-start}.rp .tw svg{width:55mm;height:55mm;border:.3mm solid #999;border-radius:2mm}.rp .rcm{font-size:9pt;margin:1mm 0}
 .mkr .mkb{padding:10px 0}.mkr .mkb.on{background:var(--ink);color:#fff}
 .ovc{margin:0;padding:6px 10px;font-size:13px;border-radius:16px;background:var(--bd);color:var(--tx);border:0}.ovc.on{background:var(--ink);color:var(--bg)}#printroot{display:none}
 @media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important;margin:0!important}body>*:not(#printroot){display:none!important}#printroot{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -111,7 +112,8 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <section id="rk" class="hide"><button class="sub back" data-go="back" style="margin-bottom:8px">← 메뉴</button>
 <div class="card"><h2>🏅 랭킹</h2><div class="mu">공식 대결방(코치가 연 방)에서 순위에 따라 포인트가 쌓여요. 인원이 많을수록, 순위가 높을수록 점수가 커요.</div>
 <div class="row" style="margin-top:8px"><button class="sub" data-rs="m">이번 달</button><button class="sub" data-rs="a">누적</button></div>
-<div class="row" style="margin-top:6px"><button class="sub" data-rt="all">전체</button><button class="sub" data-rt="team">우리 팀</button></div></div>
+<div class="row" style="margin-top:6px"><button class="sub" data-rt="all">전체</button><button class="sub" data-rt="team">우리 팀</button><button class="sub" data-rt="tm">팀 대항</button></div></div>
+<div class="card" id="rkc"></div>
 <div class="card"><div id="rkl"></div></div></section>
 <section id="tm" class="hide"><button class="sub back" data-go="gt" style="margin-bottom:8px">← 메뉴</button>
 <div class="card"><h2>⏱ 정지훈련 타이머</h2>
@@ -160,6 +162,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="card"><h2>총점 추이</h2><div id="chart" class="mu"></div></div>
 <div class="card"><h2>🔵 예언 적중 추이 <span class="mu">(평균 오차 mm · 낮을수록 정확)</span></h2><div id="pchart" class="mu"></div></div>
 <div class="card"><h2>💾 내 일지 백업 · 복원</h2><div class="mu">내 일지를 파일로 저장해 두었다가, 문제가 생기면 다시 불러올 수 있어요.</div><div class="row" style="margin-top:6px"><button id="mbk" class="sub" style="margin:0">백업 파일 내려받기</button><button id="mrs" class="sub" style="margin:0">백업 파일에서 복원</button></div><input type="file" id="mrf" accept=".json,application/json" class="hide"><div class="mu" id="mrm" style="margin-top:6px"></div></div>
+<div class="card"><h2>📄 시즌 리포트 (PDF)</h2><div class="mu">기간 동안의 평균·최고 점수, 월별 흐름, 탄착 분포를 A4 한 장으로 정리해요. 인쇄 창에서 "PDF로 저장"을 고르세요.</div><div class="row" style="margin-top:6px"><div><label>시작일</label><input id="rpf" type="date"></div><div><label>끝일</label><input id="rpt" type="date"></div></div><button id="rpb" style="margin:8px 0 0">리포트 만들기</button></div>
 <div id="mine"></div>
 </section>
 
@@ -176,6 +179,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="row" style="margin-top:6px"><div><label>시작일</label><input id="pbf" type="date"></div><div><label>끝일</label><input id="pbt" type="date"></div></div>
 <div class="row"><button id="pbp" style="margin:6px 0 0">🖨 인쇄 · PDF로 저장 (A4 한 장에 2일)</button><button id="pbx" class="sub" style="margin:6px 0 0">📄 메모장(.txt) 받기</button></div>
 <div class="row"><button id="bkj" class="sub" style="margin:6px 0 0">💾 이 선수 백업(파일)</button><button id="bka" class="sub" style="margin:6px 0 0">💾 팀 전체 백업(파일)</button></div>
+<button id="rpc" class="sub" style="margin:6px 0 0">📄 이 선수 시즌 리포트 (위 기간)</button>
 <button id="pbd" class="sub" style="margin:10px 0 0;color:#d64545">🗑 이 선수 계정 삭제</button>
 <div class="mu" id="pbh" style="margin-top:6px">A4 한 장에 2일치가 들어가요. 인쇄 창에서 "PDF로 저장"을 고르면 PDF 파일이 돼요. 표적지(탄착)와 선수가 쓴 글, 코치 코멘트가 함께 나와요. 칸보다 긴 글은 줄여 보이니, 전체 글은 메모장 파일에서 확인하세요.</div></div>
 <div id="detail"></div>
@@ -1255,18 +1259,62 @@ $('tgo').onclick=async()=>{
 // ---- 메뉴 이동 / 25미터 훈련 ----
 let rkS='m',rkT='all';
 const rkFetch=async m=>(await db.collection(m==='m'?'rankm/'+ym()+'/u':'ranks').orderBy('pt','desc').limit(100).get()).docs.map(d=>({id:d.id,...d.data()}));
+
+// ===== 시즌 리포트 · 팀 대항전 · 월간 챔피언 =====
+function rpHtml(name,list,f,t){
+  const per=(type)=>{const T_=[];list.forEach(e=>(e.targets||[]).forEach(g=>{if(g.type===type&&(g.shots||[]).length>=5)T_.push({d:e.date,sh:g.shots,v:sum(g.shots)/g.shots.length*10,n:g.shots.length})}));return T_};
+  const days=new Set(list.map(e=>e.date)),md=list.filter(e=>e.mood),fc=list.filter(e=>e.focus);
+  const avg=(L,k)=>L.length?(L.reduce((x,e)=>x+e[k],0)/L.length).toFixed(1):'-';
+  let blocks='';
+  ['AP','AR'].forEach(ty=>{
+    const L=per(ty);if(!L.length)return;
+    const shots=L.reduce((x,g)=>x+g.n,0),av=L.reduce((x,g)=>x+g.v*g.n,0)/shots,best=Math.max(...L.map(g=>g.v));
+    const all=[].concat(...L.map(g=>g.sh)),mo={};L.forEach(g=>{const m=g.d.slice(0,7);(mo[m]=mo[m]||[]).push(g)});
+    const ms=Object.keys(mo).sort().slice(-12),vals=ms.map(m=>mo[m].reduce((x,g)=>x+g.v*g.n,0)/mo[m].reduce((x,g)=>x+g.n,0));
+    const lo=Math.min(...vals,av)-1,hi=Math.max(...vals,best)+.5,W=300,H=90,bw=Math.min(24,W/ms.length-6);
+    const bars=ms.map((m,i)=>{const x=10+i*(W-10)/ms.length+3,h=Math.max(2,(vals[i]-lo)/(hi-lo)*(H-26));return `<rect x="${x}" y="${H-14-h}" width="${bw}" height="${h}" fill="#4a6cf7"/><text x="${x+bw/2}" y="${H-3}" font-size="7" text-anchor="middle">${m.slice(5)}월</text><text x="${x+bw/2}" y="${H-16-h}" font-size="7" text-anchor="middle">${fm(ty,vals[i].toFixed(ty==='AR'?1:1))}</text>`}).join('');
+    blocks+=`<h3>${ty==='AR'?'소총 (10.9 만점)':'권총'} · 10발 환산 기준</h3>
+    <div class="kp"><div><b>${fm(ty,av.toFixed(1))}</b><span>평균</span></div><div><b>${fm(ty,best.toFixed(1))}</b><span>최고</span></div><div><b>${L.length}</b><span>표적지 수</span></div><div><b>${shots}</b><span>총 발수</span></div></div>
+    <div class="tw" style="margin-top:3mm"><div>${tsvg(ty,all)}<div class="rcm" style="text-align:center">전체 탄착 (${all.length}발)</div></div><div style="flex:1"><div class="rcm"><b>탄착 분석</b> ${ana(all,ty)||'-'}</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;border:0">${bars}</svg><div class="rcm" style="text-align:center">월별 평균 (10발 환산)</div></div></div>`;
+  });
+  const cms=list.filter(e=>e.coach).slice(-3).reverse();
+  return `<div class="rp"><h1>🎯 시즌 리포트</h1><div class="rcm" style="font-size:11pt"><b>${esu(name)}</b> · ${f||list[0]&&list[0].date||''} ~ ${t||list.length&&list[list.length-1].date||''}</div>
+  <h3>훈련 요약</h3><div class="kp"><div><b>${list.length}</b><span>일지</span></div><div><b>${days.size}</b><span>훈련한 날</span></div><div><b>${avg(md,'mood')}</b><span>평균 컨디션 (5점)</span></div><div><b>${avg(fc,'focus')}</b><span>평균 집중 (5점)</span></div></div>
+  ${blocks||'<div class="rcm">이 기간에 5발 이상 쏜 표적지가 없어요.</div>'}
+  ${cms.length?`<h3>코치 코멘트</h3>${cms.map(e=>`<div class="rcm"><b>${e.date}</b> ${esu(String(e.coach).slice(0,140))}</div>`).join('')}`:''}
+  <div class="rcm" style="margin-top:4mm;color:#777;text-align:right">백발백중 · ${dstr(new Date())}</div></div>`;
+}
+function rpPrint(name,list,f,t){
+  if(!list.length){alert('이 기간에 일지가 없어요.');return}
+  $('printroot').innerHTML=rpHtml(name,list,f,t);i18nApply($('printroot'));
+  const done=()=>{$('printroot').innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  setTimeout(()=>window.print(),150);
+}
+(()=>{const n=new Date();$('rpf').value=n.getFullYear()+'-01-01';$('rpt').value=dstr(n)})();
+$('rpb').onclick=()=>{const f=$('rpf').value||'0000-00-00',t=$('rpt').value||'9999-99-99';rpPrint(me.name,myEntries.filter(e=>e.date>=f&&e.date<=t).sort((a,b)=>a.date<b.date?-1:1),$('rpf').value,$('rpt').value)};
+$('rpc').onclick=()=>{if(!sel)return;rpPrint(pbName(),pbSel(),$('pbf').value,$('pbt').value)};
+const prevYm=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')};
+async function champ(){try{const sn=await db.collection('rankm/'+prevYm()+'/u').orderBy('pt','desc').limit(1).get();return sn.docs.length?sn.docs[0].data():null}catch(e){return null}}
+function teamBoard(a){
+  const T_={};a.forEach(x=>{const k=x.team||'';if(!k)return;const o=T_[k]=T_[k]||{team:k,pt:0,n:0};o.pt+=x.pt;o.n++});
+  return Object.values(T_).map(o=>({...o,avg:o.pt/o.n})).sort((x,y)=>y.avg-x.avg);
+}
+
 async function rkLoad(){
   const el=$('rkl');if(!el||!me)return;el.innerHTML='<div class="mu">불러오는 중…</div>';
   document.querySelectorAll('[data-rs]').forEach(b=>b.style.outline=b.dataset.rs===rkS?'2px solid var(--ac)':'');
   document.querySelectorAll('[data-rt]').forEach(b=>b.style.outline=b.dataset.rt===rkT?'2px solid var(--ac)':'');
-  try{let a=await rkFetch(rkS);if(rkT==='team')a=a.filter(x=>x.team===(me.teamName||''));
+  champ().then(c=>{const k=$('rkc');if(k)k.innerHTML=c?`<div class="hd"><span>👑 지난달 챔피언</span><b>${esu(c.nick)} <span class="mu">${esu(c.team||'')} · ${c.pt}pt</span></b></div>`:'';if(k)k.style.display=c?'':'none'});
+  try{let a=await rkFetch(rkS);
+    if(rkT==='tm'){const tb=teamBoard(a);el.innerHTML=(tb.length?tb.map((o,i)=>`<div class="hd" style="padding:8px 0;border-bottom:1px dashed var(--bd)${o.team===(me.teamName||'')?';font-weight:700':''}"><span>${i+1}. ${esu(o.team)} <span class="mu">${o.n}명</span></span><span><b>평균 ${o.avg.toFixed(1)}pt</b> <span class="mu">합계 ${o.pt}</span></span></div>`).join(''):'아직 포인트가 없어요.')+'<div class="mu" style="margin-top:8px">팀 순위는 인원 차이가 나지 않도록 선수 1명당 평균 포인트로 매겨요.</div>';return}
+    if(rkT==='team')a=a.filter(x=>x.team===(me.teamName||''));
     el.innerHTML=a.length?a.map((x,i)=>`<div class="hd" style="padding:6px 0;border-bottom:1px dashed var(--bd)${x.id===me.id?';font-weight:700':''}"><span>${i+1}. ${esu(x.nick)} <span class="mu">${esu(x.team||'')}</span></span><span><b>${x.pt}pt</b> <span class="mu">${x.g}판</span>${me.role==='admin'?` <button class="sub" data-rx="${esc(x.id)}">초기화</button>`:''}</span></div>`).join(''):'<div class="mu">아직 기록이 없어요. 공식 대결방에 참가해 보세요.</div>'}
   catch(e){el.innerHTML='<div class="mu">불러오지 못했어요.</div>'}
 }
 async function rkHome(){
   const el=$('rkhl');if(!el||!me||me.role!=='athlete')return;
-  try{const a=await rkFetch('m'),mi=a.findIndex(x=>x.id===me.id);
-    el.innerHTML=(a.length?a.slice(0,5).map((x,i)=>`<div class="hd" style="padding:4px 0${x.id===me.id?';font-weight:700':''}"><span>${i+1}. ${esu(x.nick)}</span><b>${x.pt}pt</b></div>`).join(''):'공식 대결방에서 포인트를 모아 보세요.')+(mi>=5?`<div class="mu" style="margin-top:6px">내 순위 ${mi+1}위 · ${a[mi].pt}pt</div>`:'')}
+  try{const a=await rkFetch('m'),mi=a.findIndex(x=>x.id===me.id),ch=await champ();
+    el.innerHTML=(a.length?a.slice(0,5).map((x,i)=>`<div class="hd" style="padding:4px 0${x.id===me.id?';font-weight:700':''}"><span>${i+1}. ${esu(x.nick)}</span><b>${x.pt}pt</b></div>`).join(''):'공식 대결방에서 포인트를 모아 보세요.')+(mi>=5?`<div class="mu" style="margin-top:6px">내 순위 ${mi+1}위 · ${a[mi].pt}pt</div>`:'')+(ch?`<div class="mu" style="margin-top:6px">👑 지난달 챔피언 · ${esu(ch.nick)} (${ch.pt}pt)</div>`:'')}
   catch(e){el.textContent='불러오지 못했어요.'}
 }
 document.addEventListener('click',async e=>{const d=e.target.dataset||{};
