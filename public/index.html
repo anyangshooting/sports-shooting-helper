@@ -388,7 +388,7 @@ const R=[
 ['초록','Green','緑','绿灯','x'],['초','s','秒','秒','x'],
 ['준비… ','Ready… ','準備… ','准备… '],
 ['일','Sun','日','日','x'],['월','Mon','月','一','x'],['화','Tue','火','二','x'],['수','Wed','水','三','x'],['목','Thu','木','四','x'],['금','Fri','金','五','x'],['토','Sat','土','六','x'],
-['익명 게시판','Anonymous Board','匿名掲示板','匿名留言板'],['익명게시판','Anonymous Board','匿名掲示板','匿名留言板'],['일반 훈련','General Training','一般訓練','常规训练'],
+['익명게시판에 올리기','Post to Anonymous Board','匿名掲示板に投稿','发布到匿名留言板'],['대결방 입장','Join Match Room','対決ルームに入る','进入对战房'],['익명 게시판','Anonymous Board','匿名掲示板','匿名留言板'],['익명게시판','Anonymous Board','匿名掲示板','匿名留言板'],['일반 훈련','General Training','一般訓練','常规训练'],
 ['결선 대결방','Final Match Room','決勝対決ルーム','决赛对战房'],
 ['게시판을 불러오지 못했어요.','Couldn\'t load the board.','掲示板を読み込めませんでした。','无法加载留言板。'],
 ['💬 닫기','💬 Close','💬 閉じる','💬 收起'],
@@ -1165,7 +1165,7 @@ function bdRender(){
   const can=id=>adm||!!bdMine[id];
   const ta=document.getElementById('bdci'),keep=ta&&document.activeElement===ta;
   el.innerHTML=bdPosts.length?bdPosts.map(p=>`<div class="card"><div style="white-space:pre-wrap;word-break:break-word">${esu(p.text)}</div>
-  <div class="mu" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${bdWhen(p.ts)}${who(p.id)}</span><span style="display:flex;gap:6px"><button class="sub" data-bc="${esc(p.id)}">💬 ${bdOpen===p.id?'닫기':'댓글'}</button>${can(p.id)?`<button class="sub" data-bx="${esc(p.id)}">삭제</button>`:''}</span></div>
+  <div class="mu" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${bdWhen(p.ts)}${who(p.id)}</span><span style="display:flex;gap:6px">${(m=>m?`<button data-bj="${m[1]}">🏆 대결방 입장</button>`:'')(/방 코드 ([A-Z2-9]{6})/.exec(p.text))}<button class="sub" data-bc="${esc(p.id)}">💬 ${bdOpen===p.id?'닫기':'댓글'}</button>${can(p.id)?`<button class="sub" data-bx="${esc(p.id)}">삭제</button>`:''}</span></div>
   ${bdOpen===p.id?`<div style="margin-top:8px;border-top:1.5px dashed var(--bd);padding-top:8px">${bdCm.length?bdCm.map(c=>`<div style="margin-bottom:8px"><div style="white-space:pre-wrap;word-break:break-word">${esu(c.text)}</div><div class="mu" style="display:flex;justify-content:space-between;align-items:center"><span>${bdWhen(c.ts)}${who(c.id)}</span>${can(c.id)?`<button class="sub" data-cx="${esc(c.id)}">삭제</button>`:''}</div></div>`).join(''):'<div class="mu">아직 댓글이 없어요.</div>'}
   <textarea id="bdci" maxlength="300" placeholder="익명으로 댓글 달기" style="min-height:48px">${esc(bdCDraft)}</textarea><button data-cp="${esc(p.id)}" style="margin-top:6px">댓글 올리기</button><div class="mu" id="bdce" style="margin-top:4px"></div></div>`:''}</div>`).join(''):'<div class="card mu">아직 글이 없어요. 첫 글을 올려보세요.</div>';
   if(keep){const n=document.getElementById('bdci');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
@@ -1184,6 +1184,7 @@ $('bdl').addEventListener('input',e=>{if(e.target.id==='bdci')bdCDraft=e.target.
 $('bdl').addEventListener('click',async e=>{
   const d=e.target.dataset||{};
   if(d.bc){if(bdOpen===d.bc){bdOpen=null;bdCm=[];if(bdCmUn){bdCmUn();bdCmUn=null}bdRender()}else{bdOpen=d.bc;bdCm=[];bdCDraft='';if(bdCmUn)bdCmUn();bdCmUn=db.collection('posts/'+d.bc+'/cm').orderBy('ts','asc').limit(100).onSnapshot(s=>{bdCm=s.docs.map(x=>({id:x.id,...x.data()}));bdRender()},()=>{});bdRender()}}
+  else if(d.bj){go('rm');try{const sn=await db.doc('rooms/'+d.bj).get();if(sn.exists){rmPrime();rmEnter(d.bj)}else alert('방이 닫혔거나 없는 방이에요.')}catch(x){alert('방에 들어가지 못했어요.')}}
   else if(d.cp){const t=bdCDraft.trim();if(await bdSend('c',d.cp,t,document.getElementById('bdce'))){bdCDraft='';bdRender()}}
   else if(d.bx){if(!confirm('이 글을 삭제할까요?'))return;
     try{const b=db.batch();b.delete(db.doc('posts/'+d.bx));b.delete(db.doc('authors/'+d.bx));
@@ -1260,6 +1261,7 @@ function rmRender(){
   if(R.st==='lobby'){
     h+=`<div class="card"><h2>참가자 (${rmSlots.length}/8)</h2>${rmSlots.map(p=>`<div style="padding:4px 0">• ${esu(p.nick)}${p.uid===R.host?' 👑':''}</div>`).join('')||'<div class="mu">아직 아무도 없어요.</div>'}
     <div class="mu" style="margin-top:6px">방 코드를 알려주면 다른 팀 선수도 들어올 수 있어요. 시작하면 새로 들어올 수 없어요.</div>
+    <button class="sub" data-rm="post" style="margin-top:8px">📢 익명게시판에 올리기</button>
     <div class="row" style="margin-top:8px">${mine?'<button class="sub" data-rm="leave">참가 취소</button>':(rmSlots.length<8?'<button data-rm="join">참가하기</button>':'<div class="mu">자리가 가득 찼어요 (관전만 가능)</div>')}</div>
     ${host?`<button data-rm="start" style="margin-top:8px" ${rmSlots.length<2?'disabled':''}>결선 시작 (${rmSlots.length}명)</button>`:'<div class="mu" style="margin-top:8px">방장이 시작할 때까지 기다려요.</div>'}</div>`;
   }else{
@@ -1292,6 +1294,7 @@ $('rmv').addEventListener('click',async e=>{
   const a=e.target.dataset&&e.target.dataset.rm;if(!a||!rmRoom)return;const mine=rmMe();
   try{
   if(a==='join')await rmJoin();
+  else if(a==='post'){const ok=await bdSend('p',null,`🏆 오늘 대결하자! 방 코드 ${rmId} 들어와! (${rmRoom.type==='AR'?'공기소총 10m':'공기권총 10m'})`,{set textContent(v){if(v)alert(v)}});if(ok){alert('익명게시판에 올렸어요.');go('bd')}}
   else if(a==='leave'){if(mine)await db.doc('rooms/'+rmId+'/s/'+mine.slot).delete()}
   else if(a==='start'){if(rmSlots.length>=2){rmPrime();await db.doc('rooms/'+rmId).update({st:'live',stg:1,ss:Date.now()+8000,np:rmSlots.length})}}
   else if(a==='zm'){rmZm=(rmZm+1)%3;rmRender()}
