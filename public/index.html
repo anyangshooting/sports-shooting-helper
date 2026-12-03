@@ -1027,7 +1027,7 @@ function enter(a){
   ['an','ap','ac','at','atc'].forEach(i=>$(i).value='');
   go(a.role==='athlete'?'home':'');$('coach').classList.toggle('hide',a.role==='athlete');$('delb').classList.toggle('hide',a.role!=='athlete');
   if(a.role==='athlete'){
-    $('fd').value=new Date().toISOString().slice(0,10);
+    $('fd').value=dstr(new Date());
     draft=[{type:EV[$('fe').value],shots:[]}];renderDraft();
     unsubs.push(db.collection('users/'+a.id+'/entries').orderBy('date','desc').onSnapshot(s=>{myEntries=s.docs.map(d=>({id:d.id,...d.data()}));renderMe()},()=>{}));
   }else{
@@ -1577,7 +1577,7 @@ $('rmv').addEventListener('click',async e=>{
   else if(a==='close'){if(!confirm('방을 닫을까요? 모든 참가자의 기록이 사라져요.'))return;
     const b=db.batch();rmSlots.forEach(p=>b.delete(db.doc('rooms/'+rmId+'/s/'+p.slot)));b.delete(db.doc('rooms/'+rmId));await b.commit();rmSetLast('')}
   else if(a==='save'){
-    const sh=(mine.shots||[]).slice().sort((x,y)=>x.n-y.n).map(h=>({x:h.x,y:h.y,s:h.s})),d=new Date().toISOString().slice(0,10),C=rmCalc(rmTotalShots()),rk=C.rank&&C.rank[me.id];
+    const sh=(mine.shots||[]).slice().sort((x,y)=>x.n-y.n).map(h=>({x:h.x,y:h.y,s:h.s})),d=dstr(new Date()),C=rmCalc(rmTotalShots()),rk=C.rank&&C.rank[me.id];
     await db.collection('users/'+me.id+'/entries').add({date:d,wd:['일','월','화','수','목','금','토'][new Date().getDay()],weather:'',event:rmRoom.type==='AR'?'공기소총 10m':'공기권총 10m',place:'',time:'',cond:'',title:(rmMode()==='bingo'?'빙고 대결':rmMode()==='main'?'본선 대결':'결선 대결')+(rk?' · '+rk+'위':''),targets:[{type:rmRoom.type,shots:sh,rec:false}],total:r1(sh.reduce((t,h)=>t+h.s,0)),detail:'',next:'',ts:Date.now()});
     alert('내 일지에 저장했어요.')}
   }catch(x){alert('처리하지 못했어요. 잠시 후 다시 시도해주세요.')}
