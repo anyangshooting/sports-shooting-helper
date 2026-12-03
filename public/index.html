@@ -162,7 +162,6 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="card"><h2>총점 추이</h2><div id="chart" class="mu"></div></div>
 <div class="card"><h2>🔵 예언 적중 추이 <span class="mu">(평균 오차 mm · 낮을수록 정확)</span></h2><div id="pchart" class="mu"></div></div>
 <div class="card"><h2>💾 내 일지 백업 · 복원</h2><div class="mu">내 일지를 파일로 저장해 두었다가, 문제가 생기면 다시 불러올 수 있어요.</div><div class="row" style="margin-top:6px"><button id="mbk" class="sub" style="margin:0">백업 파일 내려받기</button><button id="mrs" class="sub" style="margin:0">백업 파일에서 복원</button></div><input type="file" id="mrf" accept=".json,application/json" class="hide"><div class="mu" id="mrm" style="margin-top:6px"></div></div>
-<div class="card"><h2>📄 시즌 리포트 (PDF)</h2><div class="mu">기간 동안의 평균·최고 점수, 월별 흐름, 탄착 분포를 A4 한 장으로 정리해요. 인쇄 창에서 "PDF로 저장"을 고르세요.</div><div class="row" style="margin-top:6px"><div><label>시작일</label><input id="rpf" type="date"></div><div><label>끝일</label><input id="rpt" type="date"></div></div><button id="rpb" style="margin:8px 0 0">리포트 만들기</button></div>
 <div id="mine"></div>
 </section>
 
@@ -179,7 +178,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <div class="row" style="margin-top:6px"><div><label>시작일</label><input id="pbf" type="date"></div><div><label>끝일</label><input id="pbt" type="date"></div></div>
 <div class="row"><button id="pbp" style="margin:6px 0 0">🖨 인쇄 · PDF로 저장 (A4 한 장에 2일)</button><button id="pbx" class="sub" style="margin:6px 0 0">📄 메모장(.txt) 받기</button></div>
 <div class="row"><button id="bkj" class="sub" style="margin:6px 0 0">💾 이 선수 백업(파일)</button><button id="bka" class="sub" style="margin:6px 0 0">💾 팀 전체 백업(파일)</button></div>
-<button id="rpc" class="sub" style="margin:6px 0 0">📄 이 선수 시즌 리포트 (위 기간)</button>
+<button id="rpc" class="sub" style="margin:6px 0 0">📄 이 선수 시즌 리포트 (코치 전용 · 위 기간)</button>
 <button id="pbd" class="sub" style="margin:10px 0 0;color:#d64545">🗑 이 선수 계정 삭제</button>
 <div class="mu" id="pbh" style="margin-top:6px">A4 한 장에 2일치가 들어가요. 인쇄 창에서 "PDF로 저장"을 고르면 PDF 파일이 돼요. 표적지(탄착)와 선수가 쓴 글, 코치 코멘트가 함께 나와요. 칸보다 긴 글은 줄여 보이니, 전체 글은 메모장 파일에서 확인하세요.</div></div>
 <div id="detail"></div>
@@ -801,18 +800,17 @@ function bgRender(){
   if(best.AR>=105)bd.push('🏅 소총 10발 105점 돌파');else if(best.AR>=100)bd.push('🏅 소총 10발 100점 돌파');
   [100,30,10].some(n=>L.length>=n&&(bd.push(`📝 일지 ${n}개 달성`),true));
   if(L.length>1){const lb=best10([L[0]]),ob=best10(L.slice(1));if((lb.AP>0&&lb.AP>ob.AP)||(lb.AR>0&&lb.AR>ob.AR))bd.unshift('📈 개인 최고 갱신!')}
-  const ev=(L[0]&&(L[0].targets||[])[0]&&L[0].targets[0].type)||'AP',mo=dstr(new Date()).slice(0,7);
-  let goal=0;try{const g=JSON.parse(localStorage.getItem('goal')||'{}');if(g.mo===mo&&g.ev===ev)goal=g.v}catch(e){}
-  const bm=best10(L.filter(e=>(e.date||'').startsWith(mo)))[ev];
+  const mo=dstr(new Date()).slice(0,7);let G={};try{G=JSON.parse(localStorage.getItem('goals')||'{}')}catch(e){}
+  const bmo=best10(L.filter(e=>(e.date||'').startsWith(mo)));
+  const goalRow=(ev,nm,ph)=>{const g=G[ev]&&G[ev].mo===mo?G[ev].v:0,bm=bmo[ev];
+    return `<div class="mu" style="margin-top:8px">이번 달 목표 · ${nm} 10발 점수</div><div class="row" style="align-items:center;margin-top:4px"><input data-gv="${ev}" type="number" inputmode="decimal" value="${g||''}" placeholder="${ph}"><button data-gs="${ev}" class="sub" style="margin:0">저장</button></div>${g?`<div style="height:10px;border-radius:5px;background:var(--bd);margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round(bm/g*100))}%;background:var(--ac)"></div></div><div class="mu">이번 달 최고 ${ev==='AR'?bm.toFixed(1):bm} / 목표 ${g}</div>`:''}`};
   const bl=[best.AP?`권총 ${best.AP}점`:'',best.AR?`소총 ${best.AR.toFixed(1)}점`:''].filter(Boolean).join(' · ');
   el.innerHTML=`<div class="hd"><h2 style="margin:0">🔥 내 기록</h2><span class="mu">연속 ${streak}일</span></div>
   ${bd.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${bd.map(t=>`<span class="ovc on">${t}</span>`).join('')}</div>`:'<div class="mu" style="margin-top:6px">일지를 쓰면 뱃지가 생겨요.</div>'}
   ${bl?`<div class="mu" style="margin-top:6px">10발 최고 · ${bl}</div>`:''}
-  <div class="mu" style="margin-top:8px">이번 달 목표 (10발 점수 · ${ev==='AR'?'소총':'권총'})</div>
-  <div class="row" style="align-items:center;margin-top:4px"><input id="goalv" type="number" inputmode="decimal" value="${goal||''}" placeholder="${ev==='AR'?'100':'90'}"><button id="goals" class="sub" style="margin:0">저장</button></div>
-  ${goal?`<div style="height:10px;border-radius:5px;background:var(--bd);margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round(bm/goal*100))}%;background:var(--ac)"></div></div><div class="mu">최고 ${ev==='AR'?bm.toFixed(1):bm} / 목표 ${goal}</div>`:''}`;
+  ${goalRow('AP','권총','90')}${goalRow('AR','소총','100')}`;
 }
-document.addEventListener('click',e=>{if(e.target.id!=='goals')return;const v=+$('goalv').value;if(!(v>0))return;const ev=(myEntries[0]&&(myEntries[0].targets||[])[0]&&myEntries[0].targets[0].type)||'AP';try{localStorage.setItem('goal',JSON.stringify({mo:dstr(new Date()).slice(0,7),ev,v}))}catch(x){}bgRender()});
+document.addEventListener('click',e=>{const ev=e.target.dataset&&e.target.dataset.gs;if(!ev)return;const v=+document.querySelector('[data-gv="'+ev+'"]').value;if(!(v>0))return;let G={};try{G=JSON.parse(localStorage.getItem('goals')||'{}')}catch(x){}G[ev]={mo:dstr(new Date()).slice(0,7),v};try{localStorage.setItem('goals',JSON.stringify(G))}catch(x){}bgRender()});
 // 코치: 이번 주 제출 현황
 $('stb').onclick=async()=>{
   const b=$('stb');b.disabled=true;b.textContent='불러오는 중…';const d=new Date();d.setDate(d.getDate()-6);const from=dstr(d);
@@ -1290,8 +1288,6 @@ function rpPrint(name,list,f,t){
   const done=()=>{$('printroot').innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
   setTimeout(()=>window.print(),150);
 }
-(()=>{const n=new Date();$('rpf').value=n.getFullYear()+'-01-01';$('rpt').value=dstr(n)})();
-$('rpb').onclick=()=>{const f=$('rpf').value||'0000-00-00',t=$('rpt').value||'9999-99-99';rpPrint(me.name,myEntries.filter(e=>e.date>=f&&e.date<=t).sort((a,b)=>a.date<b.date?-1:1),$('rpf').value,$('rpt').value)};
 $('rpc').onclick=()=>{if(!sel)return;rpPrint(pbName(),pbSel(),$('pbf').value,$('pbt').value)};
 const prevYm=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')};
 async function champ(){try{const sn=await db.collection('rankm/'+prevYm()+'/u').orderBy('pt','desc').limit(1).get();return sn.docs.length?sn.docs[0].data():null}catch(e){return null}}
