@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ONE SHOT</title>
+<title>백발백중</title>
 <meta name="theme-color" content="#2a1f1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ONE SHOT">
+<meta name="apple-mobile-web-app-title" content="백발백중">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -42,7 +42,7 @@ button.alt{background:var(--card);color:var(--tx);border:2px dashed var(--mu);bo
 #ovm{white-space:nowrap}
 .brand{display:flex;align-items:center;gap:12px;background:#2a1f1c;color:#f3e8d0;border-radius:16px;padding:12px 16px;margin:0 0 14px;border:2px solid #2a1f1c;box-shadow:3px 3px 0 rgba(42,31,28,.35);position:relative;overflow:hidden}
 .brand::after{content:"";position:absolute;right:-52px;top:-34px;width:112px;height:112px;border-radius:50%;border:10px solid #e8445a;opacity:.9}
-.lng{margin-left:auto;position:relative;z-index:2;font:700 11px -apple-system,"Apple SD Gothic Neo",sans-serif;padding:3px 2px;max-width:66px;border-radius:8px;border:2px solid var(--ink);background:#f3e8d0;color:#2a1f1c;width:auto;margin-top:0;margin-bottom:0}#bar .lng{margin-left:0}.brand .bi{width:46px;height:46px;flex:none}.brand .bn{white-space:nowrap;font-family:var(--fd);font-size:30px;line-height:1;letter-spacing:1.5px}.brand .bt{font:700 12px/1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.22em;color:#e8445a;margin-top:6px}
+.lng{margin-left:auto;position:relative;z-index:2;font:700 11px -apple-system,"Apple SD Gothic Neo",sans-serif;padding:3px 2px;max-width:80px;border-radius:8px;border:2px solid var(--ink);background:#f3e8d0;color:#2a1f1c;width:auto;margin-top:0;margin-bottom:0}#bar .lng{margin-left:0}.brand .bi{width:46px;height:46px;flex:none}.brand .bn{white-space:nowrap;font-family:var(--fd);font-size:30px;line-height:1;letter-spacing:1.5px}.brand .bt{font:700 12px/1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.22em;color:#e8445a;margin-top:6px}
 .hide{display:none}
 #mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:999;padding:12px}#mdl.hide{display:none}
 svg{width:100%;height:auto;display:block}
@@ -69,7 +69,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 <body>
 <main>
 <header class="brand"><svg class="bi" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#f3e8d0"/><circle cx="32" cy="32" r="21" fill="#2a1f1c"/><circle cx="32" cy="32" r="14" fill="#f3e8d0"/><circle cx="32" cy="32" r="7" fill="#e8445a"/><path d="M32 2v14M32 48v14M2 32h14M48 32h14" stroke="#2a1f1c" stroke-width="3" stroke-linecap="round"/></svg>
-<div><div class="bn">ONE SHOT</div><div class="bt">SHOOTING LOG</div></div><select class="lng" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select></header>
+<div><div class="bn">백발백중</div><div class="bt">SHOOTING LOG</div></div><select class="lng" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select></header>
 <div id="msg" class="card mu">불러오는 중…</div>
 <div id="bar" class="hd card hide" style="flex-wrap:wrap"><b id="who" style="flex:1 1 100%"></b><span style="display:flex;gap:6px;flex-wrap:wrap"><select class="lng" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select><button class="sub" id="pwb">비번변경</button> <button class="sub hide" id="delb" style="color:#d64545">계정삭제</button> <button class="sub" id="out">로그아웃</button></span></div>
 
@@ -86,7 +86,19 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 </section>
 
 <section id="home" class="hide"><div class="card"><h2>무엇을 할까요?</h2>
-<button data-go="tm">⏱ 정지훈련 타이머</button><button data-go="me">📝 일지 작성</button><button data-go="t25">🚦 25미터 훈련</button></div></section>
+<button data-go="tm">⏱ 정지훈련 타이머</button><button data-go="me">📝 일지 작성</button><button data-go="t25">🚦 25미터 훈련</button><button data-go="rm">🏆 결선 대결방</button><button data-go="bd">💬 익명 게시판</button></div></section>
+<section id="bd" class="hide"><button class="sub back" data-go="back" style="margin-bottom:8px">← 메뉴</button>
+<div class="card"><h2>💬 익명 게시판</h2><div class="mu">글쓴이는 다른 사람에게 보이지 않아요. 욕설·험담·개인정보·링크는 올릴 수 없고, 부적절한 글은 관리자가 바로 지워요.</div>
+<textarea id="bdt" maxlength="500" placeholder="하고 싶은 말을 편하게 남겨보세요"></textarea>
+<button id="bdp">익명으로 올리기</button><div id="bde" class="mu" style="margin-top:6px"></div></div>
+<div id="bdl"></div></section>
+<section id="rm" class="hide"><button class="sub back" data-go="back" style="margin-bottom:8px">← 메뉴</button>
+<div id="rmh"><div class="card"><h2>🏆 결선 대결방</h2><div class="mu">최대 8명이 같은 방에서 ISSF 결선(24발)처럼 겨뤄요. 다른 팀 선수도 방 코드로 들어올 수 있고, 서로에게는 별칭과 점수만 보여요.</div>
+<label>종목</label><select id="rmt"><option value="AP">공기권총 10m</option><option value="AR">공기소총 10m</option></select>
+<label>진행 속도</label><select id="rms"><option value="std">정식 (5발 250초 · 1발 50초)</option><option value="fast">빠르게 (5발 150초 · 1발 30초)</option></select>
+<button id="rmc">방 만들기</button></div>
+<div class="card"><h2>방 코드로 입장</h2><input id="rmj" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="K7M2QX"><button id="rmjb" style="margin-top:8px">입장</button><div id="rme" class="mu" style="margin-top:6px"></div><button class="sub hide" id="rmlast" style="margin-top:6px"></button></div></div>
+<div id="rmv" class="hide"></div></section>
 <section id="tm" class="hide"><button class="sub back" data-go="home" style="margin-bottom:8px">← 메뉴</button>
 <div class="card"><h2>⏱ 정지훈련 타이머</h2>
 <div class="row"><div><label>들기(초)</label><input id="hs" type="number" inputmode="numeric" value="20" min="1"></div><div><label>쉬기(초)</label><input id="rs" type="number" inputmode="numeric" value="10" min="1"></div><div><label>세트</label><input id="ns" type="number" inputmode="numeric" value="5" min="1"></div></div>
@@ -135,6 +147,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 </section>
 
 <section id="coach" class="hide"><div id="tinfo"></div><div id="clist"></div>
+<div class="card"><div class="row"><button data-go="rm">🏆 결선 대결방</button><button data-go="bd">💬 익명 게시판</button></div></div>
 <div class="card"><h2>📅 선수별 출석 달력</h2>
 <div class="row" style="align-items:center"><button id="ovp" class="sub" style="margin:0">◀</button><div id="ovm" style="text-align:center;font-weight:700"></div><button id="ovn" class="sub" style="margin:0">▶</button></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px"><span><i class="ovk" style="background:#2e9e5b"></i>2시간</span><span><i class="ovk" style="background:#d64545"></i>2시간 미만</span><span><i class="ovk" style="background:#2f6fdb"></i>2시간 초과</span><span><i class="ovk" style="background:#222"></i>미출석</span><span><i class="ovk" style="background:#9aa0a6"></i>시간 미입력</span></div>
@@ -373,7 +386,74 @@ const R=[
 ['초록','Green','緑','绿灯','x'],['초','s','秒','秒','x'],
 ['준비… ','Ready… ','準備… ','准备… '],
 ['일','Sun','日','日','x'],['월','Mon','月','一','x'],['화','Tue','火','二','x'],['수','Wed','水','三','x'],['목','Thu','木','四','x'],['금','Fri','金','五','x'],['토','Sat','土','六','x'],
-['ONE SHOT 일지 백업 —','ONE SHOT journal backup —','ONE SHOT 日誌バックアップ —','ONE SHOT 日志备份 —'],
+['익명 게시판','Anonymous Board','匿名掲示板','匿名留言板'],
+['결선 대결방','Final Match Room','決勝対決ルーム','决赛对战房'],
+['게시판을 불러오지 못했어요.','Couldn\'t load the board.','掲示板を読み込めませんでした。','无法加载留言板。'],
+['💬 닫기','💬 Close','💬 閉じる','💬 收起'],
+['아직 댓글이 없어요.','No comments yet.','まだコメントがありません。','还没有评论。'],
+['익명으로 댓글 달기','Comment anonymously','匿名でコメントする','匿名评论'],
+['댓글 올리기','Post comment','コメントを投稿','发表评论'],
+['댓글','Comments','コメント','评论'],
+['아직 글이 없어요. 첫 글을 올려보세요.','No posts yet. Be the first to post.','まだ投稿がありません。最初の投稿をしてみましょう。','还没有帖子,来发第一条吧。'],
+['내용을 입력해주세요.','Please enter some text.','内容を入力してください。','请输入内容。'],
+['500자까지 쓸 수 있어요.','Up to 500 characters.','500文字まで書けます。','最多可写500字。'],
+['링크는 올릴 수 없어요.','Links can\'t be posted.','リンクは投稿できません。','不能发布链接。'],
+['전화번호 같은 개인정보는 올릴 수 없어요.','Personal info such as phone numbers can\'t be posted.','電話番号などの個人情報は投稿できません。','不能发布电话号码等个人信息。'],
+['잠시 후에 다시 올려주세요.','Please wait a moment before posting again.','しばらくしてからもう一度投稿してください。','请稍后再发布。'],
+['올리지 못했어요. 잠시 후 다시 시도해주세요.','Couldn\'t post. Please try again shortly.','投稿できませんでした。しばらくしてからもう一度お試しください。','发布失败,请稍后再试。'],
+['이 글을 삭제할까요?','Delete this post?','この投稿を削除しますか?','要删除这条帖子吗?'],
+['이 댓글을 삭제할까요?','Delete this comment?','このコメントを削除しますか?','要删除这条评论吗?'],
+['글쓴이는 다른 사람에게 보이지 않아요. 욕설·험담·개인정보·링크는 올릴 수 없고, 부적절한 글은 관리자가 바로 지워요.','Your name is not shown to others. Insults, gossip, personal info and links are not allowed, and the admin removes inappropriate posts right away.','投稿者は他の人には見えません。暴言・悪口・個人情報・リンクは投稿できず、不適切な投稿は管理者がすぐに削除します。','发帖人不会被其他人看到。禁止辱骂、八卦、个人信息和链接,不当内容会被管理员立即删除。'],
+['하고 싶은 말을 편하게 남겨보세요','Share what you want to say','言いたいことを気軽に書いてみましょう','随意写下想说的话'],
+['익명으로 올리기','Post anonymously','匿名で投稿','匿名发布'],
+['방금','just now','たった今','刚刚'],
+['분 전',' min ago','分前','分钟前'],
+['시간 전',' h ago','時間前','小时前'],
+['이어서 입장 · ','Rejoin · ','続けて入室 · ','继续进入 · '],
+['방이 닫혔어요.','The room was closed.','ルームが閉じられました。','房间已关闭。'],
+['방에 들어가지 못했어요.','Couldn\'t enter the room.','ルームに入れませんでした。','无法进入房间。'],
+['빠르게 (5발 150초 · 1발 30초)','Fast (5 shots 150s · single shot 30s)','速め(5発150秒・1発30秒)','快速(5发150秒 · 单发30秒)'],
+['정식 (5발 250초 · 1발 50초)','Standard (5 shots 250s · single shot 50s)','正式(5発250秒・1発50秒)','标准(5发250秒 · 单发50秒)'],
+['방장','Host','ホスト','房主'],
+['방 코드로 입장','Join with room code','ルームコードで入室','用房间码进入'],
+['방 코드','Room code','ルームコード','房间码'],
+['음성 안내 (영어)','Voice cues (English)','音声ガイド(英語)','语音提示(英语)'],
+['참가자','Players','参加者','参赛者'],
+['아직 아무도 없어요.','Nobody yet.','まだ誰もいません。','还没有人。'],
+['방 코드를 알려주면 다른 팀 선수도 들어올 수 있어요. 시작하면 새로 들어올 수 없어요.','Share the room code and athletes from other teams can join too. No one can join after it starts.','ルームコードを伝えれば他のチームの選手も入れます。開始後は新しく入れません。','告知房间码,其他队伍的运动员也能加入。开始后不能再加入。'],
+['참가 취소','Leave','参加取消','取消参加'],
+['참가하기','Join','参加する','参加'],
+['자리가 가득 찼어요 (관전만 가능)','Room is full (spectate only)','満員です(観戦のみ)','已满员(仅可观战)'],
+['결선 시작','Start final','決勝開始','开始决赛'],
+['방장이 시작할 때까지 기다려요.','Waiting for the host to start.','ホストが開始するまでお待ちください。','请等待房主开始。'],
+['🏁 결선 종료','🏁 Final over','🏁 決勝終了','🏁 决赛结束'],
+['탈락했어요. 관전 중','Eliminated. Spectating','脱落しました。観戦中','已被淘汰,观战中'],
+['지금 쏘세요','Shoot now','今撃ってください','现在射击'],
+['준비 — 곧 시작','Get ready — starting soon','準備 — まもなく開始','准备 — 即将开始'],
+['시간 종료 · 다음 발 대기','Time up · waiting for next shot','時間終了・次の発を待機','时间到 · 等待下一发'],
+['내 표적','My target','私の標的','我的靶纸'],
+['표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요.','Press and drag on the target to position, release to enter.','標的を押したまま動かして位置を合わせ、指を離すと入力されます。','按住靶纸拖动定位,松手即输入。'],
+['쏠 차례가 아니에요.','It\'s not your turn to shoot.','撃つ順番ではありません。','还没轮到你射击。'],
+['순위','Standings','順位','排名','x'],
+['마지막 2명이 23·24번째 발로 금·은을 가려요','The last 2 decide gold and silver with shots 23 and 24','最後の2人が23・24発目で金・銀を決めます','最后2人用第23、24发决出金银'],
+['동점이면 마지막 발 점수가 높은 선수가 앞서요(약식)','Ties go to the athlete with the higher last shot (simplified)','同点の場合は最後の1発の点が高い選手が上位(簡易)','同分时最后一发分数高者在前(简化)'],
+['내 일지에 저장했어요.','Saved to my journal.','日誌に保存しました。','已保存到我的日志。'],
+['내 일지에 저장','Save to my journal','日誌に保存','保存到我的日志'],
+['다음 단계로 넘기기','Skip to next step','次のステップへ進める','跳到下一步'],
+['나가기','Leave room','退室','退出'],
+['방 닫기','Close room','ルームを閉じる','关闭房间'],
+['참가하지 못했어요. 이미 시작했거나 자리가 가득 찼어요.','Couldn\'t join. It already started or is full.','参加できませんでした。すでに開始したか満員です。','无法参加,已开始或已满员。'],
+['방을 닫을까요? 모든 참가자의 기록이 사라져요.','Close the room? All players\' records will be lost.','ルームを閉じますか?全参加者の記録が消えます。','要关闭房间吗?所有参赛者的记录都会消失。'],
+['입력하지 못했어요. 잠시 후 다시 시도해주세요.','Couldn\'t enter. Please try again shortly.','入力できませんでした。しばらくしてからもう一度お試しください。','输入失败,请稍后再试。'],
+['방을 만들지 못했어요. 잠시 후 다시 시도해주세요.','Couldn\'t create the room. Please try again shortly.','ルームを作れませんでした。しばらくしてからもう一度お試しください。','无法创建房间,请稍后再试。'],
+['방 코드 6자리를 입력해주세요.','Enter the 6-character room code.','ルームコード6桁を入力してください。','请输入6位房间码。'],
+['방을 찾을 수 없어요.','Can\'t find that room.','ルームが見つかりません。','找不到该房间。'],
+['처리하지 못했어요. 잠시 후 다시 시도해주세요.','Something went wrong. Please try again shortly.','処理できませんでした。しばらくしてからもう一度お試しください。','处理失败,请稍后再试。'],
+['최대 8명이 같은 방에서 ISSF 결선(24발)처럼 겨뤄요. 다른 팀 선수도 방 코드로 들어올 수 있고, 서로에게는 별칭과 점수만 보여요.','Up to 8 athletes compete in one room like an ISSF final (24 shots). Athletes from other teams can join with the room code, and everyone only sees nicknames and scores.','最大8人が同じルームでISSF決勝(24発)のように競います。他のチームの選手もルームコードで入れ、お互いにはニックネームと得点だけが見えます。','最多8人在同一房间里像ISSF决赛(24发)一样比赛。其他队伍的运动员也可凭房间码加入,彼此只能看到昵称和分数。'],
+['진행 속도','Pace','進行速度','进行速度'],
+['방 만들기','Create room','ルームを作る','创建房间'],
+['입장','Enter','入室','进入','x'],
+['백발백중 일지 백업 —','SURE SHOT journal backup —','百発百中 日誌バックアップ —','百发百中 日志备份 —'],['백발백중','SURE SHOT','百発百中','百发百中'],
 ['사격일지_','ShootingLog_','射撃日誌_','射击日志_'],
 ['기간: ','Period: ','期間:','期间:'],['만든 날 ','Created ','作成日 ','生成日期 '],['타이틀','Title','タイトル','标题','x'],['총점','Total','総得点','总分','x'],
 ['점','pts','点','分','x'],
@@ -390,6 +470,11 @@ const U={en:{'시간':' h','분':' min','초':'s','발':' shots','회':' reps','
 ja:{'시간':'時間','분':'分','초':'秒','발':'発','회':'回','점':'点','세트':'セット','장':'枚','개':'件','명':'人'},
 zh:{'시간':'小时','분':'分钟','초':'秒','발':'发','회':'次','점':'分','세트':'组','장':'张','개':'个','명':'人'}}[L];
 const PT=[
+[/(\d+)번째 시리즈 · (\d+)~(\d+)번째 발/g,{en:'Series $1 · shots $2–$3',ja:'第$1シリーズ · $2〜$3発目',zh:'第$1组 · 第$2~$3发'}],
+[/(\d+)번째 발 \(단발\)/g,{en:'Shot $1 (single)',ja:'$1発目(単発)',zh:'第$1发(单发)'}],
+[/(\d+)명 남음 · 짝수 번째 발마다 최하위가 탈락해요/g,{en:'$1 left · the lowest is eliminated after every second shot',ja:'残り$1人 · 2発ごとに最下位が脱落します',zh:'剩$1人 · 每两发淘汰最后一名'}],
+[/(\d+)위 탈락/g,{en:'Out (#$1)',ja:'$1位 脱落',zh:'第$1名 淘汰'}],
+[/(?<![\d.])(\d+)위/g,{en:'#$1',ja:'$1位',zh:'第$1名'}],
 [/격발타임 (\d+)발 · 평균 ([\d.]+)초 · 최단 ([\d.]+) · 최장 ([\d.]+)/g,{en:'Trigger time $1 shots · avg $2s · fastest $3 · slowest $4',ja:'撃発タイム $1発 · 平均 $2秒 · 最短 $3 · 最長 $4',zh:'击发时间 $1发 · 平均 $2秒 · 最快 $3 · 最慢 $4'}],
 [/예언 (\d+)발 · 평균 오차 ([\d.]+)mm · 정수점 적중 (\d+)\/(\d+)/g,{en:'Prediction $1 shots · avg error $2mm · whole-point hits $3/$4',ja:'予言 $1発 · 平均誤差 $2mm · 整数点的中 $3/$4',zh:'预测 $1发 · 平均误差 $2mm · 整数环命中 $3/$4'}],
 [/평균 오차 ([\d.]+)mm · /g,{en:'Avg error $1mm · ',ja:'平均誤差 $1mm · ',zh:'平均误差 $1mm · '}],
@@ -446,7 +531,7 @@ new MutationObserver(ms=>{for(const m of ms){
   else if(m.type==='attributes')doAttr(m.target,m.attributeName);
   else m.addedNodes.forEach(doNode)}
 }).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
-document.addEventListener('DOMContentLoaded',()=>{doNode(document.body);document.title='ONE SHOT'});
+document.addEventListener('DOMContentLoaded',()=>{doNode(document.body);document.title=tr('백발백중')});
 const _al=window.alert.bind(window),_cf=window.confirm.bind(window);
 window.alert=m=>_al(tr(m));window.confirm=m=>_cf(tr(m));
 })();
@@ -655,7 +740,7 @@ function pbPrint(){
 }
 function pbTxt(){
   const l=pbSel();if(!l.length)return;const name=pbName();
-  const ln=[T('ONE SHOT 일지 백업 —')+` ${name}`,T('기간: ')+`${l[0].date} ~ ${l[l.length-1].date} (${l.length}) · `+T('만든 날 ')+dstr(new Date()),'='.repeat(40),''];
+  const ln=[T('백발백중 일지 백업 —')+` ${name}`,T('기간: ')+`${l[0].date} ~ ${l[l.length-1].date} (${l.length}) · `+T('만든 날 ')+dstr(new Date()),'='.repeat(40),''];
   l.forEach(e=>{
     ln.push(`■ ${e.date}${e.wd?'('+e.wd+')':''}${isRec(e)?'  ['+T('기록 측정')+']':''}`);
     const hd=[e.weather&&T('날씨')+' '+e.weather,T(e.event),e.place&&T('장소')+' '+e.place,e.time&&T('훈련시간')+' '+T(e.time),e.cond&&T('컨디션')+' '+e.cond].filter(Boolean);if(hd.length)ln.push(hd.join(' / '));
@@ -802,7 +887,7 @@ function leave(){
   liveStop();Object.values(liveUnsubs).forEach(u=>u());liveUnsubs={};liveMap={};$('livebox').innerHTML='';
   unsubs.forEach(u=>u());unsubs=[];if(unsubSel){unsubSel();unsubSel=null}
   me=null;myEntries=[];athletes=[];sel=null;selEntries=[];
-  if(hw)hwStop();if(kt)kStop();['home','tm','me','t25','coach','bar'].forEach(i=>$(i).classList.add('hide'));$('auth').classList.remove('hide');
+  if(hw)hwStop();if(kt)kStop();bdOff();rmOff();['home','tm','me','t25','bd','rm','coach','bar'].forEach(i=>$(i).classList.add('hide'));$('auth').classList.remove('hide');
   $('mine').innerHTML='';$('detail').innerHTML='';$('tinfo').innerHTML='';$('clist').innerHTML='';setMode('in');
   try{auth.signOut()}catch(e){}
 }
@@ -1014,7 +1099,7 @@ $('tgo').onclick=async()=>{
   },100)};
 };
 // ---- 메뉴 이동 / 25미터 훈련 ----
-function go(n){['home','tm','me','t25'].forEach(i=>$(i).classList.toggle('hide',i!==n));if(n!=='tm'&&hw)hwStop();if(n!=='t25'&&kt)kStop();window.scrollTo(0,0)}
+function go(n){if(n==='back')n=(me&&me.role!=='athlete')?'':'home';['home','tm','me','t25','bd','rm'].forEach(i=>$(i).classList.toggle('hide',i!==n));if(me&&me.role!=='athlete')$('coach').classList.toggle('hide',n!=='');if(n!=='tm'&&hw)hwStop();if(n!=='t25'&&kt)kStop();if(n==='bd')bdOn();else bdOff();if(n==='rm')rmOn();else rmOff();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-go]');if(t)go(t.dataset.go);const n=e.target.dataset&&e.target.dataset.kn;if(n)$('kn').value=n});
 let kt=null,kwl=null;
 function fillK(){const o={st:[150,20,10],rp:[8,6,4],rf:[3]}[$('ke').value];$('kg').innerHTML=o.map(x=>`<option value="${x}">초록 ${x}초</option>`).join('');$('kw').classList.toggle('hide',o.length<2)}
@@ -1059,6 +1144,196 @@ $('detail').onclick=async e=>{
   try{await db.doc('users/'+sel+'/entries/'+d.save).update({coach:t.value.trim(),coachName:me.name,coachId:me.id,cts:Date.now()});t.blur()}catch(x){alert('코멘트를 저장하지 못했어요.')}
 };
 init();
+// ===== 익명 게시판 =====
+let bdPosts=[],bdAuth={},bdMine={},bdOpen=null,bdCm=[],bdUn=[],bdCmUn=null,bdLast=0,bdCDraft='';
+const bdWhen=t=>{const d=t&&t.toDate?t.toDate():(typeof t==='number'?new Date(t):null);if(!d)return '방금';const s=(Date.now()-d)/1000;if(s<60)return '방금';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';return d.toLocaleDateString(LOC,{month:'numeric',day:'numeric'})};
+const bdCheck=t=>{if(t.length<1)return '내용을 입력해주세요.';if(t.length>500)return '500자까지 쓸 수 있어요.';
+  if(/(https?:|www\.|\.com\b|\.kr\b|\.net\b|t\.me|open\.kakao)/i.test(t))return '링크는 올릴 수 없어요.';
+  if(/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/.test(t))return '전화번호 같은 개인정보는 올릴 수 없어요.';return ''};
+function bdOn(){
+  bdOff();const adm=me&&me.role==='admin';
+  bdUn.push(db.collection('posts').orderBy('ts','desc').limit(50).onSnapshot(s=>{bdPosts=s.docs.map(d=>({id:d.id,...d.data()}));bdRender()},()=>{$('bdl').innerHTML='<div class="card mu">게시판을 불러오지 못했어요.</div>'}));
+  const q=adm?db.collection('authors').orderBy('ts','desc').limit(300):db.collection('authors').where('uid','==',me.id).limit(300);
+  bdUn.push(q.onSnapshot(s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());if(adm)bdAuth=m;else bdMine=m;bdRender()},()=>{}));
+}
+function bdOff(){bdUn.forEach(u=>u());bdUn=[];if(bdCmUn){bdCmUn();bdCmUn=null}bdOpen=null;bdCm=[]}
+function bdRender(){
+  const el=$('bdl');if(!el||!me)return;const adm=me.role==='admin';
+  const who=id=>{const a=bdAuth[id];return adm&&a?` · ✍ ${esu(a.nick)}${a.team?' ('+esu(a.team)+')':''}`:''};
+  const can=id=>adm||!!bdMine[id];
+  const ta=document.getElementById('bdci'),keep=ta&&document.activeElement===ta;
+  el.innerHTML=bdPosts.length?bdPosts.map(p=>`<div class="card"><div style="white-space:pre-wrap;word-break:break-word">${esu(p.text)}</div>
+  <div class="mu" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${bdWhen(p.ts)}${who(p.id)}</span><span style="display:flex;gap:6px"><button class="sub" data-bc="${esc(p.id)}">💬 ${bdOpen===p.id?'닫기':'댓글'}</button>${can(p.id)?`<button class="sub" data-bx="${esc(p.id)}">삭제</button>`:''}</span></div>
+  ${bdOpen===p.id?`<div style="margin-top:8px;border-top:1.5px dashed var(--bd);padding-top:8px">${bdCm.length?bdCm.map(c=>`<div style="margin-bottom:8px"><div style="white-space:pre-wrap;word-break:break-word">${esu(c.text)}</div><div class="mu" style="display:flex;justify-content:space-between;align-items:center"><span>${bdWhen(c.ts)}${who(c.id)}</span>${can(c.id)?`<button class="sub" data-cx="${esc(c.id)}">삭제</button>`:''}</div></div>`).join(''):'<div class="mu">아직 댓글이 없어요.</div>'}
+  <textarea id="bdci" maxlength="300" placeholder="익명으로 댓글 달기" style="min-height:48px">${esc(bdCDraft)}</textarea><button data-cp="${esc(p.id)}" style="margin-top:6px">댓글 올리기</button><div class="mu" id="bdce" style="margin-top:4px"></div></div>`:''}</div>`).join(''):'<div class="card mu">아직 글이 없어요. 첫 글을 올려보세요.</div>';
+  if(keep){const n=document.getElementById('bdci');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
+}
+async function bdSend(kind,pid,text,errEl){
+  const e=bdCheck(text);if(e){errEl.textContent=e;return false}
+  if(Date.now()-bdLast<10000){errEl.textContent='잠시 후에 다시 올려주세요.';return false}
+  const ST=firebase.firestore.FieldValue.serverTimestamp(),b=db.batch();
+  const ref=kind==='p'?db.collection('posts').doc():db.collection('posts/'+pid+'/cm').doc();
+  const au={uid:me.id,nick:me.name,team:me.teamName||'',ts:ST,k:kind};if(kind==='c')au.pid=pid;
+  b.set(db.doc('authors/'+ref.id),au);b.set(ref,{text,ts:ST});
+  try{await b.commit();bdLast=Date.now();errEl.textContent='';return true}catch(x){errEl.textContent='올리지 못했어요. 잠시 후 다시 시도해주세요.';return false}
+}
+$('bdp').onclick=async()=>{const t=$('bdt').value.trim();if(await bdSend('p',null,t,$('bde')))$('bdt').value=''};
+$('bdl').addEventListener('input',e=>{if(e.target.id==='bdci')bdCDraft=e.target.value});
+$('bdl').addEventListener('click',async e=>{
+  const d=e.target.dataset||{};
+  if(d.bc){if(bdOpen===d.bc){bdOpen=null;bdCm=[];if(bdCmUn){bdCmUn();bdCmUn=null}bdRender()}else{bdOpen=d.bc;bdCm=[];bdCDraft='';if(bdCmUn)bdCmUn();bdCmUn=db.collection('posts/'+d.bc+'/cm').orderBy('ts','asc').limit(100).onSnapshot(s=>{bdCm=s.docs.map(x=>({id:x.id,...x.data()}));bdRender()},()=>{});bdRender()}}
+  else if(d.cp){const t=bdCDraft.trim();if(await bdSend('c',d.cp,t,document.getElementById('bdce'))){bdCDraft='';bdRender()}}
+  else if(d.bx){if(!confirm('이 글을 삭제할까요?'))return;
+    try{const b=db.batch();b.delete(db.doc('posts/'+d.bx));b.delete(db.doc('authors/'+d.bx));
+      if(me.role==='admin'){const cs=await db.collection('posts/'+d.bx+'/cm').limit(200).get();cs.docs.forEach(c=>{b.delete(c.ref);b.delete(db.doc('authors/'+c.id))})}
+      await b.commit();if(bdOpen===d.bx){bdOpen=null;bdCm=[]}}catch(x){alert('삭제하지 못했어요.')}}
+  else if(d.cx){if(!confirm('이 댓글을 삭제할까요?'))return;
+    try{const b=db.batch();b.delete(db.doc('posts/'+bdOpen+'/cm/'+d.cx));b.delete(db.doc('authors/'+d.cx));await b.commit()}catch(x){alert('삭제하지 못했어요.')}}
+});
+
+// ===== 결선 대결방 (ISSF 10m 결선 24발 방식) =====
+let rmDirty=false,rmVo=true,rmId=null,rmRoom=null,rmSlots=[],rmUn=[],rmIv=null,rmAdv=false,rmCue='',rmZm=0,rmTgKey='',rmDrag=null,rmTick=0;
+const RM_LAST=16,RM_AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const dscore=(type,x,y)=>{const R=TY[type].R,g=Math.hypot(x,y)-PR,st=(R[0]-R[1])/10;for(let n=10;n>=1;n--){if(g<=R[n-1])return Math.round((n+Math.min(9,Math.floor((R[n-1]-g)/st+1e-9))/10)*10)/10}return 0};
+const rmSt=(g,tm)=>{const f=tm==='fast';if(g===1)return{from:1,to:5,lim:f?150:250};if(g===2)return{from:6,to:10,lim:f?150:250};const n=g+8;return{from:n,to:n,lim:f?30:50}};
+const r1=v=>Math.round(v*10)/10;
+const rmShot=(p,n)=>(p.shots||[]).find(h=>h.n===n);
+const rmTot=(p,upto)=>r1((p.shots||[]).filter(h=>h.n<=upto).reduce((t,h)=>t+h.s,0));
+function rmCalc(done){
+  const np=rmRoom.np||rmSlots.length,out={};let act=rmSlots.slice();
+  const cps=[];for(let c=22-2*(np-3);c<=22;c+=2)if(c>=2&&np>=3)cps.push(c);
+  const cmp=c=>(a,b)=>{const d=rmTot(a,c)-rmTot(b,c);if(d)return d;for(let n=c;n>=1;n--){const x=(rmShot(a,n)||{s:0}).s-(rmShot(b,n)||{s:0}).s;if(x)return x}return b.slot-a.slot};
+  for(const c of cps){if(c>done)break;if(act.length<=2)break;const low=act.slice().sort(cmp(c))[0];out[low.uid]={c,place:act.length};act=act.filter(p=>p!==low)}
+  let rank=null;if(done>=24||rmRoom.st==='done'){const s=act.slice().sort((a,b)=>-cmp(24)(a,b));rank={};s.forEach((p,i)=>rank[p.uid]=i+1)}
+  return{out,act,rank};
+}
+function rmDoneTo(){const g=rmRoom.stg;if(rmRoom.st==='done')return 24;if(rmRoom.st!=='live')return 0;return g<=1?0:rmSt(g,rmRoom.tm).from-1}
+function rmSay(t){if(!$('rmvo')||!$('rmvo').checked)return;try{const vs=speechSynthesis.getVoices(),u=new SpeechSynthesisUtterance(t),v=vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;u.lang='en-US';u.rate=.95;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const rmPrime=()=>{try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}};
+function rmOn(){rmOff();const l=rmLastId();$('rmlast').classList.toggle('hide',!l);$('rmlast').textContent=l?'이어서 입장 · '+l:'';$('rmh').classList.remove('hide');$('rmv').classList.add('hide')}
+function rmOff(){rmUn.forEach(u=>u());rmUn=[];if(rmIv){clearInterval(rmIv);rmIv=null}rmId=null;rmRoom=null;rmSlots=[];$('rmv').innerHTML='';rmTgKey=''}
+const rmLastId=()=>{try{return localStorage.getItem('rmLast')||''}catch(e){return ''}};
+const rmSetLast=v=>{try{if(v)localStorage.setItem('rmLast',v);else localStorage.removeItem('rmLast')}catch(e){}};
+async function rmEnter(id){
+  rmOff();rmId=id;rmSetLast(id);$('rmh').classList.add('hide');$('rmv').classList.remove('hide');$('rmv').innerHTML='<div class="card mu">불러오는 중…</div>';
+  rmUn.push(db.doc('rooms/'+id).onSnapshot(s=>{if(!s.exists){alert('방이 닫혔어요.');rmSetLast('');rmOn();return}const was=rmRoom&&rmRoom.stg;rmRoom=s.data();if(was!==rmRoom.stg)rmAdv=false;rmRender()},()=>{alert('방에 들어가지 못했어요.');rmSetLast('');rmOn()}));
+  rmUn.push(db.collection('rooms/'+id+'/s').onSnapshot(s=>{rmSlots=s.docs.map(d=>({slot:+d.id,...d.data()})).sort((a,b)=>a.slot-b.slot);rmRender()},()=>{}));
+  rmIv=setInterval(rmLoop,250);
+}
+const rmMe=()=>rmSlots.find(p=>p.uid===me.id);
+const rmMm=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function rmPhase(){
+  if(!rmRoom||rmRoom.st!=='live')return null;const now=Date.now(),S=rmSt(rmRoom.stg,rmRoom.tm),end=rmRoom.ss+S.lim*1000;
+  if(now<rmRoom.ss)return{p:'load',left:(rmRoom.ss-now)/1000,S};
+  if(now<end)return{p:'fire',left:(end-now)/1000,S};
+  return{p:'stop',left:0,S};
+}
+function rmLoop(){
+  if(!rmRoom||!me)return;const ph=rmPhase();
+  const tm=document.getElementById('rmtm');
+  if(ph&&tm){tm.textContent=ph.p==='load'?'LOAD  '+Math.ceil(ph.left):ph.p==='fire'?rmMm(ph.left):'STOP';tm.style.color=ph.p==='fire'?'var(--ac)':'var(--mu)'}
+  if(ph){const key=rmRoom.stg+ph.p;if(key!==rmCue){rmCue=key;
+    if(ph.p==='load')rmSay(rmRoom.stg===1?'For the first competition series. Load.':rmRoom.stg===2?'For the next competition series. Load.':'For the next competition shot. Load.');
+    else if(ph.p==='fire')rmSay('Start.');else rmSay('Stop.');
+    rmRender()}}
+  if(rmRoom.host===me.id&&ph&&!rmAdv){
+    const C=rmCalc(ph.S.from-1),acts=C.act,need=ph.S.to-ph.S.from+1;
+    const all=acts.length&&acts.every(p=>(p.shots||[]).filter(h=>h.n>=ph.S.from&&h.n<=ph.S.to).length>=need);
+    if(ph.p==='stop'||(all&&ph.p==='fire'&&ph.left<rmSt(rmRoom.stg,rmRoom.tm).lim-1)){
+      rmAdv=true;const g=rmRoom.stg;
+      db.doc('rooms/'+rmId).update(g>=RM_LAST?{st:'done'}:{stg:g+1,ss:Date.now()+5000}).catch(()=>{rmAdv=false});
+    }
+  }
+}
+function rmRender(){
+  if(!rmRoom||!me)return;if(rmDrag){rmDirty=true;return}rmDirty=false;const R=rmRoom,mine=rmMe(),host=R.host===me.id,ev=R.type==='AR'?'공기소총 10m':'공기권총 10m';
+  const ph=rmPhase(),done=rmDoneTo(),C=rmCalc(done),act=C.act;
+  let h=`<div class="card"><div class="hd"><div><h2 style="margin:0">🏆 ${esc(ev)}</h2><div class="mu">${R.tm==='fast'?'빠르게 (5발 150초 · 1발 30초)':'정식 (5발 250초 · 1발 50초)'} · 방장 ${esu(R.hn)}</div></div><div style="text-align:right"><div class="mu">방 코드</div><div class="tot" style="letter-spacing:3px">${esc(rmId)}</div></div></div>
+  <label class="mu" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="rmvo" ${rmVo?'checked':''} style="width:auto"> 음성 안내 (영어)</label></div>`;
+  const lbRows=()=>{
+    const rows=rmSlots.map(p=>{const o=C.out[p.uid],tot=rmTot(p,99),last=(p.shots||[]).slice().sort((a,b)=>b.n-a.n)[0];return{p,o,tot,last}});
+    rows.sort((a,b)=>(a.o?1:0)-(b.o?1:0)||(a.o&&b.o?b.o.c-a.o.c:0)||b.tot-a.tot);
+    return rows.map((r,i)=>{const pl=r.o?(r.o.place+'위 탈락'):(C.rank?C.rank[r.p.uid]+'위':'');
+      return `<div class="hd" style="padding:6px 0;border-bottom:1px dashed var(--bd);${r.o?'opacity:.55':''}${r.p.uid===me.id?';font-weight:700':''}"><span>${i+1}. ${esu(r.p.nick)} <span class="mu">${pl}</span></span><span>${r.last?'<span class="mu">'+fm(R.type,r.last.s)+'</span> ':''}<b>${r1(r.tot).toFixed(1)}</b></span></div>`}).join('')};
+  if(R.st==='lobby'){
+    h+=`<div class="card"><h2>참가자 (${rmSlots.length}/8)</h2>${rmSlots.map(p=>`<div style="padding:4px 0">• ${esu(p.nick)}${p.uid===R.host?' 👑':''}</div>`).join('')||'<div class="mu">아직 아무도 없어요.</div>'}
+    <div class="mu" style="margin-top:6px">방 코드를 알려주면 다른 팀 선수도 들어올 수 있어요. 시작하면 새로 들어올 수 없어요.</div>
+    <div class="row" style="margin-top:8px">${mine?'<button class="sub" data-rm="leave">참가 취소</button>':(rmSlots.length<8?'<button data-rm="join">참가하기</button>':'<div class="mu">자리가 가득 찼어요 (관전만 가능)</div>')}</div>
+    ${host?`<button data-rm="start" style="margin-top:8px" ${rmSlots.length<2?'disabled':''}>결선 시작 (${rmSlots.length}명)</button>`:'<div class="mu" style="margin-top:8px">방장이 시작할 때까지 기다려요.</div>'}</div>`;
+  }else{
+    const S=ph?ph.S:null,g=R.stg,label=R.st==='done'?'🏁 결선 종료':(g<=2?`${g}번째 시리즈 · ${S.from}~${S.to}번째 발`:`${S.from}번째 발 (단발)`);
+    const out=mine&&C.out[mine.uid],canFire=!!(mine&&!out&&ph&&ph.p==='fire'&&R.st==='live');
+    const have=mine&&S?(mine.shots||[]).filter(x=>x.n>=S.from&&x.n<=S.to).length:0;
+    h+=`<div class="card" style="text-align:center"><div class="mu">${label}</div>${R.st==='live'?`<div id="rmtm" class="tot" style="font-size:54px"></div><div class="mu">${out?'탈락했어요. 관전 중':canFire?(S.to>S.from?`지금 쏘세요 (${have}/${S.to-S.from+1}발)`:'지금 쏘세요'):ph&&ph.p==='load'?'준비 — 곧 시작':ph&&ph.p==='stop'&&mine&&!out?'시간 종료 · 다음 발 대기':''}</div>`:''}</div>`;
+    if(mine&&R.st!=='done'){
+      const key=[R.stg,canFire,(mine.shots||[]).length,rmZm,!!out].join('|');
+      h+=`<div class="card" id="rmtg"><div class="hd"><b>내 표적</b><button class="sub" data-rm="zm">${ZL[rmZm]}</button></div><div class="live mu" style="min-height:20px"></div>${tsvg(R.type,(mine.shots||[]).slice().sort((a,b)=>a.n-b.n),'RM',null,rmZm)}<div class="mu">${canFire?'표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요.':'쏠 차례가 아니에요.'}</div>
+      <div class="row" style="margin-top:6px"><button class="sub" data-rm="undo" ${canFire&&have?'':'disabled'}>마지막 탄 취소</button></div></div>`;
+    }
+    h+=`<div class="card"><h2>순위</h2>${lbRows()}${R.st==='live'?'<div class="mu" style="margin-top:6px">'+(C.act.length>2?`${C.act.length}명 남음 · 짝수 번째 발마다 최하위가 탈락해요`:'마지막 2명이 23·24번째 발로 금·은을 가려요')+'</div>':''}</div>`;
+    if(R.st==='done'){
+      const w=rmSlots.find(p=>C.rank&&C.rank[p.uid]===1);
+      h+=`<div class="card" style="text-align:center"><div class="tot">🥇 ${w?esu(w.nick):''}</div><div class="mu">동점이면 마지막 발 점수가 높은 선수가 앞서요(약식)</div>${mine&&me.role==='athlete'?'<button data-rm="save" style="margin-top:8px">내 일지에 저장</button>':''}</div>`;
+    }
+    if(host&&R.st==='live')h+=`<div class="card"><button class="sub" data-rm="next">다음 단계로 넘기기</button></div>`;
+  }
+  h+=`<div class="row" style="margin:8px 0"><button class="sub" data-rm="exit">나가기</button>${host?'<button class="sub" data-rm="close" style="color:#d64545">방 닫기</button>':''}</div>`;
+  const cur=$('rmv'),sc=window.scrollY;cur.innerHTML=h;window.scrollTo(0,sc);rmLoop();
+}
+async function rmJoin(){
+  const taken=new Set(rmSlots.map(p=>p.slot));rmPrime();
+  for(let i=0;i<8;i++){if(taken.has(i))continue;
+    try{await db.doc('rooms/'+rmId+'/s/'+i).set({uid:me.id,nick:me.name,shots:[],ts:Date.now()});return}catch(e){}}
+  alert('참가하지 못했어요. 이미 시작했거나 자리가 가득 찼어요.');
+}
+$('rmv').addEventListener('click',async e=>{
+  const a=e.target.dataset&&e.target.dataset.rm;if(!a||!rmRoom)return;const mine=rmMe();
+  try{
+  if(a==='join')await rmJoin();
+  else if(a==='leave'){if(mine)await db.doc('rooms/'+rmId+'/s/'+mine.slot).delete()}
+  else if(a==='start'){if(rmSlots.length>=2){rmPrime();await db.doc('rooms/'+rmId).update({st:'live',stg:1,ss:Date.now()+8000,np:rmSlots.length})}}
+  else if(a==='zm'){rmZm=(rmZm+1)%3;rmRender()}
+  else if(a==='undo'){const ph=rmPhase();if(mine&&ph&&ph.p==='fire'){const sh=(mine.shots||[]).filter(h=>h.n>=ph.S.from&&h.n<=ph.S.to).sort((x,y)=>y.n-x.n)[0];if(sh)await db.doc('rooms/'+rmId+'/s/'+mine.slot).update({shots:mine.shots.filter(h=>h!==sh&&h.n!==sh.n)})}}
+  else if(a==='next'){const g=rmRoom.stg;await db.doc('rooms/'+rmId).update(g>=RM_LAST?{st:'done'}:{stg:g+1,ss:Date.now()+5000})}
+  else if(a==='exit'){rmOff();rmOn()}
+  else if(a==='close'){if(!confirm('방을 닫을까요? 모든 참가자의 기록이 사라져요.'))return;
+    const b=db.batch();rmSlots.forEach(p=>b.delete(db.doc('rooms/'+rmId+'/s/'+p.slot)));b.delete(db.doc('rooms/'+rmId));await b.commit();rmSetLast('')}
+  else if(a==='save'){
+    const sh=(mine.shots||[]).slice().sort((x,y)=>x.n-y.n).map(h=>({x:h.x,y:h.y,s:h.s})),d=new Date().toISOString().slice(0,10),C=rmCalc(24),rk=C.rank&&C.rank[me.id];
+    await db.collection('users/'+me.id+'/entries').add({date:d,wd:['일','월','화','수','목','금','토'][new Date().getDay()],weather:'',event:rmRoom.type==='AR'?'공기소총 10m':'공기권총 10m',place:'',time:'',cond:'',title:'결선 대결방'+(rk?' · '+rk+'위':''),targets:[{type:rmRoom.type,shots:sh,rec:false}],total:r1(sh.reduce((t,h)=>t+h.s,0)),detail:'',next:'',ts:Date.now()});
+    alert('내 일지에 저장했어요.')}
+  }catch(x){alert('처리하지 못했어요. 잠시 후 다시 시도해주세요.')}
+});
+$('rmv').addEventListener('pointerdown',e=>{
+  const svg=e.target.closest&&e.target.closest('#rmtg svg.tg');if(!svg||(e.pointerType==='mouse'&&e.button!==0))return;
+  const ph=rmPhase(),mine=rmMe();if(!mine||!ph||ph.p!=='fire')return;
+  if(rmCalc(ph.S.from-1).out[mine.uid])return;
+  const used=(mine.shots||[]).filter(h=>h.n>=ph.S.from&&h.n<=ph.S.to).length;if(used>=ph.S.to-ph.S.from+1)return;
+  e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
+  const g={type:rmRoom.type,zm:rmZm};rmDrag={svg,g};showPv(svg,g,dragPos(e,g,svg));
+});
+$('rmv').addEventListener('pointermove',e=>{if(rmDrag&&rmDrag.svg.isConnected)showPv(rmDrag.svg,rmDrag.g,dragPos(e,rmDrag.g,rmDrag.svg))});
+$('rmv').addEventListener('pointercancel',()=>{if(rmDrag){const o=rmDrag.svg.querySelector('#pv');if(o)o.remove();rmDrag=null;if(rmDirty)rmRender()}});
+$('rmv').addEventListener('change',e=>{if(e.target.id==='rmvo')rmVo=e.target.checked});
+$('rmv').addEventListener('pointerup',async e=>{
+  if(!rmDrag)return;const {svg,g}=rmDrag;rmDrag=null;
+  const ph=rmPhase(),mine=rmMe();if(!mine||!ph||ph.p!=='fire'){rmRender();return}
+  const p=dragPos(e,g,svg),have=(mine.shots||[]).filter(h=>h.n>=ph.S.from&&h.n<=ph.S.to).map(h=>h.n);
+  let n=ph.S.from;while(have.includes(n))n++;if(n>ph.S.to){rmRender();return}
+  const sh={n,x:p.x,y:p.y,s:dscore(g.type,p.x,p.y)};
+  try{await db.doc('rooms/'+rmId+'/s/'+mine.slot).update({shots:[...(mine.shots||[]),sh]})}catch(x){alert('입력하지 못했어요. 잠시 후 다시 시도해주세요.');rmRender()}
+});
+$('rmc').onclick=async()=>{
+  rmPrime();let id='';
+  for(let t=0;t<5;t++){id='';for(let i=0;i<6;i++)id+=RM_AL[Math.floor(Math.random()*RM_AL.length)];
+    try{await db.doc('rooms/'+id).set({host:me.id,hn:me.name,type:$('rmt').value,st:'lobby',stg:0,ss:0,np:0,tm:$('rms').value,ts:Date.now()});rmEnter(id);return}catch(e){}}
+  $('rme').textContent='방을 만들지 못했어요. 잠시 후 다시 시도해주세요.';
+};
+$('rmjb').onclick=async()=>{
+  const id=$('rmj').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(id)){$('rme').textContent='방 코드 6자리를 입력해주세요.';return}
+  try{const s=await db.doc('rooms/'+id).get();if(!s.exists){$('rme').textContent='방을 찾을 수 없어요.';return}$('rme').textContent='';rmPrime();rmEnter(id)}catch(e){$('rme').textContent='방을 찾을 수 없어요.'}
+};
+$('rmlast').onclick=async()=>{const id=rmLastId();try{const s=await db.doc('rooms/'+id).get();if(s.exists)rmEnter(id);else{rmSetLast('');rmOn()}}catch(e){rmSetLast('');rmOn()}};
 </script>
 <div id="mdl" class="hide"><div class="card" style="width:min(92vw,380px);margin:0"><h2 id="mdt"></h2><div class="mu" id="mdd" style="margin-bottom:8px"></div><div id="mdf"></div><div id="mde" style="min-height:20px;margin:6px 0;font-weight:600"></div><div class="row"><button class="sub" id="mdc" style="margin:0">취소</button><button id="mdo" style="margin:0">확인</button></div></div></div>
 <div id="printroot"></div>

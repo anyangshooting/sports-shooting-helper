@@ -1,5 +1,5 @@
 rules_version = '2';
-// ONE SHOT - 서버 보안 규칙
+// 백발백중 - 서버 보안 규칙
 // 화면(브라우저)이 아니라 서버가 직접 검사하는 규칙이에요.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -165,6 +165,92 @@ service cloud.firestore {
         && request.resource.data.title is string && request.resource.data.title.size() <= 100;
       allow delete: if signed() && (request.auth.uid == uid || isAdmin()
         || (isCoach() && get(/databases/$(database)/documents/users/$(uid)).data.team == me().team));
+    }
+
+
+    // ---------- 익명 게시판 (글쓴이는 authors 문서에만 있고, 관리자와 본인만 읽을 수 있음) ----------
+    function cleanText(t, max) {
+      return t is string && t.size() >= 1 && t.size() <= max
+        && !t.matches('(?s).*(http|www\\.).*');
+    }
+    match /authors/{id} {
+      allow read: if hasProfile() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if hasProfile()
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'team', 'ts', 'k', 'pid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nick == me().nick
+        && request.resource.data.team == me().teamName
+        && request.resource.data.ts == request.time
+        && (
+          (request.resource.data.k == 'p'
+            && existsAfter(/databases/$(database)/documents/posts/$(id)))
+          ||
+          (request.resource.data.k == 'c' && request.resource.data.pid is string
+            && existsAfter(/databases/$(database)/documents/posts/$(request.resource.data.pid)/cm/$(id)))
+        );
+      allow update: if false;
+      allow delete: if hasProfile() && (isAdmin() || resource.data.uid == request.auth.uid);
+    }
+    match /posts/{pid} {
+      allow read: if hasProfile();
+      allow create: if hasProfile()
+        && request.resource.data.keys().hasOnly(['text', 'ts'])
+        && cleanText(request.resource.data.text, 500)
+        && request.resource.data.ts == request.time
+        && getAfter(/databases/$(database)/documents/authors/$(pid)).data.uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if hasProfile() && (isAdmin()
+        || (exists(/databases/$(database)/documents/authors/$(pid))
+            && get(/databases/$(database)/documents/authors/$(pid)).data.uid == request.auth.uid));
+      match /cm/{cid} {
+        allow read: if hasProfile();
+        allow create: if hasProfile()
+          && request.resource.data.keys().hasOnly(['text', 'ts'])
+          && cleanText(request.resource.data.text, 300)
+          && request.resource.data.ts == request.time
+          && getAfter(/databases/$(database)/documents/authors/$(cid)).data.uid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/authors/$(cid)).data.pid == pid;
+        allow update: if false;
+        allow delete: if hasProfile() && (isAdmin()
+          || (exists(/databases/$(database)/documents/authors/$(cid))
+              && get(/databases/$(database)/documents/authors/$(cid)).data.uid == request.auth.uid));
+      }
+    }
+
+    // ---------- 결선 대결방 (방 코드를 아는 사람만 들어올 수 있고, 목록은 볼 수 없음) ----------
+    function roomKeys() {
+      return request.resource.data.keys().hasOnly(['host', 'hn', 'type', 'st', 'stg', 'ss', 'np', 'tm', 'ts']);
+    }
+    match /rooms/{rid} {
+      allow get: if hasProfile();
+      allow list: if false;
+      allow create: if hasProfile() && rid.matches('^[A-Z2-9]{6}$')
+        && roomKeys()
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.type in ['AP', 'AR']
+        && request.resource.data.tm in ['std', 'fast']
+        && request.resource.data.st == 'lobby';
+      allow update: if hasProfile() && resource.data.host == request.auth.uid
+        && roomKeys()
+        && request.resource.data.host == resource.data.host
+        && request.resource.data.type == resource.data.type
+        && request.resource.data.st in ['lobby', 'live', 'done'];
+      allow delete: if hasProfile() && (resource.data.host == request.auth.uid || isAdmin());
+      match /s/{slot} {
+        allow read: if hasProfile();
+        allow create: if hasProfile() && slot in ['0', '1', '2', '3', '4', '5', '6', '7']
+          && request.resource.data.keys().hasOnly(['uid', 'nick', 'shots', 'ts'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.nick == me().nick
+          && request.resource.data.shots.size() == 0
+          && get(/databases/$(database)/documents/rooms/$(rid)).data.st == 'lobby';
+        allow update: if hasProfile() && resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'nick', 'shots', 'ts'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.shots is list && request.resource.data.shots.size() <= 30;
+        allow delete: if hasProfile() && (resource.data.uid == request.auth.uid || isAdmin()
+          || get(/databases/$(database)/documents/rooms/$(rid)).data.host == request.auth.uid);
+      }
     }
 
     // 그 밖의 모든 경로는 막음

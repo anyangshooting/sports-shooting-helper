@@ -1,6 +1,6 @@
 {
-  "name": "ONE SHOT · SHOOTING LOG",
-  "short_name": "ONE SHOT",
+  "name": "백발백중 · SHOOTING LOG",
+  "short_name": "백발백중",
   "description": "사격 훈련 일지, 정지훈련 타이머, 25미터 훈련 신호등",
   "start_url": "./",
   "scope": "./",
