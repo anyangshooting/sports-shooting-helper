@@ -55,12 +55,12 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 .sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
 .ovc{margin:0;padding:6px 10px;font-size:13px;border-radius:16px;background:var(--bd);color:var(--tx);border:0}.ovc.on{background:var(--ink);color:var(--bg)}#printroot{display:none}
 @media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important;margin:0!important}body>*:not(#printroot){display:none!important}#printroot{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pgp{width:210mm;height:296mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;page-break-after:always;break-after:page;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111}
+.pgp{width:210mm;height:296mm;display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;page-break-after:always;break-after:page;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111}
 .pgp:last-child{page-break-after:auto;break-after:auto}
 .pc{border:.25mm dashed #999;padding:5mm 5.5mm;overflow:hidden;font-size:9pt;line-height:1.4;display:flex;flex-direction:column;gap:1.2mm}
 .pc .h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.3mm solid #c1392b;padding-bottom:1mm}.pc .h b{font-size:11pt}.pc .h span{font-size:12pt;font-weight:800;color:#c1392b}
 .pc .m{color:#555;font-size:7.6pt}.pc .t{font-weight:700;font-size:9pt}
-.pc .tg{display:flex;flex-wrap:wrap;gap:1.5mm}.pc .tg div{width:44mm;font-size:7pt;color:#444}.pc .tg svg{width:44mm;height:auto;display:block}
+.pc .tg{display:flex;flex-wrap:wrap;gap:1.2mm 2mm;margin-top:.5mm}.pc .tg div{width:29mm;font-size:6.8pt;color:#444;text-align:center;line-height:1.2}.pc .tg.s div{width:21mm}.pc .tg svg{width:100%;height:auto;display:block;border:.15mm solid #bbb}.pc .tx{display:flex;gap:3mm;margin-top:auto}.pc .tx>div{flex:1;min-width:0}.pc .tx .co{margin-top:0}
 .pc .x{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;white-space:pre-wrap}.pc .x b{font-size:8pt;color:#c1392b}.pc .co{border-top:.2mm solid #ccc;padding-top:1mm;margin-top:auto}
 }
 .ovk{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.ovg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}.ovg div{height:26px;line-height:26px;text-align:center;font-size:11px;border-radius:4px;color:#fff}.ovg .h{color:var(--mu);height:16px;line-height:16px}.ovg .f{background:var(--bd);color:var(--mu)}
@@ -522,6 +522,7 @@ const U={en:{'시간':' h','분':' min','초':'s','발':' shots','회':' reps','
 ja:{'시간':'時間','분':'分','초':'秒','발':'発','회':'回','점':'点','세트':'セット','장':'枚','개':'件','명':'人'},
 zh:{'시간':'小时','분':'分钟','초':'秒','발':'发','회':'次','점':'分','세트':'组','장':'张','개':'个','명':'人'}}[L];
 const PT=[
+[/(\d+)번 · ([\d.]+)점 \((\d+)발\)/g,{en:'#$1 · $2 pts ($3 shots)',ja:'$1番 · $2点($3発)',zh:'第$1张 · $2分($3发)'}],
 [/^(\d+)발$/g,{en:'$1 shots',ja:'$1発',zh:'$1发'}],
 [/^(\d+)줄 완성$/g,{en:'$1 line(s) to win',ja:'$1ライン完成',zh:'完成$1条线'}],
 [/본선 (\d+)발/g,{en:'Qualification $1 shots',ja:'本戦 $1発',zh:'预赛 $1发'}],
@@ -782,19 +783,22 @@ function renderDetail(){
 // ---- 일지 인쇄 · 백업(지도자) ----
 const pbSel=()=>{const f=$('pbf').value||'0000-00-00',t=$('pbt').value||'9999-99-99';return selEntries.filter(e=>e.date>=f&&e.date<=t).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)};
 const pbName=()=>{const a=athletes.find(x=>x.id===sel);return a&&a.name||''};
-function pbUpd(){if(!$('pbt').value){const d=new Date();$('pbt').value=dstr(d);d.setDate(d.getDate()-29);$('pbf').value=dstr(d)}const n=pbSel().length;$('pbn').textContent=pbName()+' · 선택한 기간 일지 '+n+'개'+(n?' → A4 '+Math.ceil(n/4)+'장':'');['pbp','pbx'].forEach(i=>$(i).disabled=!n)}
+function pbUpd(){if(!$('pbt').value){const d=new Date();$('pbt').value=dstr(d);d.setDate(d.getDate()-29);$('pbf').value=dstr(d)}const n=pbSel().length;$('pbn').textContent=pbName()+' · 선택한 기간 일지 '+n+'개'+(n?' → A4 '+Math.ceil(n/2)+'장':'');['pbp','pbx'].forEach(i=>$(i).disabled=!n)}
 function pbCell(e,name){
   const tgs=(e.targets||[]),lc=(n)=>`style="-webkit-line-clamp:${n}"`;
   const head=[isRec(e)?'기록 측정':'',e.weather,e.event,e.place,e.time].filter(Boolean).map(esc).join(' · ');
   const tot=e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):(e.total!=null?esc(e.total):'');
-  const sc=tgs.length?'표적지 '+tgs.map((g,i)=>fm(g.type,sum(g.shots))+'점('+g.shots.length+'발)').join(' · '):'';
+  const tg=tgs.length?`<div class="tg${tgs.length>12?' s':''}">${tgs.map((g,i)=>`<div>${tsvg(g.type,g.shots||[])}${i+1}번 · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>`).join('')}</div>`:'';
+  const big=tgs.length>12?3:tgs.length>6?6:9;
   return `<div class="pc"><div class="h"><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''} <small style="font-weight:400;color:#555">${esu(name)}</small></b><span>${tot}</span></div>
-  <div class="m">${head}${e.cond?' · 컨디션: '+esu(e.cond):''}</div>${sc?`<div class="m">${esc(sc)}</div>`:''}${e.title?`<div class="t">${esu(e.title)}</div>`:''}
-  ${e.detail?`<div class="x" ${lc(11)}><b>훈련 세부 내용</b>\n${esu(e.detail)}</div>`:''}${e.next?`<div class="x" ${lc(6)}><b>다음 훈련 대비사항</b>\n${esu(e.next)}</div>`:''}${e.coach?`<div class="x co" ${lc(8)}><b>코치 코멘트${e.coachName?' · '+esu(e.coachName):''}</b>\n${esu(e.coach)}</div>`:''}</div>`;
+  <div class="m">${head}${e.cond?' · 컨디션: '+esu(e.cond):''}</div>${e.title?`<div class="t">${esu(e.title)}</div>`:''}
+  ${tg}
+  ${e.detail?`<div class="x" ${lc(tgs.length?big:16)}><b>훈련 세부 내용</b>\n${esu(e.detail)}</div>`:''}
+  ${(e.next||e.coach)?`<div class="tx">${e.next?`<div class="x" ${lc(tgs.length>12?3:5)}><b>다음 훈련 대비사항</b>\n${esu(e.next)}</div>`:''}${e.coach?`<div class="x co" ${lc(tgs.length>12?3:5)}><b>코치 코멘트${e.coachName?' · '+esu(e.coachName):''}</b>\n${esu(e.coach)}</div>`:''}</div>`:''}</div>`;
 }
 function pbPrint(){
   const l=pbSel();if(!l.length)return;const name=pbName();let h='';
-  for(let i=0;i<l.length;i+=4){h+='<div class="pgp">'+[0,1,2,3].map(k=>l[i+k]?pbCell(l[i+k],name):'<div class="pc"></div>').join('')+'</div>'}
+  for(let i=0;i<l.length;i+=2){h+='<div class="pgp">'+[0,1].map(k=>l[i+k]?pbCell(l[i+k],name):'<div class="pc"></div>').join('')+'</div>'}
   $('printroot').innerHTML=h;i18nApply($('printroot'));
   const done=()=>{$('printroot').innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
   setTimeout(()=>window.print(),150);
