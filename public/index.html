@@ -221,7 +221,8 @@ const R=[
 ['예언 모드','Predict Mode','予言モード','预测模式'],
 ['격발타임','Trigger Time','撃発タイム','击发时间'],
 ['코치에게 실시간 공유','Share live with coach','コーチにリアルタイム共有','实时分享给教练'],
-['일반 훈련: 총점 추이에는 넣지 않아요. ','Normal training: not added to the score trend. ','通常訓練:総得点グラフには入りません。','普通训练:不计入总分趋势。'],
+['일반 훈련(탄착훈련): 한 표적지에 탄착이 계속 쌓여요. 총점 추이에는 넣지 않아요. ','Normal training (grouping practice): shots keep piling up on one target. Not added to the score trend. ','通常訓練(着弾訓練):1枚の標的に着弾が積み重なります。総得点グラフには入りません。','普通训练(弹着训练):弹着点会持续累积在同一张靶纸上。不计入总分趋势。'],
+['기록 측정: 타이머와 영어 음성 안내가 나오고, 오늘 기록이 총점 추이 그래프에 들어가요. 표적지는 10발씩 나뉘어요. ','Record mode: a timer and English voice cues run, and today\'s record goes into the score trend graph. Targets are split into 10 shots each. ','記録測定:タイマーと英語の音声ガイドが流れ、今日の記録が総得点グラフに入ります。標的は10発ごとに分かれます。','记录测量:会有计时器和英语语音提示,今天的记录会计入总分趋势图。靶纸每10发一张。'],
 ['📡 지금 같은 팀 코치에게 입력 내용이 실시간으로 보여요.','📡 Your coach on the same team can see your input live right now.','📡 いま同じチームのコーチに入力内容がリアルタイムで見えています。','📡 现在同队教练可以实时看到你的输入。'],
 ['총을 들기 전에 시작 버튼을 누르면 3초 뒤부터 시간이 재요. 쏜 뒤 다시 누르면 기록돼요. 쏘고 추적해서 총을 내리는 시간 3초는 자동으로 빼고 기록해요(예: 9초 → 6초). 기록된 시간은 다음에 찍는 탄에 붙어요.','Press Start before raising the gun; timing begins 3 seconds later. Press again after the shot to record. The 3 seconds for shooting, following through and lowering the gun are subtracted automatically (e.g. 9s → 6s). The time attaches to the next shot you mark.','銃を構える前にスタートを押すと、3秒後から計測します。撃った後にもう一度押すと記録されます。撃って追従し銃を下ろす3秒は自動で引いて記録します(例:9秒 → 6秒)。記録した時間は次に打つ弾に付きます。','举枪前按开始,3秒后开始计时。开枪后再按一次即可记录。射击、跟枪和放下枪的3秒会自动扣除(例如:9秒 → 6秒)。记录的时间会附在下一发标记的弹着点上。'],
 ['시작 (3초 뒤 측정)','Start (measures after 3s)','開始(3秒後に計測)','开始(3秒后计时)'],
@@ -459,7 +460,7 @@ const TY={
  AP:{R:[77.75,69.75,61.75,53.75,45.75,37.75,29.75,21.75,13.75,5.75],black:29.75,V:[82,49,25],f:4.5,lab:9},
  AR:{R:[22.75,20.25,17.75,15.25,12.75,10.25,7.75,5.25,2.75,0.25],black:15.25,V:[25,15.5,6],f:1.6,lab:8}
 };
-const EV={'공기권총 10m':'AP','공기소총 10m':'AR'},PR=2.25,MAXS=10;
+const EV={'공기권총 10m':'AP','공기소총 10m':'AR'},PR=2.25,MAXS=10;const maxS=()=>recDay?MAXS:Infinity;
 let db,me=null,unsubs=[],mode='in',myEntries=[],athletes=[],sel=null,selEntries=[],unsubSel=null;
 let draft=[{type:'AP',shots:[]}];
 
@@ -508,7 +509,7 @@ function chips(shots,type){return '<div class="chips">'+shots.map((h,i)=>`<span 
 function renderDraft(){
   const tot=Math.round(draft.reduce((t,g)=>t+sum(g.shots),0)*10)/10,tt=draft.some(g=>g.type==='AR')?'AR':'AP';
   $('draft').innerHTML=draft.map((g,i)=>`<div class="card"><div class="hd"><h2 style="margin:0">표적지 ${i+1} <span class="mu">${g.type==='AP'?'공기권총':'공기소총'}</span></h2><div class="tot">${fm(g.type,sum(g.shots))}</div></div>
-  <div class="mu">${g.shots.length>=MAXS?'10발 완료. 필요하면 새 표적지를 등록하세요.':(g.pm?(g.pred?'🔵 예언 완료! 쏜 뒤 실제 탄착을 찍어주세요. ':'🔵 먼저 이번 발의 예상 위치(예언)를 찍어주세요. '):'표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요. ')+'('+g.shots.length+'/'+MAXS+'발)'}</div><div class="live mu" style="min-height:20px"></div>
+  <div class="mu">${g.shots.length>=maxS()?'10발 완료. 필요하면 새 표적지를 등록하세요.':(g.pm?(g.pred?'🔵 예언 완료! 쏜 뒤 실제 탄착을 찍어주세요. ':'🔵 먼저 이번 발의 예상 위치(예언)를 찍어주세요. '):'표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요. ')+'('+g.shots.length+(recDay?'/'+MAXS:'')+'발)'}</div><div class="live mu" style="min-height:20px"></div>
   ${tsvg(g.type,g.shots,i,g.pred,zmOf(g))}${chips(g.shots,g.type)}${predStat(g.shots,g.type)}
   <div class="row"><button class="sub" data-undo="${i}">마지막 탄 취소</button><button class="sub" data-zm="${i}">${ZL[zmOf(g)]}</button><button class="sub" data-rm="${i}">표적지 삭제</button></div></div>`).join('')
   +`<button class="alt" id="addT">＋ 새 표적지 등록</button><div class="hd card" style="margin-top:12px"><b>오늘의 총점</b><div class="tot">${fm(tt,tot)}</div></div>`;
@@ -586,7 +587,7 @@ function updModes(){
   $('mpred').classList.toggle('on',!!(g&&g.pm));
   $('mlive').classList.toggle('on',liveOn);
   $('mpred').textContent='🔵 예언 모드'+(draft.length>1?' (표적지 '+draft.length+')':'');
-  $('mhint').textContent=(recDay?'📊 기록 측정: 타이머와 영어 음성 안내가 나오고, 오늘 기록이 총점 추이 그래프에 들어가요. ':'일반 훈련: 총점 추이에는 넣지 않아요. ')+(g&&g.pm?'예언 모드는 맨 아래 표적지에만 적용돼요. ':'')+(liveOn?'📡 지금 같은 팀 코치에게 입력 내용이 실시간으로 보여요.':'');
+  $('mhint').textContent=(recDay?'📊 기록 측정: 타이머와 영어 음성 안내가 나오고, 오늘 기록이 총점 추이 그래프에 들어가요. 표적지는 10발씩 나뉘어요. ':'일반 훈련(탄착훈련): 한 표적지에 탄착이 계속 쌓여요. 총점 추이에는 넣지 않아요. ')+(g&&g.pm?'예언 모드는 맨 아래 표적지에만 적용돼요. ':'')+(liveOn?'📡 지금 같은 팀 코치에게 입력 내용이 실시간으로 보여요.':'');
 }
 function stats(list){
   const t=list.map(e=>e.total).filter(x=>typeof x==='number');
@@ -939,7 +940,7 @@ function showPv(svg,g,p){
 }
 $('draft').addEventListener('pointerdown',e=>{
   const svg=e.target.closest&&e.target.closest('svg.tg');if(!svg||(e.pointerType==='mouse'&&e.button!==0))return;
-  const g=draft[+svg.dataset.t];if(!g||g.shots.length>=MAXS)return;
+  const g=draft[+svg.dataset.t];if(!g||g.shots.length>=maxS())return;
   e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
   drag={svg,g};showPv(svg,g,dragPos(e,g,svg));
 });
@@ -954,7 +955,7 @@ $('draft').addEventListener('pointerup',e=>{
 });
 $('draft').addEventListener('pointercancel',()=>{if(drag){const o=drag.svg.querySelector('#pv');if(o)o.remove();drag=null}});
 // ---- 예언 모드 / 정지훈련 타이머 ----
-$('mrec').onclick=()=>{recDay=!recDay;if(recDay)rtStart();else rtStop(true);updModes();liveSync()};
+$('mrec').onclick=()=>{recDay=!recDay;if(recDay)rtStart();else rtStop(true);renderDraft()};
 $('rtskip').onclick=rtSkip;$('rtstop').onclick=()=>rtStop();
 $('rtd').onchange=()=>{if(!rt)return;const el=(Date.now()-rt.st)/1000;rt.E=rtEv(+$('rtd').value);rt.idx=rt.E.a.findIndex(e=>e.t>el);if(rt.idx<0)rt.idx=rt.E.a.length};
 $('mlive').onclick=()=>{
