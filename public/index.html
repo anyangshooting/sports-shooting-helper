@@ -140,7 +140,7 @@ button.sub.on{background:var(--ink);color:#fff}.mkr .mkb{padding:10px 0}.mkr .mk
 <label>오늘 컨디션 (1 낮음 ~ 5 좋음)</label><div class="row mkr" data-k="mood"><button type="button" class="sub mkb" data-v="1" style="margin:0">1</button><button type="button" class="sub mkb" data-v="2" style="margin:0">2</button><button type="button" class="sub mkb" data-v="3" style="margin:0">3</button><button type="button" class="sub mkb" data-v="4" style="margin:0">4</button><button type="button" class="sub mkb" data-v="5" style="margin:0">5</button></div>
 <label>오늘 집중력 (1 낮음 ~ 5 높음)</label><div class="row mkr" data-k="focus"><button type="button" class="sub mkb" data-v="1" style="margin:0">1</button><button type="button" class="sub mkb" data-v="2" style="margin:0">2</button><button type="button" class="sub mkb" data-v="3" style="margin:0">3</button><button type="button" class="sub mkb" data-v="4" style="margin:0">4</button><button type="button" class="sub mkb" data-v="5" style="margin:0">5</button></div>
 </div>
-<div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mfire">⏱ 격발타임</button><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
+<div class="card" id="modes"><div class="row"><button type="button" class="sub md" id="mrec">📊 기록 측정</button><button type="button" class="sub md" id="mpred">🔵 예언 모드</button></div><div class="row" style="margin-top:8px"><button type="button" class="sub md" id="mdry">🎯 공격발 예언</button><button type="button" class="sub md" id="mfire">⏱ 격발타임</button><button type="button" class="sub md" id="mlive">📡 코치에게 실시간 공유</button></div><div class="mu" id="mhint" style="margin-top:6px"></div></div>
 <div class="card hide" id="fire"><h2>⏱ 격발타임</h2><div class="mu">총을 들기 전에 시작 버튼을 누르면 3초 뒤부터 시간이 재요. 쏜 뒤 다시 누르면 기록돼요. 쏘고 추적해서 총을 내리는 시간 3초는 자동으로 빼고 기록해요(예: 9초 → 6초). 기록된 시간은 다음에 찍는 탄에 붙어요.</div>
 <div id="fres" style="text-align:center;font-size:56px;font-weight:800;line-height:1.2;margin:8px 0;font-variant-numeric:tabular-nums">0.00</div>
 <div id="fst" class="mu" style="text-align:center;min-height:20px"></div>
@@ -626,7 +626,7 @@ function score(type,x,y){const R=TY[type].R,g=Math.hypot(x,y)-PR;
   for(let n=10;n>=1;n--){if(g<=R[n-1]){if(type!=='AR')return n;return n+Math.min(9,Math.floor((R[n-1]-g)/0.25+1e-9))/10}}return 0}
 function tsvg(type,shots,id,pred,zm){
   const T=TY[type]||TY.AP;
-  const pts=[].concat(shots||[]).flatMap(h=>typeof h.px==='number'?[[h.x,h.y],[h.px,h.py]]:[[h.x,h.y]]);if(pred)pts.push([pred.x,pred.y]);
+  const pts=[].concat(shots||[]).flatMap(h=>typeof h.px==='number'?[[h.x,h.y],[h.px,h.py]]:[[h.x,h.y]]);const PA=Array.isArray(pred)?pred:null;if(PA)PA.forEach(q=>pts.push([q.x,q.y]));else if(pred)pts.push([pred.x,pred.y]);
   const lv=id!=null?(zm==null?zoomLv:zm):(pts.every(q=>Math.max(Math.abs(q[0]),Math.abs(q[1]))<=T.V[1]-0.5)?1:0),v=T.V[lv],sw=v*0.004;
   let s=`<svg ${id!=null?`class="tg" data-t="${id}"`:''} viewBox="${-v} ${-v} ${2*v} ${2*v}"><rect x="${-v}" y="${-v}" width="${2*v}" height="${2*v}" fill="#fff"/><circle r="${T.black}" fill="#222"/>`;
   T.R.forEach((r,i)=>{
@@ -638,15 +638,16 @@ function tsvg(type,shots,id,pred,zm){
   (shots||[]).forEach((h,k)=>{s+=`<circle cx="${h.x}" cy="${h.y}" r="${Math.max(PR,v*0.016)}" fill="rgba(255,90,60,.8)" stroke="${k===shots.length-1?'#ffd400':'#fff'}" stroke-width="${sw*1.5}"/>`});
   const vv=Math.max(PR,v*0.016),pr=r=>`<circle cx="${r.x}" cy="${r.y}" r="${vv}" fill="rgba(47,125,246,.8)" stroke="#fff" stroke-width="${sw*1.5}"/>`;
   (shots||[]).forEach(h=>{if(typeof h.px==='number')s+=`<line x1="${h.px}" y1="${h.py}" x2="${h.x}" y2="${h.y}" stroke="#2f7df6" stroke-width="${sw}" stroke-dasharray="${sw*3}"/>`+pr({x:h.px,y:h.py})});
-  if(pred)s+=pr(pred);
+  if(PA)PA.forEach(q=>{s+=pr(q)});else if(pred)s+=pr(pred);
   {const pn=(r,n)=>`<text x="${r.x+vv*1.2}" y="${r.y-vv*1.2}" font-size="${v*.065}" fill="#7db3ff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${n}</text>`;
     (shots||[]).forEach((h,k)=>{if(typeof h.px==='number')s+=pn({x:h.px,y:h.py},k+1)});
-    if(pred)s+=pn(pred,(shots||[]).length+1)}
+    if(PA)PA.forEach((q,k)=>{s+=pn(q,k+1)});else if(pred)s+=pn(pred,(shots||[]).length+1)}
   (shots||[]).forEach((h,k)=>{const o=shots.slice(0,k).filter(b=>Math.hypot(b.x-h.x,b.y-h.y)<PR*1.5).length;s+=`<text x="${h.x+PR*1.2}" y="${h.y-PR*1.2+o*v*.07}" font-size="${v*.065}" fill="#fff" stroke="#000" stroke-width="${sw*.8}" paint-order="stroke">${k+1}</text>`});
   return s+'</svg>';
 }
 function timeStat(shots){const a=shots.filter(h=>typeof h.t==='number');if(!a.length)return '';const v=a.map(h=>h.t),avg=v.reduce((x,y)=>x+y,0)/v.length;
   return `<div class="mu">⏱ 격발타임 ${a.length}발 · 평균 ${avg.toFixed(2)}초 · 최단 ${Math.min(...v).toFixed(2)} · 최장 ${Math.max(...v).toFixed(2)}</div>`}
+function dryStat(d,type){const n=(d||[]).length;if(!n)return '';const a=ana(d,type);return `<div class="mu">🎯 공격발 예언 ${n}발${a?' · '+a:''}</div>`}
 function predStat(shots,type){return predStat0(shots,type)+timeStat(shots)}
 function predStat0(shots,type){
   const a=shots.filter(h=>typeof h.px==='number');if(!a.length)return '';
@@ -667,8 +668,8 @@ function chips(shots,type){return '<div class="chips">'+shots.map((h,i)=>`<span 
 function renderDraft(){
   const tot=Math.round(draft.reduce((t,g)=>t+sum(g.shots),0)*10)/10,tt=draft.some(g=>g.type==='AR')?'AR':'AP';
   $('draft').innerHTML=draft.map((g,i)=>`<div class="card"><div class="hd"><h2 style="margin:0">표적지 ${i+1} <span class="mu">${g.type==='AP'?'공기권총':'공기소총'}</span></h2><div class="tot">${fm(g.type,sum(g.shots))}</div></div>
-  <div class="mu">${g.shots.length>=maxS()?'10발 완료. 필요하면 새 표적지를 등록하세요.':(g.pm?(g.pred?'🔵 예언 완료! 쏜 뒤 실제 탄착을 찍어주세요. ':'🔵 먼저 이번 발의 예상 위치(예언)를 찍어주세요. '):'표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요. ')+'('+g.shots.length+(recDay?'/'+MAXS:'')+'발)'}</div><div class="live mu" style="min-height:20px"></div>
-  ${tsvg(g.type,g.shots,i,g.pred,zmOf(g))}${chips(g.shots,g.type)}${predStat(g.shots,g.type)}
+  <div class="mu">${g.shots.length>=maxS()?'10발 완료. 필요하면 새 표적지를 등록하세요.':(g.dm?'🎯 공격발 예언: 총을 겨눠 공격발(빈 격발)을 하고, 탄이 들어갈 것 같은 곳을 파란 구멍으로 찍어요. 점수·총점에는 들어가지 않아요. ':g.pm?(g.pred?'🔵 예언 완료! 쏜 뒤 실제 탄착을 찍어주세요. ':'🔵 먼저 이번 발의 예상 위치(예언)를 찍어주세요. '):'표적을 누른 채 끌어서 위치를 맞추고, 손을 떼면 입력돼요. ')+(g.dm?'(공격발 예언 '+(g.dry||[]).length+'발)':'('+g.shots.length+(recDay?'/'+MAXS:'')+'발)')}</div><div class="live mu" style="min-height:20px"></div>
+  ${tsvg(g.type,g.shots,i,g.dm||(g.dry&&g.dry.length)?(g.dry||[]):g.pred,zmOf(g))}${chips(g.shots,g.type)}${predStat(g.shots,g.type)}${dryStat(g.dry,g.type)}
   <div class="row"><button class="sub" data-undo="${i}">마지막 탄 취소</button><button class="sub" data-zm="${i}">${ZL[zmOf(g)]}</button><button class="sub" data-rm="${i}">표적지 삭제</button></div></div>`).join('')
   +`<button class="alt" id="addT">＋ 새 표적지 등록</button><div class="hd card" style="margin-top:12px"><b>오늘의 총점</b><div class="tot">${fm(tt,tot)}</div></div>`;
   updModes();liveSync();
@@ -730,7 +731,7 @@ let recDay=false,liveOn=false,liveT=null,liveHb=null;
 const liveRef=()=>db.doc('users/'+me.id+'/live/current');
 function liveSend(){
   if(!liveOn||!me)return;
-  return liveRef().set({ts:Date.now(),event:$('fe').value,title:$('ftitle').value.trim().slice(0,100),rec:recDay,targets:draft.map(g=>({type:g.type,shots:g.shots,pm:!!g.pm,pred:g.pred||null,zm:zmOf(g)}))}).catch(()=>{liveOn=false;clearInterval(liveHb);updModes();alert('실시간 공유를 켜지 못했어요. 잠시 후 다시 시도해주세요.')});
+  return liveRef().set({ts:Date.now(),event:$('fe').value,title:$('ftitle').value.trim().slice(0,100),rec:recDay,targets:draft.map(g=>({type:g.type,shots:g.shots,pm:!!g.pm,pred:g.pred||null,dry:(g.dry||[]).slice(0,60),zm:zmOf(g)}))}).catch(()=>{liveOn=false;clearInterval(liveHb);updModes();alert('실시간 공유를 켜지 못했어요. 잠시 후 다시 시도해주세요.')});
 }
 function liveSync(){if(!liveOn)return;clearTimeout(liveT);liveT=setTimeout(liveSend,400)}
 function liveStop(){
@@ -742,10 +743,10 @@ const isRec=e=>(e.targets||[]).some(g=>g.rec);
 function updModes(){
   const g=draft[draft.length-1];
   $('mrec').classList.toggle('on',recDay);
-  $('mpred').classList.toggle('on',!!(g&&g.pm));
+  $('mpred').classList.toggle('on',!!(g&&g.pm));$('mdry').classList.toggle('on',!!(g&&g.dm));
   $('mlive').classList.toggle('on',liveOn);
   $('mpred').textContent='🔵 예언 모드'+(draft.length>1?' (표적지 '+draft.length+')':'');
-  $('mhint').textContent=(recDay?'📊 기록 측정: 타이머와 영어 음성 안내가 나오고, 오늘 기록이 총점 추이 그래프에 들어가요. 표적지는 10발씩 나뉘어요. ':'일반 훈련(탄착훈련): 한 표적지에 탄착이 계속 쌓여요. 총점 추이에는 넣지 않아요. ')+(g&&g.pm?'예언 모드는 맨 아래 표적지에만 적용돼요. ':'')+(liveOn?'📡 지금 같은 팀 코치에게 입력 내용이 실시간으로 보여요.':'');
+  $('mhint').textContent=(recDay?'📊 기록 측정: 타이머와 영어 음성 안내가 나오고, 오늘 기록이 총점 추이 그래프에 들어가요. 표적지는 10발씩 나뉘어요. ':'일반 훈련(탄착훈련): 한 표적지에 탄착이 계속 쌓여요. 총점 추이에는 넣지 않아요. ')+(g&&(g.pm||g.dm)?'이 모드는 맨 아래 표적지에만 적용돼요. ':'')+(liveOn?'📡 지금 같은 팀 코치에게 입력 내용이 실시간으로 보여요.':'');
 }
 function stats(list){
   const t=list.map(e=>e.total).filter(x=>typeof x==='number');
@@ -755,11 +756,11 @@ function stats(list){
 function entryHtml(e,mode){
   const cm=e.coach?`<div class="cm"><b>코치 코멘트${e.coachName?' · '+esu(e.coachName):''}</b><br>${esu(e.coach)}</div>`:'';
   const head=[isRec(e)?'📊 기록 측정':'',e.weather,e.event,e.place,e.time].filter(Boolean).map(esc).join(' · ');
-  const tg=(e.targets||[]).map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots)}<div class="mu">표적지 ${i+1} · ${fm(g.type,sum(g.shots))}점 (${g.shots.length}발)</div>${chips(g.shots,g.type)}${ana(g.shots,g.type)?`<div class="mu">${ana(g.shots,g.type)}</div>`:''}${predStat(g.shots,g.type)}</div>`).join('');
+  const tg=(e.targets||[]).map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots,null,g.dry&&g.dry.length?g.dry:null)}<div class="mu">표적지 ${i+1} · ${g.shots.length?fm(g.type,sum(g.shots))+'점 ('+g.shots.length+'발)':'🎯 공격발 예언'}</div>${chips(g.shots,g.type)}${dryStat(g.dry,g.type)}${ana(g.shots,g.type)?`<div class="mu">${ana(g.shots,g.type)}</div>`:''}${predStat(g.shots,g.type)}</div>`).join('');
   let extra='';
   if(mode==='me')extra=`<div style="margin-top:8px"><button class="sub" data-del="${esc(e.id)}">삭제</button></div>`;
   if(mode==='coach')extra=`<label>코치 코멘트 (작성: ${esu(me.name)})</label><textarea data-cm="${esc(e.id)}">${esc(e.coach||'')}</textarea><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${phrases().map((t,i)=>`<span class="ovc" data-ph="${i}|${esc(e.id)}" style="cursor:pointer">${esu(t)} <b data-phd="${i}" style="opacity:.6">×</b></span>`).join('')}<span class="ovc" data-phs="${esc(e.id)}" style="cursor:pointer">＋ 문구로 저장</span></div><button data-save="${esc(e.id)}">코멘트 저장</button>${e.coach?`<button class="sub" data-cdel="${esc(e.id)}" style="margin-top:6px">코멘트 삭제</button>`:''}`;
-  return `<div class="card"><div class="hd"><div><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''}</b><div class="mu">${head}</div></div><div class="tot">${e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):esc(e.total)}</div></div>
+  return `<div class="card"><div class="hd"><div><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''}</b><div class="mu">${head}</div></div><div class="tot">${e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):(e.total!=null?esc(e.total):'')}</div></div>
   ${e.title?`<div style="margin-top:6px"><b>${esu(e.title)}</b></div>`:''}${e.cond?`<div class="mu">컨디션: ${esu(e.cond)}</div>`:''}${e.mood?`<div class="mu">컨디션 ${e.mood}/5 · 집중 ${e.focus||'-'}/5</div>`:''}${halves(e)?`<div class="mu">${halves(e)}</div>`:''}
   ${tg?`<div class="tgs">${tg}</div>`:''}
   ${e.detail?`<div class="sec"><b>훈련 세부 내용</b>${esu(e.detail)}</div>`:''}${e.next?`<div class="sec"><b>다음 훈련 대비사항</b>${esu(e.next)}</div>`:''}
@@ -1022,7 +1023,7 @@ function renderLive(){
   if(!d){b.innerHTML='';return}
   const a=athletes.find(x=>x.id===sel),T=d.targets||[],tt=T.some(g=>g.type==='AR')?'AR':'AP',tot=Math.round(T.reduce((t,g)=>t+sum(g.shots||[]),0)*10)/10;
   b.innerHTML=`<div class="card" style="border-color:var(--ac)"><div class="hd"><div><b>🔴 지금 입력 중 · ${esu(a?a.name:'')}</b><div class="mu">${[d.rec?'📊 기록 측정':'',d.event,d.title].filter(Boolean).map(esc).join(' · ')}</div></div><div class="tot">${fm(tt,tot)}</div></div>
-  <div class="tgs">`+T.map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots||[],'L'+i,g.pm?g.pred:null,typeof g.zm==='number'?g.zm:0)}<div class="mu">표적지 ${i+1}${g.pm?' · 🔵 예언':''}${typeof g.zm==='number'?' · '+ZL[g.zm].slice(2):''} · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>${chips(g.shots||[],g.type)}${predStat(g.shots||[],g.type)}</div>`).join('')+'</div></div>';
+  <div class="tgs">`+T.map((g,i)=>`<div class="tc">${tsvg(g.type,g.shots||[],'L'+i,g.dry&&g.dry.length?g.dry:(g.pm?g.pred:null),typeof g.zm==='number'?g.zm:0)}<div class="mu">표적지 ${i+1}${g.pm?' · 🔵 예언':''}${typeof g.zm==='number'?' · '+ZL[g.zm].slice(2):''} · ${fm(g.type,sum(g.shots||[]))}점 (${(g.shots||[]).length}발)</div>${chips(g.shots||[],g.type)}${predStat(g.shots||[],g.type)}${dryStat(g.dry,g.type)}</div>`).join('')+'</div></div>';
 }
 setInterval(()=>{if(me&&me.role!=='athlete'){renderAth();renderLive()}},30000);
 function setAth(L){L.sort((x,y)=>(x.teamName||'').localeCompare(y.teamName||'')||String(x.name).localeCompare(String(y.name)));athletes=L;if(me&&me.role==='coach')L.forEach(a=>watchLive(a.id))}
@@ -1162,7 +1163,7 @@ function init(){
 $('draft').addEventListener('click',e=>{
   const t=e.target,d=t.dataset||{};
   if(d.zm!=null){const u=draft[+d.zm];if(u){u.zm=(zmOf(u)+1)%3;zoomLv=u.zm;try{localStorage.setItem('zoomLv',String(zoomLv))}catch(e){}renderDraft()}}
-  else if(d.undo!=null){const u=draft[+d.undo];if(u.pred)u.pred=null;else u.shots.pop();renderDraft()}
+  else if(d.undo!=null){const u=draft[+d.undo];if(u.dm&&(u.dry||[]).length)u.dry.pop();else if(u.pred)u.pred=null;else u.shots.pop();renderDraft()}
   else if(d.rm!=null){if(!draft[+d.rm].shots.length||confirm('이 표적지를 삭제할까요?')){draft.splice(+d.rm,1);renderDraft()}}
   else if(t.id==='addT'){draft.push({type:EV[$('fe').value],shots:[]});renderDraft()}
 });
@@ -1182,11 +1183,11 @@ function showPv(svg,g,p){
   const v=TY[g.type].V[zmOf(g)],rad=Math.max(PR,v*0.016),sw=v*0.006,L=v*0.1;
   const old=svg.querySelector('#pv');if(old)old.remove();
   svg.insertAdjacentHTML('beforeend',`<g id="pv"><circle cx="${p.x}" cy="${p.y}" r="${rad}" fill="rgba(255,212,0,.55)" stroke="#ffd400" stroke-width="${sw}"/><path d="M${p.x-L} ${p.y}H${p.x+L}M${p.x} ${p.y-L}V${p.y+L}" stroke="#e0301e" stroke-width="${sw}"/></g>`);
-  const lv=svg.closest('.card').querySelector('.live');if(lv)lv.textContent='지금 위치: '+fm(g.type,(g.fn||score)(g.type,p.x,p.y))+'점 (손을 떼면 입력)';
+  const lv=svg.closest('.card').querySelector('.live');if(lv)lv.textContent=g.dm?'🎯 파란 구멍 위치 (손을 떼면 찍혀요)':'지금 위치: '+fm(g.type,(g.fn||score)(g.type,p.x,p.y))+'점 (손을 떼면 입력)';
 }
 $('draft').addEventListener('pointerdown',e=>{
   const svg=e.target.closest&&e.target.closest('svg.tg');if(!svg||(e.pointerType==='mouse'&&e.button!==0))return;
-  const g=draft[+svg.dataset.t];if(!g||g.shots.length>=maxS())return;
+  const g=draft[+svg.dataset.t];if(!g||(!g.dm&&g.shots.length>=maxS()))return;
   e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
   drag={svg,g};showPv(svg,g,dragPos(e,g,svg));
 });
@@ -1194,6 +1195,7 @@ $('draft').addEventListener('pointermove',e=>{if(drag&&drag.svg.isConnected)show
 $('draft').addEventListener('pointerup',e=>{
   if(!drag)return;const {svg,g}=drag;drag=null;
   const p=dragPos(e,g,svg);
+  if(g.dm){g.dry=g.dry||[];if(g.dry.length<60)g.dry.push({x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100});renderDraft();return}
   if(g.pm&&!g.pred){g.pred=p;renderDraft();return}
   const sh={x:p.x,y:p.y,s:score(g.type,p.x,p.y)};if(g.pred){sh.px=g.pred.x;sh.py=g.pred.y;g.pred=null}
   if(fireP!=null){sh.t=fireP;fireP=null}
@@ -1209,7 +1211,8 @@ $('mlive').onclick=()=>{
   liveOn=true;updModes();liveSend();clearInterval(liveHb);liveHb=setInterval(liveSend,60000);
 };
 $('ftitle').addEventListener('input',liveSync);$('fe').addEventListener('change',liveSync);
-$('mpred').onclick=()=>{const g=draft[draft.length-1];if(g){g.pm=!g.pm;g.pred=null;renderDraft()}};
+$('mpred').onclick=()=>{const g=draft[draft.length-1];if(g){g.pm=!g.pm;g.pred=null;if(g.pm)g.dm=false;renderDraft()}};
+$('mdry').onclick=()=>{const g=draft[draft.length-1];if(g){g.dm=!g.dm;if(g.dm){g.pm=false;g.pred=null}renderDraft()}};
 let hw=null,wl=null;
 // ---- 격발타임 ----
 const FIRE_ADJ=3;let fireP=null,fireLast=null,fire=null,fireOn=false;
@@ -1339,12 +1342,13 @@ $('kgo').onclick=async()=>{
   kt=setInterval(()=>{if(Date.now()>=end){k++;if(k>=ph.length){kStop('✅ 끝 ('+N+'회)');return}step()}},100);
 };
 $('add').onclick=async()=>{
-  const targets=draft.filter(g=>g.shots.length).map(g=>({type:g.type,shots:g.shots,rec:recDay}));
+  const targets=draft.filter(g=>g.shots.length||(g.dry&&g.dry.length)).map(g=>({type:g.type,shots:g.shots,rec:recDay&&g.shots.length>0,...(g.dry&&g.dry.length?{dry:g.dry}:{})}));
   if(!targets.length){alert('표적지에 탄착을 한 발 이상 찍어주세요.');return}
+  const hasShots=targets.some(g=>g.shots.length);
   const d=$('fd').value,wd=d?['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()]:'';
   const total=Math.round(targets.reduce((t,g)=>t+sum(g.shots),0)*10)/10;
   try{
-    await db.collection('users/'+me.id+'/entries').add({date:d,wd,weather:$('fw').value.trim(),event:$('fe').value,place:$('fp').value.trim(),time:$('ft').value.trim(),cond:$('fc').value.trim(),title:$('ftitle').value.trim(),targets,total,detail:$('fdet').value.trim(),next:$('fnext').value.trim(),ts:Date.now(),...(fMood?{mood:fMood}:{}),...(fFocus?{focus:fFocus}:{})});
+    await db.collection('users/'+me.id+'/entries').add({date:d,wd,weather:$('fw').value.trim(),event:$('fe').value,place:$('fp').value.trim(),time:$('ft').value.trim(),cond:$('fc').value.trim(),title:$('ftitle').value.trim(),targets,...(hasShots?{total}:{}),detail:$('fdet').value.trim(),next:$('fnext').value.trim(),ts:Date.now(),...(fMood?{mood:fMood}:{}),...(fFocus?{focus:fFocus}:{})});
     liveStop();rtStop(true);draft=[{type:EV[$('fe').value],shots:[]}];recDay=false;renderDraft();
     ['fw','fp','ft','fc','ftitle','fdet','fnext'].forEach(i=>$(i).value='');fMood=0;fFocus=0;mkPaint();
     window.scrollTo({top:0,behavior:'smooth'});
