@@ -54,7 +54,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 .tgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tc{width:calc(50% - 5px)}.tc svg{border:1px solid var(--bd);border-radius:6px}
 .sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
 .rp{width:210mm;height:296mm;box-sizing:border-box;padding:12mm 13mm;page-break-after:auto;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111;font-size:10pt;line-height:1.45}.rp h1{font-size:20pt;margin:0 0 1mm}.rp h3{font-size:11pt;margin:5mm 0 2mm;border-bottom:.4mm solid #111;padding-bottom:1mm}.rp .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}.rp .kp div{border:.3mm solid #999;border-radius:2mm;padding:2.5mm;text-align:center}.rp .kp b{display:block;font-size:15pt}.rp .kp span{font-size:8pt;color:#555}.rp .tw{display:flex;gap:6mm;align-items:flex-start}.rp .tw svg{width:55mm;height:55mm;border:.3mm solid #999;border-radius:2mm}.rp .rcm{font-size:9pt;margin:1mm 0}
-.mkr .mkb{padding:10px 0}.mkr .mkb.on{background:var(--ink);color:#fff}
+button.sub.on{background:var(--ink);color:#fff}.mkr .mkb{padding:10px 0}.mkr .mkb.on{background:var(--ink);color:#fff}
 .ovc{margin:0;padding:6px 10px;font-size:13px;border-radius:16px;background:var(--bd);color:var(--tx);border:0}.ovc.on{background:var(--ink);color:var(--bg)}#printroot{display:none}
 @media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important;margin:0!important}body>*:not(#printroot){display:none!important}#printroot{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pgp{width:210mm;height:296mm;display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;page-break-after:always;break-after:page;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111}
@@ -801,16 +801,19 @@ function bgRender(){
   [100,30,10].some(n=>L.length>=n&&(bd.push(`📝 일지 ${n}개 달성`),true));
   if(L.length>1){const lb=best10([L[0]]),ob=best10(L.slice(1));if((lb.AP>0&&lb.AP>ob.AP)||(lb.AR>0&&lb.AR>ob.AR))bd.unshift('📈 개인 최고 갱신!')}
   const mo=dstr(new Date()).slice(0,7);let G={};try{G=JSON.parse(localStorage.getItem('goals')||'{}')}catch(e){}
+  const cnt={AP:0,AR:0};L.forEach(e=>(e.targets||[]).forEach(g=>{if(cnt[g.type]!==undefined)cnt[g.type]++}));
+  let GE='';try{GE=localStorage.getItem('goalEv')||''}catch(e){}if(GE!=='AP'&&GE!=='AR')GE=cnt.AR>cnt.AP?'AR':'AP';
   const bmo=best10(L.filter(e=>(e.date||'').startsWith(mo)));
   const goalRow=(ev,nm,ph)=>{const g=G[ev]&&G[ev].mo===mo?G[ev].v:0,bm=bmo[ev];
     return `<div class="mu" style="margin-top:8px">이번 달 목표 · ${nm} 10발 점수</div><div class="row" style="align-items:center;margin-top:4px"><input data-gv="${ev}" type="number" inputmode="decimal" value="${g||''}" placeholder="${ph}"><button data-gs="${ev}" class="sub" style="margin:0">저장</button></div>${g?`<div style="height:10px;border-radius:5px;background:var(--bd);margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round(bm/g*100))}%;background:var(--ac)"></div></div><div class="mu">이번 달 최고 ${ev==='AR'?bm.toFixed(1):bm} / 목표 ${g}</div>`:''}`};
-  const bl=[best.AP?`권총 ${best.AP}점`:'',best.AR?`소총 ${best.AR.toFixed(1)}점`:''].filter(Boolean).join(' · ');
+  const bl=GE==='AR'?(best.AR?`소총 ${best.AR.toFixed(1)}점`:''):(best.AP?`권총 ${best.AP}점`:'');
   el.innerHTML=`<div class="hd"><h2 style="margin:0">🔥 내 기록</h2><span class="mu">연속 ${streak}일</span></div>
   ${bd.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${bd.map(t=>`<span class="ovc on">${t}</span>`).join('')}</div>`:'<div class="mu" style="margin-top:6px">일지를 쓰면 뱃지가 생겨요.</div>'}
   ${bl?`<div class="mu" style="margin-top:6px">10발 최고 · ${bl}</div>`:''}
-  ${goalRow('AP','권총','90')}${goalRow('AR','소총','100')}`;
+  <div class="row" style="margin-top:10px"><button class="sub${GE==='AP'?' on':''}" data-ge="AP" style="margin:0">권총</button><button class="sub${GE==='AR'?' on':''}" data-ge="AR" style="margin:0">소총</button></div>
+  ${GE==='AR'?goalRow('AR','소총','100'):goalRow('AP','권총','90')}`;
 }
-document.addEventListener('click',e=>{const ev=e.target.dataset&&e.target.dataset.gs;if(!ev)return;const v=+document.querySelector('[data-gv="'+ev+'"]').value;if(!(v>0))return;let G={};try{G=JSON.parse(localStorage.getItem('goals')||'{}')}catch(x){}G[ev]={mo:dstr(new Date()).slice(0,7),v};try{localStorage.setItem('goals',JSON.stringify(G))}catch(x){}bgRender()});
+document.addEventListener('click',e=>{const ge=e.target.dataset&&e.target.dataset.ge;if(ge){try{localStorage.setItem('goalEv',ge)}catch(x){}bgRender();return}const ev=e.target.dataset&&e.target.dataset.gs;if(!ev)return;const v=+document.querySelector('[data-gv="'+ev+'"]').value;if(!(v>0))return;let G={};try{G=JSON.parse(localStorage.getItem('goals')||'{}')}catch(x){}G[ev]={mo:dstr(new Date()).slice(0,7),v};try{localStorage.setItem('goals',JSON.stringify(G))}catch(x){}bgRender()});
 // 코치: 이번 주 제출 현황
 $('stb').onclick=async()=>{
   const b=$('stb');b.disabled=true;b.textContent='불러오는 중…';const d=new Date();d.setDate(d.getDate()-6);const from=dstr(d);
