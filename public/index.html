@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap');
 :root{--bg:#efe6d2;--card:#fbf7ec;--tx:#2a1f1c;--mu:#7a6a5f;--ac:#d9281c;--bd:#d9cdb3;--ok:#2f7d4f;--ink:#2a1f1c;--pk:#e84a8b;--sh:rgba(42,31,28,.9);--fd:'Black Han Sans','Do Hyeon','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1311;--card:#2a1f1c;--tx:#f3e8d0;--mu:#b5a38f;--ac:#ef4b3c;--bd:#4a3b34;--ok:#6cc58d;--ink:#f3e8d0;--sh:rgba(0,0,0,.75);color-scheme:dark}}
@@ -54,7 +54,7 @@ svg.tg{max-width:380px;margin:6px auto;touch-action:none;user-select:none;-webki
 .tgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tc{width:calc(50% - 5px)}.tc svg{border:1px solid var(--bd);border-radius:6px}
 .sec{margin-top:8px;font-size:14px;white-space:pre-wrap}.sec b{display:block;font-size:12px;color:var(--mu)}
 .rp{width:210mm;height:296mm;box-sizing:border-box;padding:12mm 13mm;page-break-after:auto;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111;font-size:10pt;line-height:1.45}.rp h1{font-size:20pt;margin:0 0 1mm}.rp h3{font-size:11pt;margin:5mm 0 2mm;border-bottom:.4mm solid #111;padding-bottom:1mm}.rp .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}.rp .kp div{border:.3mm solid #999;border-radius:2mm;padding:2.5mm;text-align:center}.rp .kp b{display:block;font-size:15pt}.rp .kp span{font-size:8pt;color:#555}.rp .tw{display:flex;gap:6mm;align-items:flex-start}.rp .tw svg{width:55mm;height:55mm;border:.3mm solid #999;border-radius:2mm}.rp .rcm{font-size:9pt;margin:1mm 0}
-button.sub.on{background:var(--ink);color:#fff}.mkr .mkb{padding:10px 0}.mkr .mkb.on{background:var(--ink);color:#fff}
+button.sub.on{background:var(--btn);color:var(--btx)}.mkr .mkb{padding:10px 0}.mkr .mkb.on{background:var(--btn);color:var(--btx)}
 .ovc{margin:0;padding:6px 10px;font-size:13px;border-radius:16px;background:var(--bd);color:var(--tx);border:0}.ovc.on{background:var(--ink);color:var(--bg)}#printroot{display:none}
 @media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important;margin:0!important}body>*:not(#printroot){display:none!important}#printroot{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pgp{width:210mm;height:296mm;display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;page-break-after:always;break-after:page;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111}
@@ -66,12 +66,29 @@ button.sub.on{background:var(--ink);color:#fff}.mkr .mkb{padding:10px 0}.mkr .mk
 .pc .x{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;white-space:pre-wrap}.pc .x b{font-size:8pt;color:#c1392b}.pc .co{border-top:.2mm solid #ccc;padding-top:1mm;margin-top:auto}
 }
 .ovk{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}.ovg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}.ovg div{height:26px;line-height:26px;text-align:center;font-size:11px;border-radius:4px;color:#fff}.ovg .h{color:var(--mu);height:16px;line-height:16px}.ovg .f{background:var(--bd);color:var(--mu)}
+/* ===== 도장·종이 일지 스킨 (앱 아이콘과 같은 분위기) ===== */
+:root{--bg:#f1e8d6;--card:#fcf8ee;--tx:#1f1815;--mu:#7a6a5f;--ac:#b82a22;--bd:#d2c5a8;--ink:#1f1815;--btn:#1f1815;--btx:#f3e8d0;--sh:rgba(0,0,0,0);--fd:'Noto Serif KR','Noto Serif CJK KR','Nanum Myeongjo','Apple SD Gothic Neo','Malgun Gothic',serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--btn:#f3e8d0;--btx:#1f1815}}
+:root[data-theme="dark"]{--btn:#f3e8d0;--btx:#1f1815}
+body{background-image:none}
+h2{font-weight:700;letter-spacing:0}
+.tot{font-weight:900}
+.card{border:1.5px solid var(--ink);border-radius:6px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--bd);padding:16px}
+input,select,textarea{border-radius:7px}
+button{background:var(--btn);color:var(--btx);border:1.5px solid var(--ink);border-radius:7px;font-weight:600;box-shadow:none;transform:none}
+button:active{transform:none;opacity:.8;box-shadow:none}
+button.sub{background:transparent;color:var(--tx);border:1.3px solid var(--ink)}
+button.alt{background:transparent;border:1.5px dashed var(--mu)}
+.brand{background:#1f1815;border:1.5px solid #1f1815;border-radius:8px;box-shadow:none;color:#f3e8d0}
+.brand::after{display:none}
+.brand img.sl{width:46px;height:46px;flex:none;display:block}
+.brand img.wm{height:34px;width:auto;display:block}
+.brand .sub2{font:600 11px/1 var(--fd);letter-spacing:.3em;color:#c9a96a;margin-top:5px;white-space:nowrap}
 </style>
 </head>
 <body>
 <main>
-<header class="brand"><svg class="bi" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#f3e8d0"/><circle cx="32" cy="32" r="21" fill="#2a1f1c"/><circle cx="32" cy="32" r="14" fill="#f3e8d0"/><circle cx="32" cy="32" r="7" fill="#e8445a"/><path d="M32 2v14M32 48v14M2 32h14M48 32h14" stroke="#2a1f1c" stroke-width="3" stroke-linecap="round"/></svg>
-<div><div class="bn">백발백중</div><div class="bt">SHOOTING LOG</div></div><select class="lng" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select></header>
+<header class="brand"><img class="sl" src="seal.png" alt=""><div><img class="wm" src="wm-song.png" alt="백발백중"><div class="sub2">SHOOTING LOG</div></div><select class="lng" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select></header>
 <div id="msg" class="card mu">불러오는 중…</div>
 <div id="bar" class="hd card hide" style="flex-wrap:wrap"><b id="who" style="flex:1 1 100%"></b><span style="display:flex;gap:6px;flex-wrap:wrap"><select class="lng" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select><button class="sub" id="pwb">비번변경</button> <button class="sub hide" id="delb" style="color:#d64545">계정삭제</button> <button class="sub" id="out">로그아웃</button></span></div>
 
