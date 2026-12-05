@@ -68,10 +68,12 @@ service cloud.firestore {
         isAdmin() || (isCoach() && resource.data.team == me().team));
       allow create: if signed() && request.auth.uid == uid && validNewUser(uid);
       allow update: if false;
-      // 선수 계정은 본인, 같은 팀 지도자, 관리자가 삭제할 수 있음 (지도자·관리자 계정은 삭제 불가)
-      allow delete: if signed() && resource.data.role == 'athlete' && (
+      // 선수 계정은 본인, 같은 팀 지도자, 관리자가 삭제할 수 있음
+      // 지도자 계정은 관리자만 삭제할 수 있음 (관리자 계정은 삭제 불가)
+      allow delete: if signed() && ((resource.data.role == 'athlete' && (
         request.auth.uid == uid || isAdmin()
-        || (isCoach() && resource.data.team == me().team));
+        || (isCoach() && resource.data.team == me().team)))
+        || (resource.data.role == 'coach' && isAdmin()));
     }
 
     // ---------- 가입 증명 (쓰기만 가능, 읽기 불가) ----------

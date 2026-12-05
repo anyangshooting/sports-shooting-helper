@@ -228,7 +228,7 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 <div id="detail"></div>
 </section>
 </main>
-<footer class="ft"><div><b>백발백중</b> · SHOOTING LOG <span class="ver">v2.4.0</span></div><div>만든이 · 안양사격장 박태준 코치 · <a href="mailto:parktj4747@naver.com" style="color:inherit">parktj4747@naver.com</a></div></footer>
+<footer class="ft"><div><b>백발백중</b> · SHOOTING LOG <span class="ver">v2.4.1</span></div><div>만든이 · 안양사격장 박태준 코치 · <a href="mailto:parktj4747@naver.com" style="color:inherit">parktj4747@naver.com</a></div><div style="opacity:.8">© 2026 박태준 코치 · 무단 복제·배포 금지</div></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -934,9 +934,18 @@ function renderMe(){
   $('mine').innerHTML=(myEntries.length?`<div class="mu" style="margin:0 4px 8px">${stats(myEntries)}</div>`:'')+feelHtml(myEntries)+myEntries.map(e=>entryHtml(e,'me')).join('');
   $('chart').innerHTML=chartSvg(myEntries);$('pchart').innerHTML=predChart(myEntries);try{bgRender()}catch(e){}
 }
+$('clist').onclick=e=>{
+  const t=e.target.closest&&e.target.closest('[data-cdel]');if(!t||!me||me.role!=='admin')return;e.preventDefault();
+  const id=t.dataset.cdel,nm=(t.parentNode.querySelector('b')||{}).textContent||'';if(!id||!nm)return;
+  modal({title:'지도자 계정 삭제',desc:`"${nm}" 지도자 계정이 지워지고 되돌릴 수 없어요. 그 팀의 선수 계정과 일지, 상담 일지, 훈련 계획은 그대로 남아요. 계속하려면 지도자 별칭을 똑같이 입력해주세요.`,fields:[{label:'지도자 별칭',type:'text'}],ok:'삭제',danger:true,run:async([v])=>{
+    if(v.trim()!==nm)throw '별칭이 달라요.';
+    try{await db.doc('users/'+id).delete()}catch(er){throw '삭제하지 못했어요. 다시 시도해주세요.'}
+    try{const h=await nickH(nm),r=db.doc('nickv/'+h),d=await r.get();await r.set({v:(d.exists?+d.data().v||0:0)+1})}catch(er){}
+    return {keep:`"${nm}" 지도자 계정을 삭제했어요.`}}});
+};
 function renderCoaches(c){
   c.sort((a,b)=>(a.teamName||'').localeCompare(b.teamName||''));
-  $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esu(x.name)+'</b> · '+(x.teamName?esu(x.teamName):'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString(LOC):'-')+'</div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
+  $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esu(x.name)+'</b> · '+(x.teamName?esu(x.teamName):'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString(LOC):'-')+' · <a href="#" data-cdel="'+esu(x.id)+'" style="color:#d64545">삭제</a></div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
 }
 function renderAth(){try{renderOvChips()}catch(e){}try{pxFill()}catch(e){}try{ppFill()}catch(e){}try{cnFill()}catch(e){}
   $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${isLive(a.id)?'🔴 ':''}${me&&me.role==='admin'&&a.teamName?esu(a.teamName)+' · ':''}${a.name?esu(a.name):'이름 없음'}</button>`).join(''):'아직 가입한 선수가 없어요.';
