@@ -1436,6 +1436,8 @@ $('cns').onclick=async()=>{
 /* ===== 공지사항 ===== */
 let nData=[];
 const nSeen=()=>{try{return +localStorage.getItem('nSeen')||0}catch(e){return 0}};
+/* 상단 배너를 누르면 새로고침하며 메인 화면으로 */
+{const hb=document.querySelector('header.brand');if(hb){hb.style.cursor='pointer';hb.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('select,a,button'))return;try{location.reload()}catch(er){}})}}
 const nSet=o=>{$('nwrap').classList.toggle('hide',!o);$('nar').textContent=o?'▲':'▼';if(o&&nData.length){try{localStorage.setItem('nSeen',String(nData[0].ts))}catch(e){}}nBadge()};
 const nBadge=()=>$('nnew').classList.toggle('hide',!(nData.length&&nData[0].ts>nSeen()&&$('nwrap').classList.contains('hide')));
 $('ntg').onclick=()=>nSet($('nwrap').classList.contains('hide'));$('ntg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ntg').click()}};
