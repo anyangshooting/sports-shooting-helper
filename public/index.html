@@ -107,7 +107,7 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 
 <div class="card hide" id="nbox"><h2 id="ntg" role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span>📢 공지사항<span id="nnew" class="hide" style="margin-left:8px;background:var(--ac);color:#fff;font-size:11px;padding:1px 6px;border-radius:4px;vertical-align:2px">NEW</span></span><span id="nar" class="mu" style="font-size:16px">▼</span></h2>
 <div id="nwrap" class="hide" style="margin-top:8px"><div id="nform" class="hide"><label>제목 (선택)</label><input id="nti" maxlength="60" placeholder="예: 12월 업데이트"><label>내용</label><textarea id="ntx" rows="4" maxlength="1500" placeholder="모두에게 보일 공지 내용을 적어주세요"></textarea><button id="nps" style="margin:6px 0 10px">공지 올리기</button><div class="mu" id="nms"></div></div><div id="nl"></div></div></div>
-<section id="home" class="hide"><div class="card hide" id="plbox"><h2 style="margin:0">📌 이번 주 훈련 계획 <span id="plpg" class="mu" style="font-size:14px"></span></h2><div class="mu" id="plwk"></div><div id="pll" style="margin-top:6px"></div></div>
+<section id="home" class="hide"><div class="card hide" id="plbox"><h2 style="margin:0">📌 이번 주 훈련 계획 <span id="plpg" class="mu" style="font-size:14px"></span></h2><div class="mu" id="plwk"></div><div id="pll" style="margin-top:6px"></div><div id="ppl" style="margin-top:6px"></div></div>
 <div class="card" id="bgh"></div>
 <div class="card" id="rkh"><div class="hd"><h2 style="margin:0">🏅 이번 달 랭킹</h2><button class="sub" data-go="rk">전체 보기</button></div><div id="rkhl" class="mu" style="margin-top:6px">불러오는 중…</div></div>
 <div class="card"><h2>무엇을 할까요?</h2>
@@ -198,6 +198,9 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 <label>주 선택</label><select id="plsel"><option value="0">이번 주</option><option value="1">다음 주</option></select><div class="mu" id="plrng"></div>
 <textarea id="plta" rows="5" placeholder="예: 정지훈련 10분 x 3회&#10;공격발 예언 20회&#10;25m 신호등 훈련 1회"></textarea>
 <div class="row"><button id="plsv" style="margin:6px 0 0">계획 저장</button><button id="pldl" class="sub" style="margin:6px 0 0">계획 지우기</button></div><div class="mu" id="plms"></div>
+<div style="margin-top:12px;padding-top:10px;border-top:1.5px dashed var(--bd)"><b>👤 선수별 개인 계획</b><div class="mu">공통 계획에 더해 이 선수에게만 보이는 할 일이에요. 한 줄에 하나씩, 최대 5개. 안 쓴 선수는 공통 계획만 보여요.</div>
+<label>선수</label><select id="ppa"></select><textarea id="ppta" rows="3" placeholder="예: 호흡 훈련 10분&#10;건식 30분"></textarea>
+<div class="row"><button id="ppsv" style="margin:6px 0 0">개인 계획 저장</button><button id="ppdl" class="sub" style="margin:6px 0 0">개인 계획 지우기</button></div><div class="mu" id="ppms"></div></div>
 <button id="plld" class="sub" style="margin:8px 0">이행 현황 불러오기</button><div id="plst"></div></div></div>
 <div class="card"><h2 id="sttg" role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">📋 이번 주 일지 제출 현황<span id="star" class="mu" style="font-size:16px">▼</span></h2><div id="stwrap" class="hide" style="margin-top:8px"><div class="mu">최근 7일 동안 쓴 일지 수예요. 컨디션이 낮게 이어진 선수는 ⚠로 표시돼요.</div><button id="stb" style="margin:6px 0">불러오기</button><div id="stl"></div></div></div>
 <div class="card"><h2 id="ovtg" role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">📅 선수별 출석 달력<span id="ovar" class="mu" style="font-size:16px">▼</span></h2>
@@ -225,7 +228,7 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 <div id="detail"></div>
 </section>
 </main>
-<footer class="ft"><div><b>백발백중</b> · SHOOTING LOG <span class="ver">v2.3.0</span></div><div>만든이 · 박태준 코치 · <a href="mailto:parktj4747@naver.com" style="color:inherit">parktj4747@naver.com</a></div></footer>
+<footer class="ft"><div><b>백발백중</b> · SHOOTING LOG <span class="ver">v2.4.0</span></div><div>만든이 · 안양사격장 박태준 코치 · <a href="mailto:parktj4747@naver.com" style="color:inherit">parktj4747@naver.com</a></div></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -935,7 +938,7 @@ function renderCoaches(c){
   c.sort((a,b)=>(a.teamName||'').localeCompare(b.teamName||''));
   $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esu(x.name)+'</b> · '+(x.teamName?esu(x.teamName):'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString(LOC):'-')+'</div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
 }
-function renderAth(){try{renderOvChips()}catch(e){}try{pxFill()}catch(e){}try{cnFill()}catch(e){}
+function renderAth(){try{renderOvChips()}catch(e){}try{pxFill()}catch(e){}try{ppFill()}catch(e){}try{cnFill()}catch(e){}
   $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${isLive(a.id)?'🔴 ':''}${me&&me.role==='admin'&&a.teamName?esu(a.teamName)+' · ':''}${a.name?esu(a.name):'이름 없음'}</button>`).join(''):'아직 가입한 선수가 없어요.';
 }
 function renderDetail(){
@@ -1119,7 +1122,7 @@ function leave(){
   rtStop(true);
   ovCache=null;$('ovbox').innerHTML='';$('ovb').textContent='출석 달력 불러오기';$('ovb').dataset.rf='';$('mdl').classList.add('hide');
   liveStop();Object.values(liveUnsubs).forEach(u=>u());liveUnsubs={};liveMap={};$('livebox').innerHTML='';
-  plCur=null;plMine={done:[]};$('plbox').classList.add('hide');$('plst').innerHTML='';
+  plCur=null;ppCur=null;plMine={done:[]};$('plbox').classList.add('hide');$('plst').innerHTML='';
   nData=[];$('nbox').classList.add('hide');$('nwrap').classList.add('hide');$('nar').textContent='▼';
   cnData=[];cnReset();$('cnl').innerHTML='';
   unsubs.forEach(u=>u());unsubs=[];if(unsubSel){unsubSel();unsubSel=null}
@@ -1509,13 +1512,34 @@ const wkStart=(off=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getD
 const wkKey=off=>dstr(wkStart(off));
 const wkRng=off=>{const a=wkStart(off),b=new Date(a);b.setDate(b.getDate()+6);return (a.getMonth()+1)+'/'+a.getDate()+'(월) ~ '+(b.getMonth()+1)+'/'+b.getDate()+'(일)'};
 let plCur=null,plMine={done:[]};
+/* ===== 선수별 개인 계획 ===== */
+let ppCur=null;
+const ppId=(ws,aid)=>me.team+'_'+ws+'_'+aid;
+function ppFill(){const a=$('ppa');if(!a||!me||me.role!=='coach')return;const v=a.value;a.innerHTML=athletes.map(x=>`<option value="${esc(x.id)}">${esc(x.name||'')}</option>`).join('');if(v&&athletes.some(x=>x.id===v))a.value=v;ppLoad()}
+async function ppLoad(){
+  if(!me||me.role!=='coach'||!$('ppa').value){if($('ppta'))$('ppta').value='';return}
+  try{const d=await db.doc('pplans/'+ppId(wkKey(+$('plsel').value),$('ppa').value)).get();$('ppta').value=d.exists?(d.data().items||[]).join('\n'):''}catch(e){}
+  $('ppms').textContent='';
+}
+$('ppa').onchange=ppLoad;
+$('ppsv').onclick=async()=>{
+  if(!me||me.role!=='coach')return;const aid=$('ppa').value,m=$('ppms');if(!aid){m.textContent='선수를 골라주세요.';return}
+  const ws=wkKey(+$('plsel').value),items=$('ppta').value.split('\n').map(x=>x.trim().slice(0,60)).filter(Boolean).slice(0,5);
+  if(!items.length){m.textContent='할 일을 한 줄 이상 적어주세요.';return}
+  try{await db.doc('pplans/'+ppId(ws,aid)).set({team:me.team,ws,aid,items,by:me.id,bn:String(me.name||'').slice(0,30),ts:Date.now()});m.textContent='저장했어요. 그 선수 첫 화면에만 보여요.'}catch(e){m.textContent='저장하지 못했어요.'}
+};
+$('ppdl').onclick=async()=>{
+  if(!me||me.role!=='coach')return;const aid=$('ppa').value;if(!aid)return;if(!confirm('이 선수의 개인 계획을 지울까요?'))return;
+  try{await db.doc('pplans/'+ppId(wkKey(+$('plsel').value),aid)).delete();$('ppta').value='';$('ppms').textContent='지웠어요.'}catch(e){$('ppms').textContent='지우지 못했어요.'}
+};
+
 const plSet=o=>{$('plwrap').classList.toggle('hide',!o);$('plar').textContent=o?'▲':'▼';try{localStorage.setItem('plOpen',o?'1':'0')}catch(e){}if(o)plLoad()};
 $('pltg').onclick=()=>plSet($('plwrap').classList.contains('hide'));$('pltg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pltg').click()}};
 async function plLoad(){
   if(!me||me.role!=='coach')return;const off=+$('plsel').value;$('plrng').textContent=wkRng(off);$('plst').innerHTML='';$('plms').textContent='';
   try{const d=await db.doc('plans/'+me.team+'_'+wkKey(off)).get();$('plta').value=d.exists?(d.data().items||[]).join('\n'):''}catch(e){$('plms').textContent='불러오지 못했어요.'}
 }
-$('plsel').onchange=plLoad;
+$('plsel').onchange=()=>{plLoad();ppLoad()};
 $('plsv').onclick=async()=>{
   if(!me||me.role!=='coach')return;const off=+$('plsel').value,items=$('plta').value.split('\n').map(x=>x.trim().slice(0,60)).filter(Boolean).slice(0,8),m=$('plms');
   if(!items.length){m.textContent='할 일을 한 줄 이상 적어주세요.';return}
@@ -1528,35 +1552,41 @@ $('pldl').onclick=async()=>{
 $('plld').onclick=async()=>{
   if(!me||me.role!=='coach')return;const off=+$('plsel').value,ws=wkKey(off),b=$('plld');b.disabled=true;
   try{
-    const pd=await db.doc('plans/'+me.team+'_'+ws).get();if(!pd.exists){$('plst').innerHTML='<div class="mu">이 주에는 저장된 계획이 없어요.</div>';b.disabled=false;return}
-    const items=pd.data().items||[],n=items.length;
-    const rows=await Promise.all(athletes.map(async a=>{const d=await db.doc('users/'+a.id+'/pc/'+ws).get();const done=d.exists?(d.data().done||[]).filter(i=>i<n):[];return{a,done}}));
-    rows.sort((x,y)=>x.done.length-y.done.length);
-    $('plst').innerHTML=rows.map(({a,done})=>`<div style="padding:6px 0;border-bottom:1px dashed var(--bd)"><div class="hd"><span>${esu(a.name||'')}</span><span class="mu">${done.length}/${n}</span></div><div class="mu">${items.map((t,i)=>(done.includes(i)?'✔ ':'○ ')+esu(t)).join('<br>')}</div></div>`).join('')||'<div class="mu">선수가 없어요.</div>';
+    const pd=await db.doc('plans/'+me.team+'_'+ws).get();
+    const pq=await db.collection('pplans').where('team','==',me.team).where('ws','==',ws).get();const pmap={};pq.docs.forEach(d=>{pmap[d.data().aid]=d.data().items||[]});
+    if(!pd.exists&&!pq.docs.length){$('plst').innerHTML='<div class="mu">이 주에는 저장된 계획이 없어요.</div>';b.disabled=false;return}
+    const items=pd.exists?(pd.data().items||[]):[],n=items.length;
+    const rows=await Promise.all(athletes.map(async a=>{const d=await db.doc('users/'+a.id+'/pc/'+ws).get();const dd=d.exists?d.data():{};const pi=pmap[a.id]||[];const done=(dd.done||[]).filter(i=>i<n),pdone=(dd.pdone||[]).filter(i=>i<pi.length);return{a,done,pdone,pi}}));
+    rows.sort((x,y)=>(x.done.length+x.pdone.length)/((n+x.pi.length)||1)-(y.done.length+y.pdone.length)/((n+y.pi.length)||1));
+    $('plst').innerHTML=rows.map(({a,done,pdone,pi})=>`<div style="padding:6px 0;border-bottom:1px dashed var(--bd)"><div class="hd"><span>${esu(a.name||'')}</span><span class="mu">${done.length+pdone.length}/${n+pi.length}</span></div><div class="mu">${items.map((t,i)=>(done.includes(i)?'✔ ':'○ ')+esu(t)).join('<br>')}${pi.length?(n?'<br>':'')+'<b>개인</b><br>'+pi.map((t,i)=>(pdone.includes(i)?'✔ ':'○ ')+esu(t)).join('<br>'):''}</div></div>`).join('')||'<div class="mu">선수가 없어요.</div>';
   }catch(e){$('plst').innerHTML='<div class="mu">불러오지 못했어요.</div>'}
   b.disabled=false;b.textContent='새로 고침';
 };
 try{if(localStorage.getItem('plOpen')==='1'){$('plwrap').classList.remove('hide');$('plar').textContent='▲'}}catch(e){}
 function plRender(){
-  const box=$('plbox');if(!plCur||!plCur.items||!plCur.items.length){box.classList.add('hide');return}
-  const n=plCur.items.length,done=(plMine.done||[]).filter(i=>i<n);
-  box.classList.remove('hide');$('plwk').textContent=wkRng(0);$('plpg').textContent=done.length+'/'+n+' 완료';
-  $('pll').innerHTML=plCur.items.map((t,i)=>`<button type="button" class="sub ${done.includes(i)?'on':''}" data-pl="${i}" style="text-align:left;margin:4px 0">${done.includes(i)?'✔':'○'} ${esu(t)}</button>`).join('');
+  const box=$('plbox'),ci=(plCur&&plCur.items)||[],pi=(ppCur&&ppCur.items)||[];if(!ci.length&&!pi.length){box.classList.add('hide');return}
+  const n=ci.length,done=(plMine.done||[]).filter(i=>i<n),pdone=(plMine.pdone||[]).filter(i=>i<pi.length);
+  box.classList.remove('hide');$('plwk').textContent=wkRng(0);$('plpg').textContent=(done.length+pdone.length)+'/'+(n+pi.length)+' 완료';
+  $('pll').innerHTML=ci.map((t,i)=>`<button type="button" class="sub ${done.includes(i)?'on':''}" data-pl="${i}" style="text-align:left;margin:4px 0">${done.includes(i)?'✔':'○'} ${esu(t)}</button>`).join('');
+  $('ppl').innerHTML=pi.length?'<div class="mu" style="margin-top:8px">👤 나만의 계획 (지도자가 정해 줬어요)</div>'+pi.map((t,i)=>`<button type="button" class="sub ${pdone.includes(i)?'on':''}" data-pp="${i}" style="text-align:left;margin:4px 0">${pdone.includes(i)?'✔':'○'} ${esu(t)}</button>`).join(''):'';
 }
-$('pll').onclick=async e=>{
-  const t=e.target.closest&&e.target.closest('[data-pl]');if(!t||!me||me.role!=='athlete'||!plCur)return;const i=+t.dataset.pl,cur=plMine.done||[];
-  const nd=cur.includes(i)?cur.filter(x=>x!==i):[...cur,i].sort((a,b)=>a-b);plMine={done:nd};plRender();
-  try{await db.doc('users/'+me.id+'/pc/'+wkKey(0)).set({done:nd,ts:Date.now()})}catch(er){}
+$('plbox').onclick=async e=>{
+  const t=e.target.closest&&e.target.closest('[data-pl],[data-pp]');if(!t||!me||me.role!=='athlete')return;
+  const k=t.dataset.pp!==undefined?'pdone':'done',i=+(t.dataset.pp!==undefined?t.dataset.pp:t.dataset.pl),cur=plMine[k]||[];
+  const nd=cur.includes(i)?cur.filter(x=>x!==i):[...cur,i].sort((a,b)=>a-b);plMine={...plMine,[k]:nd};plRender();
+  const out={done:plMine.done||[],ts:Date.now()};if(plMine.pdone&&plMine.pdone.length||k==='pdone')out.pdone=plMine.pdone||[];
+  try{await db.doc('users/'+me.id+'/pc/'+wkKey(0)).set(out)}catch(er){}
 };
 function plStart(){
   if(!me||me.role!=='athlete'||!me.team)return;plCur=null;plMine={done:[]};
   unsubs.push(db.doc('plans/'+me.team+'_'+wkKey(0)).onSnapshot(s=>{plCur=s.exists?s.data():null;plRender()},()=>{}));
   unsubs.push(db.doc('users/'+me.id+'/pc/'+wkKey(0)).onSnapshot(s=>{plMine=s.exists?s.data():{done:[]};plRender()},()=>{}));
+  ppCur=null;unsubs.push(db.doc('pplans/'+me.team+'_'+wkKey(0)+'_'+me.id).onSnapshot(s=>{ppCur=s.exists?s.data():null;plRender()},()=>{}));
 }
 
 /* ===== 지도자 대리 입력 (대회용) ===== */
 let proxy=null;
-function pxFill(){const a=$('pxa');if(!a||!me||me.role!=='coach')return;const v=a.value;a.innerHTML=athletes.map(x=>`<option value="${esc(x.id)}">${esc(x.name||'')}</option>`).join('');if(v&&athletes.some(x=>x.id===v))a.value=v}
+function pxFill(){const a=$('pxa');if(a&&a.closest('.card')&&me)a.closest('.card').style.display=me.role==='coach'?'':'none';if(!a||!me||me.role!=='coach')return;const v=a.value;a.innerHTML=athletes.map(x=>`<option value="${esc(x.id)}">${esc(x.name||'')}</option>`).join('');if(v&&athletes.some(x=>x.id===v))a.value=v}
 function pxApply(){const on=!!proxy;$('pxb').classList.toggle('hide',!on);if(on)$('pxn').textContent=proxy.name;document.querySelectorAll('.pxh').forEach(e=>e.style.display=on?'none':'');if($('mlive'))$('mlive').style.display=on?'none':''}
 $('pxgo').onclick=()=>{const id=$('pxa').value,a=athletes.find(x=>x.id===id);if(!a){$('pxm').textContent='선수를 골라주세요.';return}$('pxm').textContent='';proxy={id:a.id,name:a.name||''};go('me')};
 const stSet=o=>{$('stwrap').classList.toggle('hide',!o);$('star').textContent=o?'▲':'▼';try{localStorage.setItem('stOpen',o?'1':'0')}catch(e){}};$('sttg').onclick=()=>stSet($('stwrap').classList.contains('hide'));$('sttg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('sttg').click()}};try{if(localStorage.getItem('stOpen')==='1')stSet(true)}catch(e){}

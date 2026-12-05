@@ -367,10 +367,29 @@ service cloud.firestore {
         || (isCoach() && get(/databases/$(database)/documents/users/$(uid)).data.team == me().team));
       allow create, update: if signed() && request.auth.uid == uid && hasProfile() && me().role == 'athlete'
         && ws.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && request.resource.data.keys().hasOnly(['done', 'ts'])
+        && request.resource.data.keys().hasOnly(['done', 'pdone', 'ts'])
         && request.resource.data.done is list && request.resource.data.done.size() <= 8
+        && (!('pdone' in request.resource.data) || (request.resource.data.pdone is list && request.resource.data.pdone.size() <= 5))
         && request.resource.data.ts is number;
       allow delete: if false;
+    }
+
+    // ---------- 선수별 개인 훈련 계획 (같은 팀 지도자가 쓰고, 그 선수와 같은 팀 지도자만 읽기) ----------
+    match /pplans/{pid} {
+      allow read: if signed() && (isAdmin()
+        || (hasProfile() && resource.data.team == me().team && (isCoach() || resource.data.aid == request.auth.uid)));
+      allow create, update: if isCoach()
+        && request.resource.data.keys().hasOnly(['team', 'ws', 'aid', 'items', 'by', 'bn', 'ts'])
+        && request.resource.data.team == me().team
+        && request.resource.data.ws is string && request.resource.data.ws.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.aid is string && request.resource.data.aid.size() <= 128
+        && get(/databases/$(database)/documents/users/$(request.resource.data.aid)).data.team == me().team
+        && pid == request.resource.data.team + '_' + request.resource.data.ws + '_' + request.resource.data.aid
+        && request.resource.data.items is list && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 5
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.bn is string && request.resource.data.bn.size() <= 30
+        && request.resource.data.ts is number;
+      allow delete: if isCoach() && resource.data.team == me().team;
     }
 
     // ---------- 선수 상담 일지 (같은 팀 지도자와 관리자만 읽기, 쓴 지도자만 수정·삭제) ----------
