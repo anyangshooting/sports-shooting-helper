@@ -141,19 +141,28 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/users/$(uid)).data.team == me().team;
       }
       allow read: if signed() && (request.auth.uid == uid || isAdmin() || sameTeamCoach());
-      allow create: if signed() && request.auth.uid == uid && hasProfile() && me().role == 'athlete'
-        && request.resource.data.keys().hasOnly(['date', 'wd', 'weather', 'event', 'place', 'time',
+      function entryOk(d) {
+        return d.keys().hasOnly(['date', 'wd', 'weather', 'event', 'place', 'time',
           'cond', 'title', 'targets', 'total', 'detail', 'next', 'ts', 'mood', 'focus',
-          'sleep', 'body', 'calm', 'energy', 'feel'])
-        && (!('sleep' in request.resource.data) || (request.resource.data.sleep is int && request.resource.data.sleep >= 1 && request.resource.data.sleep <= 5))
-        && (!('body' in request.resource.data) || (request.resource.data.body is int && request.resource.data.body >= 1 && request.resource.data.body <= 5))
-        && (!('calm' in request.resource.data) || (request.resource.data.calm is int && request.resource.data.calm >= 1 && request.resource.data.calm <= 5))
-        && (!('energy' in request.resource.data) || (request.resource.data.energy is int && request.resource.data.energy >= 1 && request.resource.data.energy <= 5))
-        && (!('feel' in request.resource.data) || (request.resource.data.feel is list && request.resource.data.feel.size() <= 8))
-        && (!('mood' in request.resource.data) || (request.resource.data.mood is int && request.resource.data.mood >= 1 && request.resource.data.mood <= 5))
-        && (!('focus' in request.resource.data) || (request.resource.data.focus is int && request.resource.data.focus >= 1 && request.resource.data.focus <= 5))
-        && request.resource.data.detail.size() <= 5000
-        && request.resource.data.next.size() <= 5000;
+          'sleep', 'body', 'calm', 'energy', 'feel', 'by', 'bn'])
+          && (!('mood' in d) || (d.mood is int && d.mood >= 1 && d.mood <= 5))
+          && (!('focus' in d) || (d.focus is int && d.focus >= 1 && d.focus <= 5))
+          && (!('sleep' in d) || (d.sleep is int && d.sleep >= 1 && d.sleep <= 5))
+          && (!('body' in d) || (d.body is int && d.body >= 1 && d.body <= 5))
+          && (!('calm' in d) || (d.calm is int && d.calm >= 1 && d.calm <= 5))
+          && (!('energy' in d) || (d.energy is int && d.energy >= 1 && d.energy <= 5))
+          && (!('feel' in d) || (d.feel is list && d.feel.size() <= 8))
+          && d.detail.size() <= 5000
+          && d.next.size() <= 5000;
+      }
+      // 선수 본인이 쓰기 (지도자 입력 표시는 못 붙임)
+      allow create: if signed() && request.auth.uid == uid && hasProfile() && me().role == 'athlete'
+        && entryOk(request.resource.data)
+        && !('by' in request.resource.data) && !('bn' in request.resource.data);
+      // 대회 때 같은 팀 지도자가 선수 대신 쓰기
+      allow create: if sameTeamCoach() && entryOk(request.resource.data)
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.bn is string && request.resource.data.bn.size() <= 30;
       // 코치와 관리자는 코멘트 칸만 고칠 수 있음
       allow update: if signed() && (isAdmin() || sameTeamCoach())
         && request.resource.data.diff(resource.data).affectedKeys()

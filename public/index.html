@@ -152,6 +152,7 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 <div id="lt" style="background:#555;width:min(80vw,320px);aspect-ratio:1;border-radius:50%;margin:20px auto"></div>
 <button id="kgo">시작</button></div></section>
 <section id="me" class="hide"><button class="sub back" data-go="home" style="margin-bottom:8px">← 메뉴</button>
+<div class="card hide" id="pxb"><b id="pxn"></b> 선수 대신 입력 중<div class="mu">저장하면 선수 일지에 "지도자 입력"으로 표시돼요. 다른 선수는 위 ← 메뉴로 나가서 다시 골라주세요.</div></div>
 <div class="card">
 <h2>오늘의 일지</h2>
 <div class="row"><div><label>날짜</label><input id="fd" type="date"></div><div><label>날씨</label><input id="fw" placeholder="맑음"></div></div>
@@ -182,14 +183,16 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 <h2 style="margin-top:14px">다음 훈련 대비사항</h2><div class="mu">기억해야 할 사항, 보완 사항 등</div><textarea id="fnext"></textarea>
 <button id="add">일지 저장</button>
 </div>
-<div class="card"><h2>총점 추이</h2><div id="chart" class="mu"></div></div>
-<div class="card"><h2>🔵 예언 적중 추이 <span class="mu">(평균 오차 mm · 낮을수록 정확)</span></h2><div id="pchart" class="mu"></div></div>
-<div class="card"><h2>💾 내 일지 백업 · 복원</h2><div class="mu">내 일지를 파일로 저장해 두었다가, 문제가 생기면 다시 불러올 수 있어요.</div><div class="row" style="margin-top:6px"><button id="mbk" class="sub" style="margin:0">백업 파일 내려받기</button><button id="mrs" class="sub" style="margin:0">백업 파일에서 복원</button></div><input type="file" id="mrf" accept=".json,application/json" class="hide"><div class="mu" id="mrm" style="margin-top:6px"></div></div>
-<div id="mine"></div>
+<div class="card pxh"><h2>총점 추이</h2><div id="chart" class="mu"></div></div>
+<div class="card pxh"><h2>🔵 예언 적중 추이 <span class="mu">(평균 오차 mm · 낮을수록 정확)</span></h2><div id="pchart" class="mu"></div></div>
+<div class="card pxh"><h2>💾 내 일지 백업 · 복원</h2><div class="mu">내 일지를 파일로 저장해 두었다가, 문제가 생기면 다시 불러올 수 있어요.</div><div class="row" style="margin-top:6px"><button id="mbk" class="sub" style="margin:0">백업 파일 내려받기</button><button id="mrs" class="sub" style="margin:0">백업 파일에서 복원</button></div><input type="file" id="mrf" accept=".json,application/json" class="hide"><div class="mu" id="mrm" style="margin-top:6px"></div></div>
+<div id="mine" class="pxh"></div>
 </section>
 
 <section id="coach" class="hide"><div id="tinfo"></div><div id="clist"></div>
 <div class="card"><div class="row"><button data-go="bd">💬 익명게시판</button><button data-go="rm">🏆 대결방</button></div><div class="row" style="margin-top:6px"><button data-go="rk">🏅 랭킹</button></div></div>
+<div class="card"><h2>🏟 대회 입력 (선수 대신)</h2><div class="mu">대회 사대에는 휴대폰을 가져갈 수 없으니, 지도자가 선수의 탄착과 격발타임을 대신 입력해요. 선수 일지에 "지도자 입력"으로 저장돼요.</div>
+<label>선수</label><select id="pxa"></select><button id="pxgo" style="margin-top:8px">입력 화면 열기</button><div class="mu" id="pxm"></div></div>
 <div class="card"><h2 id="pltg" role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">📌 주간 훈련 계획<span id="plar" class="mu" style="font-size:16px">▼</span></h2>
 <div id="plwrap" class="hide" style="margin-top:8px"><div class="mu">팀 선수들에게 이번 주(또는 다음 주) 할 일을 알려 주고, 선수가 체크한 이행 현황을 볼 수 있어요. 한 줄에 하나씩, 최대 8개예요.</div>
 <label>주 선택</label><select id="plsel"><option value="0">이번 주</option><option value="1">다음 주</option></select><div class="mu" id="plrng"></div>
@@ -222,7 +225,7 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 <div id="detail"></div>
 </section>
 </main>
-<footer class="ft"><div><b>백발백중</b> · SHOOTING LOG <span class="ver">v2.2.0</span></div><div>만든이 · 박태준 코치 (안양사격장 아카데미)</div></footer>
+<footer class="ft"><div><b>백발백중</b> · SHOOTING LOG <span class="ver">v2.3.0</span></div><div>만든이 · 박태준 코치 · <a href="mailto:parktj4747@naver.com" style="color:inherit">parktj4747@naver.com</a></div></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -827,7 +830,7 @@ function entryHtml(e,mode){
   if(mode==='me')extra=`<div style="margin-top:8px"><button class="sub" data-del="${esc(e.id)}">삭제</button></div>`;
   if(mode==='coach')extra=`<label>코치 코멘트 (작성: ${esu(me.name)})</label><textarea data-cm="${esc(e.id)}">${esc(e.coach||'')}</textarea><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${phrases().map((t,i)=>`<span class="ovc" data-ph="${i}|${esc(e.id)}" style="cursor:pointer">${esu(t)} <b data-phd="${i}" style="opacity:.6">×</b></span>`).join('')}<span class="ovc" data-phs="${esc(e.id)}" style="cursor:pointer">＋ 문구로 저장</span></div><button data-save="${esc(e.id)}">코멘트 저장</button>${e.coach?`<button class="sub" data-cdel="${esc(e.id)}" style="margin-top:6px">코멘트 삭제</button>`:''}`;
   return `<div class="card"><div class="hd"><div><b>${esc(e.date)}${e.wd?'('+esc(e.wd)+')':''}</b><div class="mu">${head}</div></div><div class="tot">${e.event==='공기소총 10m'&&typeof e.total==='number'?e.total.toFixed(1):(e.total!=null?esc(e.total):'')}</div></div>
-  ${e.title?`<div style="margin-top:6px"><b>${esu(e.title)}</b></div>`:''}${e.cond?`<div class="mu">컨디션: ${esu(e.cond)}</div>`:''}${e.mood?`<div class="mu">컨디션 ${e.mood}/5 · 집중 ${e.focus||'-'}/5</div>`:''}${xLine(e)}${halves(e)?`<div class="mu">${halves(e)}</div>`:''}
+  ${e.bn?`<div class="mu">🏟 지도자 입력 (${esu(e.bn)})</div>`:''}${e.title?`<div style="margin-top:6px"><b>${esu(e.title)}</b></div>`:''}${e.cond?`<div class="mu">컨디션: ${esu(e.cond)}</div>`:''}${e.mood?`<div class="mu">컨디션 ${e.mood}/5 · 집중 ${e.focus||'-'}/5</div>`:''}${xLine(e)}${halves(e)?`<div class="mu">${halves(e)}</div>`:''}
   ${tg?`<div class="tgs">${tg}</div>`:''}
   ${e.detail?`<div class="sec"><b>훈련 세부 내용</b>${esu(e.detail)}</div>`:''}${e.next?`<div class="sec"><b>다음 훈련 대비사항</b>${esu(e.next)}</div>`:''}
   ${cm}${extra}</div>`;
@@ -932,7 +935,7 @@ function renderCoaches(c){
   c.sort((a,b)=>(a.teamName||'').localeCompare(b.teamName||''));
   $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esu(x.name)+'</b> · '+(x.teamName?esu(x.teamName):'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString(LOC):'-')+'</div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
 }
-function renderAth(){try{renderOvChips()}catch(e){}try{cnFill()}catch(e){}
+function renderAth(){try{renderOvChips()}catch(e){}try{pxFill()}catch(e){}try{cnFill()}catch(e){}
   $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${isLive(a.id)?'🔴 ':''}${me&&me.role==='admin'&&a.teamName?esu(a.teamName)+' · ':''}${a.name?esu(a.name):'이름 없음'}</button>`).join(''):'아직 가입한 선수가 없어요.';
 }
 function renderDetail(){
@@ -1396,7 +1399,7 @@ async function rkHome(){
 document.addEventListener('click',async e=>{const d=e.target.dataset||{};
   if(d.rs){rkS=d.rs;rkLoad()}else if(d.rt){rkT=d.rt;rkLoad()}
   else if(d.rx){if(!confirm('이 선수의 랭킹 포인트를 초기화할까요? (누적과 이번 달)'))return;try{const b=db.batch();b.delete(db.doc('ranks/'+d.rx));b.delete(db.doc('rankm/'+ym()+'/u/'+d.rx));await b.commit();rkLoad()}catch(x){alert('초기화하지 못했어요.')}}});
-function go(n){if(n==='back')n=(me&&me.role!=='athlete')?'':'home';['home','tm','me','t25','bd','rm','gt','rk'].forEach(i=>$(i).classList.toggle('hide',i!==n));if(me&&me.role!=='athlete')$('coach').classList.toggle('hide',n!=='');if(n!=='tm'&&hw)hwStop();if(n!=='t25'&&kt)kStop();if(n==='bd')bdOn();else bdOff();if(n==='rm')rmOn();else rmOff();if(n==='rk')rkLoad();if(n==='home'){rkHome();try{bgRender()}catch(e){}}window.scrollTo(0,0)}
+function go(n){if(n==='back')n=(me&&me.role!=='athlete')?'':'home';if(n==='home'&&me&&me.role!=='athlete')n='';if(n!=='me'&&proxy){proxy=null}try{pxApply()}catch(e){}['home','tm','me','t25','bd','rm','gt','rk'].forEach(i=>$(i).classList.toggle('hide',i!==n));if(me&&me.role!=='athlete')$('coach').classList.toggle('hide',n!=='');if(n!=='tm'&&hw)hwStop();if(n!=='t25'&&kt)kStop();if(n==='bd')bdOn();else bdOff();if(n==='rm')rmOn();else rmOff();if(n==='rk')rkLoad();if(n==='home'){rkHome();try{bgRender()}catch(e){}}window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-go]');if(t)go(t.dataset.go);const n=e.target.dataset&&e.target.dataset.kn;if(n)$('kn').value=n});
 let kt=null,kwl=null;
 function fillK(){const o={st:[150,20,10],rp:[8,6,4],rf:[3]}[$('ke').value];$('kg').innerHTML=o.map(x=>`<option value="${x}">초록 ${x}초</option>`).join('');$('kw').classList.toggle('hide',o.length<2)}
@@ -1419,12 +1422,12 @@ $('add').onclick=async()=>{
   const hasShots=targets.some(g=>g.shots.length);
   const d=$('fd').value,wd=d?['일','월','화','수','목','금','토'][new Date(d+'T00:00:00').getDay()]:'';
   const total=Math.round(targets.reduce((t,g)=>t+sum(g.shots),0)*10)/10;
-  const cmpMsg=hasShots?cmpText($('fe').value,d,targets):'';
+  const px=proxy,cmpMsg=hasShots&&!px?cmpText($('fe').value,d,targets):'';
   try{
-    await db.collection('users/'+me.id+'/entries').add({date:d,wd,weather:$('fw').value.trim(),event:$('fe').value,place:$('fp').value.trim(),time:$('ft').value.trim(),cond:$('fc').value.trim(),title:$('ftitle').value.trim(),targets,...(hasShots?{total}:{}),detail:$('fdet').value.trim(),next:$('fnext').value.trim(),ts:Date.now(),...(fMood?{mood:fMood}:{}),...(fFocus?{focus:fFocus}:{}),...Object.fromEntries(Object.entries(fX).filter(([k,v])=>v)),...(fFeel.length?{feel:fFeel}:{})});
+    await db.collection('users/'+(px?px.id:me.id)+'/entries').add({...(px?{by:me.id,bn:String(me.name||'').slice(0,30)}:{}),date:d,wd,weather:$('fw').value.trim(),event:$('fe').value,place:$('fp').value.trim(),time:$('ft').value.trim(),cond:$('fc').value.trim(),title:$('ftitle').value.trim(),targets,...(hasShots?{total}:{}),detail:$('fdet').value.trim(),next:$('fnext').value.trim(),ts:Date.now(),...(fMood?{mood:fMood}:{}),...(fFocus?{focus:fFocus}:{}),...Object.fromEntries(Object.entries(fX).filter(([k,v])=>v)),...(fFeel.length?{feel:fFeel}:{})});
     liveStop();rtStop(true);draft=[{type:EV[$('fe').value],shots:[]}];recDay=false;renderDraft();
     ['fw','fp','ft','fc','ftitle','fdet','fnext'].forEach(i=>$(i).value='');fMood=0;fFocus=0;fX={sleep:0,body:0,calm:0,energy:0};fFeel=[];mkPaint();
-    window.scrollTo({top:0,behavior:'smooth'});if(cmpMsg)toast(cmpMsg);
+    window.scrollTo({top:0,behavior:'smooth'});if(px)toast('✔ '+px.name+' 선수 기록을 저장했어요');else if(cmpMsg)toast(cmpMsg);
   }catch(e){alert('저장하지 못했어요. 잠시 후 다시 시도해주세요.')}
 };
 $('mine').onclick=async e=>{const id=e.target.dataset&&e.target.dataset.del;if(id&&confirm('이 기록을 삭제할까요?')){try{await db.doc('users/'+me.id+'/entries/'+id).delete()}catch(x){alert('삭제하지 못했어요.')}}};
@@ -1550,6 +1553,12 @@ function plStart(){
   unsubs.push(db.doc('plans/'+me.team+'_'+wkKey(0)).onSnapshot(s=>{plCur=s.exists?s.data():null;plRender()},()=>{}));
   unsubs.push(db.doc('users/'+me.id+'/pc/'+wkKey(0)).onSnapshot(s=>{plMine=s.exists?s.data():{done:[]};plRender()},()=>{}));
 }
+
+/* ===== 지도자 대리 입력 (대회용) ===== */
+let proxy=null;
+function pxFill(){const a=$('pxa');if(!a||!me||me.role!=='coach')return;const v=a.value;a.innerHTML=athletes.map(x=>`<option value="${esc(x.id)}">${esc(x.name||'')}</option>`).join('');if(v&&athletes.some(x=>x.id===v))a.value=v}
+function pxApply(){const on=!!proxy;$('pxb').classList.toggle('hide',!on);if(on)$('pxn').textContent=proxy.name;document.querySelectorAll('.pxh').forEach(e=>e.style.display=on?'none':'');if($('mlive'))$('mlive').style.display=on?'none':''}
+$('pxgo').onclick=()=>{const id=$('pxa').value,a=athletes.find(x=>x.id===id);if(!a){$('pxm').textContent='선수를 골라주세요.';return}$('pxm').textContent='';proxy={id:a.id,name:a.name||''};go('me')};
 const stSet=o=>{$('stwrap').classList.toggle('hide',!o);$('star').textContent=o?'▲':'▼';try{localStorage.setItem('stOpen',o?'1':'0')}catch(e){}};$('sttg').onclick=()=>stSet($('stwrap').classList.contains('hide'));$('sttg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('sttg').click()}};try{if(localStorage.getItem('stOpen')==='1')stSet(true)}catch(e){}
 const ovSet=o=>{$('ovwrap').classList.toggle('hide',!o);$('ovar').textContent=o?'▲':'▼';try{localStorage.setItem('ovOpen',o?'1':'0')}catch(e){}};$('ovtg').onclick=()=>ovSet($('ovwrap').classList.contains('hide'));$('ovtg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ovtg').click()}};try{if(localStorage.getItem('ovOpen')==='1')ovSet(true)}catch(e){}
 $('ovp').onclick=()=>ovGo(-1);$('ovn').onclick=()=>ovGo(1);renderOv();
