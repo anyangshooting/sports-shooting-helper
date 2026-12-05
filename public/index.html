@@ -96,7 +96,7 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 <div class="tabs"><button id="aIn" class="on">로그인</button><button id="aUp">가입</button></div>
 <label>별칭 (실명·학교 이름은 쓰지 마세요)</label><input id="an" maxlength="20" autocomplete="username">
 <label id="apl">비밀번호 (4자 이상)</label><input id="ap" type="password" autocomplete="current-password">
-<div id="roleW" class="hide"><label>가입 종류</label><select id="ar"><option value="athlete">선수</option><option value="coach">지도자(코치)</option><option value="admin">관리자</option></select></div>
+<div id="roleW" class="hide"><label>가입 종류</label><select id="ar"><option value="athlete">선수</option><option value="coach">지도자(코치)</option></select></div>
 <div id="teamW" class="hide"><label>소속팀 (예: 서울고, 안양사격장)</label><input id="at" maxlength="20" autocomplete="off"></div>
 <div id="tcodeW" class="hide"><label>팀 가입 코드 (지도자에게 받은 6자리)</label><input id="atc" maxlength="6" autocomplete="off" autocapitalize="characters"></div>
 <div id="codeW" class="hide"><label id="acl">코치 인증번호</label><input id="ac" type="password" autocomplete="off"></div>
@@ -184,11 +184,12 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 
 <section id="coach" class="hide"><div id="tinfo"></div><div id="clist"></div>
 <div class="card"><div class="row"><button data-go="bd">💬 익명게시판</button><button data-go="rm">🏆 대결방</button></div><div class="row" style="margin-top:6px"><button data-go="rk">🏅 랭킹</button></div></div>
-<div class="card"><h2>📋 이번 주 일지 제출 현황</h2><div class="mu">최근 7일 동안 쓴 일지 수예요. 컨디션이 낮게 이어진 선수는 ⚠로 표시돼요.</div><button id="stb" style="margin:6px 0">불러오기</button><div id="stl"></div></div>
-<div class="card"><h2>📅 선수별 출석 달력</h2>
+<div class="card"><h2 id="sttg" role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">📋 이번 주 일지 제출 현황<span id="star" class="mu" style="font-size:16px">▼</span></h2><div id="stwrap" class="hide" style="margin-top:8px"><div class="mu">최근 7일 동안 쓴 일지 수예요. 컨디션이 낮게 이어진 선수는 ⚠로 표시돼요.</div><button id="stb" style="margin:6px 0">불러오기</button><div id="stl"></div></div></div>
+<div class="card"><h2 id="ovtg" role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">📅 선수별 출석 달력<span id="ovar" class="mu" style="font-size:16px">▼</span></h2>
+<div id="ovwrap" class="hide" style="margin-top:8px">
 <div class="row" style="align-items:center"><button id="ovp" class="sub" style="margin:0">◀</button><div id="ovm" style="text-align:center;font-weight:700"></div><button id="ovn" class="sub" style="margin:0">▶</button></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px"><span><i class="ovk" style="background:#2e9e5b"></i>2시간</span><span><i class="ovk" style="background:#d64545"></i>2시간 미만</span><span><i class="ovk" style="background:#2f6fdb"></i>2시간 초과</span><span><i class="ovk" style="background:#222"></i>미출석</span><span><i class="ovk" style="background:#9aa0a6"></i>시간 미입력</span></div>
-<div class="mu">볼 선수를 골라주세요 (선택은 저장돼요)</div><div id="ovchips" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div><button id="ovb" style="margin:0 0 8px">출석 달력 불러오기</button><div id="ovbox"></div></div>
+<div class="mu">볼 선수를 골라주세요 (선택은 저장돼요)</div><div id="ovchips" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div><button id="ovb" style="margin:0 0 8px">출석 달력 불러오기</button><div id="ovbox"></div></div></div>
 <div class="card"><h2>선수 목록</h2><div id="ath" class="ath mu">아직 가입한 선수가 없어요.</div></div>
 <div id="livebox"></div>
 <div class="card hide" id="printbox"><h2>🖨 일지 인쇄 · 백업</h2><div class="mu" id="pbn"></div>
@@ -1377,6 +1378,8 @@ $('ovb').onclick=loadOv;const ovGo=k=>{ovMon=new Date(ovMon.getFullYear(),ovMon.
   else if(t.dataset.oid){const id=t.dataset.oid,cur=ovSel||athletes.map(a=>a.id);ovSel=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id]}
   else return;
   ovSave();if(ovCache&&athletes.some(a=>ovOn(a.id)&&!ovCache.some(r=>r.a.id===a.id)))loadOv();else renderOv()};
+const stSet=o=>{$('stwrap').classList.toggle('hide',!o);$('star').textContent=o?'▲':'▼';try{localStorage.setItem('stOpen',o?'1':'0')}catch(e){}};$('sttg').onclick=()=>stSet($('stwrap').classList.contains('hide'));$('sttg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('sttg').click()}};try{if(localStorage.getItem('stOpen')==='1')stSet(true)}catch(e){}
+const ovSet=o=>{$('ovwrap').classList.toggle('hide',!o);$('ovar').textContent=o?'▲':'▼';try{localStorage.setItem('ovOpen',o?'1':'0')}catch(e){}};$('ovtg').onclick=()=>ovSet($('ovwrap').classList.contains('hide'));$('ovtg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ovtg').click()}};try{if(localStorage.getItem('ovOpen')==='1')ovSet(true)}catch(e){}
 $('ovp').onclick=()=>ovGo(-1);$('ovn').onclick=()=>ovGo(1);renderOv();
 $('ovbox').onclick=e=>{const r=e.target.closest&&e.target.closest('[data-ov]');if(r)pickAthlete(r.dataset.ov)};
 $('ath').onclick=e=>{const id=e.target.dataset&&e.target.dataset.ath;if(id)pickAthlete(id)};
