@@ -104,6 +104,8 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 <div class="mu" style="margin-top:10px">저장하는 정보는 별칭과 훈련 기록뿐이에요. 비밀번호를 잊으면 새 별칭으로 다시 가입해야 해요.</div>
 </section>
 
+<div class="card hide" id="nbox"><h2 id="ntg" role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span>📢 공지사항<span id="nnew" class="hide" style="margin-left:8px;background:var(--ac);color:#fff;font-size:11px;padding:1px 6px;border-radius:4px;vertical-align:2px">NEW</span></span><span id="nar" class="mu" style="font-size:16px">▼</span></h2>
+<div id="nwrap" class="hide" style="margin-top:8px"><div id="nform" class="hide"><label>제목 (선택)</label><input id="nti" maxlength="60" placeholder="예: 12월 업데이트"><label>내용</label><textarea id="ntx" rows="4" maxlength="1500" placeholder="모두에게 보일 공지 내용을 적어주세요"></textarea><button id="nps" style="margin:6px 0 10px">공지 올리기</button><div class="mu" id="nms"></div></div><div id="nl"></div></div></div>
 <section id="home" class="hide"><div class="card" id="bgh"></div>
 <div class="card" id="rkh"><div class="hd"><h2 style="margin:0">🏅 이번 달 랭킹</h2><button class="sub" data-go="rk">전체 보기</button></div><div id="rkhl" class="mu" style="margin-top:6px">불러오는 중…</div></div>
 <div class="card"><h2>무엇을 할까요?</h2>
@@ -190,6 +192,14 @@ button.alt{background:transparent;border:1.5px dashed var(--mu)}
 <div class="row" style="align-items:center"><button id="ovp" class="sub" style="margin:0">◀</button><div id="ovm" style="text-align:center;font-weight:700"></div><button id="ovn" class="sub" style="margin:0">▶</button></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px"><span><i class="ovk" style="background:#2e9e5b"></i>2시간</span><span><i class="ovk" style="background:#d64545"></i>2시간 미만</span><span><i class="ovk" style="background:#2f6fdb"></i>2시간 초과</span><span><i class="ovk" style="background:#222"></i>미출석</span><span><i class="ovk" style="background:#9aa0a6"></i>시간 미입력</span></div>
 <div class="mu">볼 선수를 골라주세요 (선택은 저장돼요)</div><div id="ovchips" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div><button id="ovb" style="margin:0 0 8px">출석 달력 불러오기</button><div id="ovbox"></div></div></div>
+<div class="card"><h2 id="cntg" role="button" tabindex="0" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">💬 선수 상담 일지<span id="cnar" class="mu" style="font-size:16px">▼</span></h2>
+<div id="cnwrap" class="hide" style="margin-top:8px"><div class="mu">같은 팀 지도자끼리만 볼 수 있어요. 선수에게는 보이지 않아요. 고치고 지우는 건 쓴 지도자만 할 수 있어요.</div>
+<div id="cnform"><label>선수</label><select id="cna"></select>
+<div class="row"><div><label>날짜</label><input id="cnd" type="date"></div><div><label>분류</label><select id="cnk"><option>기술</option><option>멘탈</option><option>학교·진로</option><option>교우</option><option>가정</option><option>기타</option></select></div></div>
+<label>상담 내용</label><textarea id="cnt" rows="4" maxlength="2000" placeholder="상담한 내용을 적어주세요"></textarea>
+<label>다음에 할 일 · 확인할 것 (선택)</label><input id="cnx" maxlength="300" placeholder="예: 다음 주 월요일 컨디션 다시 확인">
+<div class="row"><button id="cns" style="margin:6px 0 0">상담 기록 저장</button><button id="cnc" class="sub hide" style="margin:6px 0 0">수정 취소</button></div><div class="mu" id="cnm"></div></div>
+<label style="margin-top:10px">보기</label><select id="cnf"></select><div id="cnl" style="margin-top:6px"></div></div></div>
 <div class="card"><h2>선수 목록</h2><div id="ath" class="ath mu">아직 가입한 선수가 없어요.</div></div>
 <div id="livebox"></div>
 <div class="card hide" id="printbox"><h2>🖨 일지 인쇄 · 백업</h2><div class="mu" id="pbn"></div>
@@ -299,7 +309,7 @@ const R=[
 ['총점 추이','Score trend','総得点の推移','总分趋势'],
 ['예언 적중 추이','Prediction accuracy trend','予言的中の推移','预测命中趋势'],
 ['(평균 오차 mm · 낮을수록 정확)','(avg. error mm · lower is better)','(平均誤差mm・低いほど正確)','(平均误差mm · 越低越准)'],
-['선수별 출석 달력','Attendance calendar by athlete','選手別出席カレンダー','运动员出勤日历'],
+['선수별 출석 달력','Attendance calendar by athlete','選手別出席カレンダー','运动员出勤日历'],['공지사항','Announcements','お知らせ','公告'],['제목 (선택)','Title (optional)','タイトル(任意)','标题(可选)'],['내용','Content','内容','内容'],['모두에게 보일 공지 내용을 적어주세요','Write the announcement everyone will see','全員に表示するお知らせを書いてください','请写下所有人可见的公告内容'],['공지 올리기','Post announcement','お知らせを投稿','发布公告'],['아직 공지가 없어요.','No announcements yet.','お知らせはまだありません。','暂无公告'],['선수 상담 일지','Athlete counseling log','選手の面談記録','运动员咨询记录'],['같은 팀 지도자끼리만 볼 수 있어요. 선수에게는 보이지 않아요. 고치고 지우는 건 쓴 지도자만 할 수 있어요.','Only coaches on the same team can see this. Athletes cannot. Only the coach who wrote a note can edit or delete it.','同じチームの指導者だけが見られます。選手には見えません。修正と削除は書いた指導者だけができます。','只有同队教练可以查看，运动员看不到。只有记录的教练可以修改或删除。'],['상담 내용','Counseling notes','面談内容','咨询内容'],['상담한 내용을 적어주세요','Write what you discussed','面談した内容を書いてください','请写下咨询内容'],['다음에 할 일 · 확인할 것 (선택)','Next step / to follow up (optional)','次にやること・確認すること(任意)','下次待办 · 需确认的事(可选)'],['상담 기록 저장','Save counseling note','面談記録を保存','保存咨询记录'],['수정 내용 저장','Save changes','修正内容を保存','保存修改'],['수정 취소','Cancel edit','修正をキャンセル','取消修改'],['전체 선수','All athletes','全選手','全部运动员'],['아직 상담 기록이 없어요.','No counseling notes yet.','面談記録はまだありません。','还没有咨询记录。'],['분류','Category','分類','分类'],
 ['2시간 미만','Under 2 h','2時間未満','不足2小时'],['2시간 초과','Over 2 h','2時間超','超过2小时'],
 ['미출석','Absent','欠席','缺勤'],['시간 미입력','No time entered','時間未入力','未填时间'],
 ['볼 선수를 골라주세요 (선택은 저장돼요)','Pick the athletes to view (your selection is saved)','見る選手を選んでください(選択は保存されます)','请选择要查看的运动员(选择会被保存)'],
@@ -883,7 +893,7 @@ function renderCoaches(c){
   c.sort((a,b)=>(a.teamName||'').localeCompare(b.teamName||''));
   $('clist').innerHTML='<div class="card"><h2>지도자 '+c.length+'명</h2>'+(c.length?c.map(x=>'<div class="mu" style="padding:3px 0"><b>'+esu(x.name)+'</b> · '+(x.teamName?esu(x.teamName):'(팀 없음)')+' · 가입 '+(x.ts?new Date(x.ts).toLocaleDateString(LOC):'-')+'</div>').join(''):'<div class="mu">아직 없어요.</div>')+'</div>';
 }
-function renderAth(){try{renderOvChips()}catch(e){}
+function renderAth(){try{renderOvChips()}catch(e){}try{cnFill()}catch(e){}
   $('ath').innerHTML=athletes.length?athletes.map(a=>`<button data-ath="${esc(a.id)}" class="${a.id===sel?'on':''}">${isLive(a.id)?'🔴 ':''}${me&&me.role==='admin'&&a.teamName?esu(a.teamName)+' · ':''}${a.name?esu(a.name):'이름 없음'}</button>`).join(''):'아직 가입한 선수가 없어요.';
 }
 function renderDetail(){
@@ -1049,6 +1059,7 @@ function enter(a){
   me=a;$('auth').classList.add('hide');$('bar').classList.remove('hide');
   $('who').textContent=mk(a.name)+' · '+(a.teamName?mk(a.teamName)+' · ':'')+T({coach:'코치',admin:'관리자'}[a.role]||'선수');
   ['an','ap','ac','at','atc'].forEach(i=>$(i).value='');
+  setTimeout(()=>{try{nStart()}catch(er){}},0);
   go(a.role==='athlete'?'home':'');$('coach').classList.toggle('hide',a.role==='athlete');$('delb').classList.toggle('hide',a.role!=='athlete');
   if(a.role==='athlete'){
     $('fd').value=dstr(new Date());
@@ -1058,6 +1069,7 @@ function enter(a){
     const bad=()=>{$('ath').innerHTML='<span class="mu">선수 목록을 불러오지 못했어요.</span>'};
     if(a.role==='admin')unsubs.push(db.collection('users').onSnapshot(s=>{const L=s.docs.map(U);setAth(L.filter(x=>x.role==='athlete'));renderCoaches(L.filter(x=>x.role==='coach'));renderAth()},bad));
     else unsubs.push(db.collection('users').where('team','==',a.team).where('role','==','athlete').onSnapshot(s=>{setAth(s.docs.map(U));renderAth()},bad));
+    {const q=a.role==='admin'?db.collection('cn'):db.collection('cn').where('team','==',a.team);unsubs.push(q.onSnapshot(s=>{cnData=s.docs.map(x=>({id:x.id,...x.data()}));cnRender()},()=>{}))}
     if(a.role==='coach'&&a.team)db.doc('teamKeys/'+a.team).get().then(t=>{if(t.exists){const d=t.data();$('tinfo').innerHTML='<div class="card"><h2>'+esu(a.teamName)+' 팀 코드</h2><div class="mu">선수 가입 코드 (선수에게 알려주세요)</div><div class="tot" style="font-size:28px;letter-spacing:3px">'+esc(d.code)+'</div><div class="mu" style="margin-top:8px">코치 초대코드 (같은 팀 지도자에게만 알려주세요)</div><div class="tot" style="font-size:22px;letter-spacing:3px">'+esc(d.ccode)+'</div></div>'}}).catch(()=>{});
   }
 }
@@ -1065,6 +1077,8 @@ function leave(){
   rtStop(true);
   ovCache=null;$('ovbox').innerHTML='';$('ovb').textContent='출석 달력 불러오기';$('ovb').dataset.rf='';$('mdl').classList.add('hide');
   liveStop();Object.values(liveUnsubs).forEach(u=>u());liveUnsubs={};liveMap={};$('livebox').innerHTML='';
+  nData=[];$('nbox').classList.add('hide');$('nwrap').classList.add('hide');$('nar').textContent='▼';
+  cnData=[];cnReset();$('cnl').innerHTML='';
   unsubs.forEach(u=>u());unsubs=[];if(unsubSel){unsubSel();unsubSel=null}
   me=null;myEntries=[];athletes=[];sel=null;selEntries=[];
   if(hw)hwStop();if(kt)kStop();bdOff();rmOff();['home','tm','me','t25','bd','rm','gt','rk','coach','bar'].forEach(i=>$(i).classList.add('hide'));$('auth').classList.remove('hide');
@@ -1378,6 +1392,71 @@ $('ovb').onclick=loadOv;const ovGo=k=>{ovMon=new Date(ovMon.getFullYear(),ovMon.
   else if(t.dataset.oid){const id=t.dataset.oid,cur=ovSel||athletes.map(a=>a.id);ovSel=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id]}
   else return;
   ovSave();if(ovCache&&athletes.some(a=>ovOn(a.id)&&!ovCache.some(r=>r.a.id===a.id)))loadOv();else renderOv()};
+
+/* ===== 선수 상담 일지 ===== */
+let cnData=[],cnEdit=null;
+const cnSet=o=>{$('cnwrap').classList.toggle('hide',!o);$('cnar').textContent=o?'▲':'▼';try{localStorage.setItem('cnOpen',o?'1':'0')}catch(e){}};
+$('cntg').onclick=()=>cnSet($('cnwrap').classList.contains('hide'));$('cntg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('cntg').click()}};try{if(localStorage.getItem('cnOpen')==='1')cnSet(true)}catch(e){}
+function cnFill(){
+  const isC=me&&me.role==='coach';$('cnform').classList.toggle('hide',!isC);
+  const a=$('cna'),f=$('cnf'),va=a.value,vf=f.value;
+  a.innerHTML=athletes.map(x=>`<option value="${esc(x.id)}">${esc(x.name||'')}</option>`).join('');if(va&&athletes.some(x=>x.id===va))a.value=va;
+  f.innerHTML='<option value="">전체 선수</option>'+athletes.map(x=>`<option value="${esc(x.id)}">${esc(x.name||'')}</option>`).join('');if(vf&&athletes.some(x=>x.id===vf))f.value=vf;
+  if(!$('cnd').value)$('cnd').value=dstr(new Date());
+  cnRender();
+}
+function cnRender(){
+  const f=$('cnf').value,L=cnData.filter(n=>!f||n.aid===f).sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:q.ts-p.ts);
+  $('cnl').innerHTML=L.length?L.map(n=>{const mine=me&&n.by===me.id;
+    return `<div class="cm" style="margin:6px 0"><b>${esu(n.d)} · ${esu(n.an||'')} · ${esu(n.k)}</b><br>${esu(n.tx).replace(/\n/g,'<br>')}${n.nx?`<br><b>다음 할 일</b> ${esu(n.nx)}`:''}<div class="mu">${esu(n.bn||'')} 지도자${mine?` · <a href="#" data-cne="${esc(n.id)}">수정</a> · <a href="#" data-cnd="${esc(n.id)}" style="color:#d64545">삭제</a>`:''}</div></div>`}).join(''):'<div class="mu">아직 상담 기록이 없어요.</div>';
+}
+$('cnf').onchange=cnRender;
+function cnReset(){cnEdit=null;$('cnt').value='';$('cnx').value='';$('cnc').classList.add('hide');$('cns').textContent='상담 기록 저장';$('cna').disabled=false}
+$('cnc').onclick=cnReset;
+$('cnl').onclick=async e=>{
+  const t=e.target.closest&&e.target.closest('a');if(!t)return;e.preventDefault();
+  const id=t.dataset.cne||t.dataset.cnd,n=cnData.find(x=>x.id===id);if(!n||!me||n.by!==me.id)return;
+  if(t.dataset.cnd){if(!confirm('이 상담 기록을 삭제할까요? 되돌릴 수 없어요.'))return;try{await db.doc('cn/'+id).delete()}catch(er){$('cnm').textContent='삭제하지 못했어요.'}return}
+  cnEdit=id;$('cna').value=n.aid;$('cna').disabled=true;$('cnd').value=n.d;$('cnk').value=n.k;$('cnt').value=n.tx;$('cnx').value=n.nx||'';$('cnc').classList.remove('hide');$('cns').textContent='수정 내용 저장';$('cnform').scrollIntoView({behavior:'smooth',block:'center'});
+};
+$('cns').onclick=async()=>{
+  if(!me||me.role!=='coach')return;const m=$('cnm');m.textContent='';
+  const aid=$('cna').value,a=athletes.find(x=>x.id===aid),tx=$('cnt').value.trim(),d=$('cnd').value;
+  if(!a){m.textContent='선수를 골라주세요.';return}if(!d){m.textContent='날짜를 골라주세요.';return}if(!tx){m.textContent='상담 내용을 적어주세요.';return}
+  const b=$('cns');b.disabled=true;
+  try{
+    const base={team:me.team,aid,an:String(a.name||'').slice(0,30),by:me.id,bn:String(me.name||'').slice(0,30),d,k:$('cnk').value,tx,nx:$('cnx').value.trim()};
+    if(cnEdit){const o=cnData.find(x=>x.id===cnEdit);await db.doc('cn/'+cnEdit).set({...base,ts:o.ts})}
+    else await db.collection('cn').add({...base,ts:Date.now()});
+    cnReset();m.textContent='저장했어요.';
+  }catch(er){m.textContent='저장하지 못했어요. 잠시 후 다시 시도해주세요.'}
+  b.disabled=false;
+};
+
+/* ===== 공지사항 ===== */
+let nData=[];
+const nSeen=()=>{try{return +localStorage.getItem('nSeen')||0}catch(e){return 0}};
+const nSet=o=>{$('nwrap').classList.toggle('hide',!o);$('nar').textContent=o?'▲':'▼';if(o&&nData.length){try{localStorage.setItem('nSeen',String(nData[0].ts))}catch(e){}}nBadge()};
+const nBadge=()=>$('nnew').classList.toggle('hide',!(nData.length&&nData[0].ts>nSeen()&&$('nwrap').classList.contains('hide')));
+$('ntg').onclick=()=>nSet($('nwrap').classList.contains('hide'));$('ntg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ntg').click()}};
+function nRender(){
+  const adm=me&&me.role==='admin';
+  $('nl').innerHTML=nData.length?nData.map(n=>{const d=new Date(n.ts);return `<div class="cm" style="margin:6px 0"><b>${esu(n.t||'공지')}</b> <span class="mu">${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}</span><br>${esu(n.tx).replace(/\n/g,'<br>')}${adm?`<div class="mu"><a href="#" data-nd="${esc(n.id)}" style="color:#d64545">삭제</a></div>`:''}</div>`}).join(''):'<div class="mu">아직 공지가 없어요.</div>';
+  $('nform').classList.toggle('hide',!adm);
+  if(nData.length&&nData[0].ts>nSeen()&&$('nwrap').classList.contains('hide')&&!window.__nAuto){window.__nAuto=1;nSet(true)}
+  nBadge();
+}
+$('nl').onclick=async e=>{const t=e.target.closest&&e.target.closest('[data-nd]');if(!t)return;e.preventDefault();if(!me||me.role!=='admin'||!confirm('이 공지를 삭제할까요?'))return;try{await db.doc('notices/'+t.dataset.nd).delete()}catch(er){$('nms').textContent='삭제하지 못했어요.'}};
+$('nps').onclick=async()=>{
+  if(!me||me.role!=='admin')return;const tx=$('ntx').value.trim(),m=$('nms');m.textContent='';if(!tx){m.textContent='내용을 적어주세요.';return}
+  const b=$('nps');b.disabled=true;
+  try{await db.collection('notices').add({t:$('nti').value.trim(),tx,ts:Date.now()});$('nti').value='';$('ntx').value='';m.textContent='올렸어요.'}catch(er){m.textContent='올리지 못했어요. 잠시 후 다시 시도해주세요.'}
+  b.disabled=false;
+};
+function nStart(){
+  const host=me.role==='athlete'?$('home'):$('coach');host.insertBefore($('nbox'),host.firstChild);$('nbox').classList.remove('hide');window.__nAuto=0;
+  unsubs.push(db.collection('notices').orderBy('ts','desc').limit(20).onSnapshot(s=>{nData=s.docs.map(x=>({id:x.id,...x.data()}));nRender()},()=>{}));
+}
 const stSet=o=>{$('stwrap').classList.toggle('hide',!o);$('star').textContent=o?'▲':'▼';try{localStorage.setItem('stOpen',o?'1':'0')}catch(e){}};$('sttg').onclick=()=>stSet($('stwrap').classList.contains('hide'));$('sttg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('sttg').click()}};try{if(localStorage.getItem('stOpen')==='1')stSet(true)}catch(e){}
 const ovSet=o=>{$('ovwrap').classList.toggle('hide',!o);$('ovar').textContent=o?'▲':'▼';try{localStorage.setItem('ovOpen',o?'1':'0')}catch(e){}};$('ovtg').onclick=()=>ovSet($('ovwrap').classList.contains('hide'));$('ovtg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ovtg').click()}};try{if(localStorage.getItem('ovOpen')==='1')ovSet(true)}catch(e){}
 $('ovp').onclick=()=>ovGo(-1);$('ovn').onclick=()=>ovGo(1);renderOv();
